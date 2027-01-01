@@ -4,6 +4,8 @@ A personal budget tracker. Give each category a monthly budget, log each purchas
 
 The whole app is one file, `index.html`: HTML, CSS and plain JavaScript, with no build step.
 
+The rolling amounts use [NumberFlow](https://github.com/barvian/number-flow) 0.6.2 (MIT). It is pasted in minified, in the first `<script>` of the page, so the app needs nothing else to load. To update it, bundle `import NumberFlow from 'number-flow'` with esbuild (`--bundle --minify --format=iife`) and replace that script.
+
 ## Where it runs
 
 The app runs as a private Claude artifact. It saves through two features that claude.ai gives the page: `user` (who is signed in) and `db` (the artifact's database).
