@@ -195,6 +195,7 @@ step('German shows German texts, and the language can be switched',async()=>{
   const page=await open('iPhone 13',{lang:'de'});
   assert.equal(await page.locator('#log').innerText(),'Ausgabe eintragen');
   assert.match(await page.locator('#sub').innerText(),/zum Ausgeben in Februar/);
+  assert.ok(await page.locator('#envs .env .left').count()>0);
   await page.locator('#envs .tap').first().click();
   assert.equal(await page.locator('#bt').innerText(),'Ausgabe in Groceries');
   assert.ok((await page.locator('#dbuy').boundingBox()).height<=460);

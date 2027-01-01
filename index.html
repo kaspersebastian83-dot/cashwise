@@ -392,7 +392,7 @@ function drawEnvs(){
   const each=(c,i,box)=>{
     let n=nodes.get(c.id);
     if(!n){
-      const li=el('li','env'),tap=el('button','tap'),note=el('span','note'),money=el('span','money'),fw=el('span','fw'),front=el('span','front'),name=el('span','name'),left=el('span',T('left')),num=el('number-flow'),of=el('span','of'),edit=el('button','edit',T('Edit')),move=el('button','edit move'),pace=el('span','of'),bar=el('span','bar2');
+      const li=el('li','env'),tap=el('button','tap'),note=el('span','note'),money=el('span','money'),fw=el('span','fw'),front=el('span','front'),name=el('span','name'),left=el('span','left'),num=el('number-flow'),of=el('span','of'),edit=el('button','edit',T('Edit')),move=el('button','edit move'),pace=el('span','of'),bar=el('span','bar2');
       left.append(num);front.append(name,left,of,bar,pace);fw.append(front);tap.append(el('span','back'),note,money,fw);li.append(tap,move,edit);
       tap.onclick=()=>c.goal?openMove(c.id):openBuy(null,c.id);edit.onclick=()=>openEnv(c.id);move.onclick=()=>openMove(c.id,!!c.goal);
       nodes.set(c.id,n={li,tap,note,money,name,num,of,pace,edit,move,bar})}
