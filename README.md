@@ -2,27 +2,34 @@
 
 A personal budget tracker. Give each category a monthly budget, log each purchase, and the amount is subtracted from what is left in that category.
 
-The whole app is one file, `index.html`: HTML, CSS and plain JavaScript, with no build step.
+The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open without internet.
 
 The rolling amounts use [NumberFlow](https://github.com/barvian/number-flow) 0.6.2 (MIT). It is pasted in minified, in the first `<script>` of the page, so the app needs nothing else to load. To update it, bundle `import NumberFlow from 'number-flow'` with esbuild (`--bundle --minify --format=iife`) and replace that script.
 
 ## Where it runs
 
-The app runs as a private Claude artifact. It saves through two features that claude.ai gives the page: `user` (who is signed in) and `db` (the artifact's database).
+**On the web:** https://kaspersebastian83-dot.github.io/cashwise/. GitHub Pages publishes `main`, so a merge updates the site. The budget is saved in the browser. After connecting Dropbox, every device shows the same one.
 
-Opened anywhere else, such as from disk or GitHub Pages, the page loads but shows "Your budget can only be saved when you are signed in to Claude" and cannot create envelopes or log purchases. Running it elsewhere needs a different place to store data; that code is in `connect()` and `watchBuys()`, and in the `set`, `delete` and `get` calls in the save handlers.
+**In Claude:** the same `index.html` also runs as a private Claude artifact and then saves in the artifact's own database, without `sync.js` and without Dropbox. The two do not share entries. A push does not update the artifact; it has to be republished.
 
-Pushing to this repository does not update the live app. The artifact has to be republished with the new `index.html`. That replaces the page and keeps the saved data.
+## Dropbox sync
+
+It works like the sync in [The Stacks](https://github.com/kaspersebastian83-dot/the_stacks) and signs in with the same Dropbox app, whose public key is at the top of `sync.js`. The budget is one file, `cashwise-budget.json`, in that app's folder.
+
+- **Setup, once:** the [Dropbox App Console](https://www.dropbox.com/developers/apps) has to list `https://kaspersebastian83-dot.github.io/cashwise/` under the app's redirect URIs.
+- **When it syncs:** a second after a change, when the app is opened or comes back into view, and every three minutes while it is visible.
+- **How changes are combined:** every record carries the time of its last change (`t`), and the later one wins. Deleted records stay as `{gone, t}`, so a deletion reaches the other devices, while a device that lost its data deletes nothing. If two devices change the same envelope or purchase before syncing, only the later change is kept.
+- **Unknown files:** a file the app cannot read is never overwritten.
+
+Run the tests with `node --test`.
 
 ## Saved data
 
-Each person's data is stored under `data/users/<id>`:
-
-| Path | Contents |
-| --- | --- |
-| `lists/envelopes` | `name`, `budgets`, `order`, `tint` |
-| `lists/purchases` | `cat` (envelope id), `cents`, `what`, `date`, `month`, `at` |
-| `settings` | `currency` |
+| In the browser and Dropbox | In Claude, under `data/users/<id>` | Contents |
+| --- | --- | --- |
+| `envelopes` | `lists/envelopes` | `name`, `budgets`, `order`, `tint` |
+| `purchases` | `lists/purchases` | `cat` (envelope id), `cents`, `what`, `date`, `month`, `at` |
+| `settings.main` | `settings` | `currency` |
 
 - Amounts are whole cents.
 - `budgets` maps a month (`YYYY-MM`) to an amount. A budget applies from that month until a later month changes it.
