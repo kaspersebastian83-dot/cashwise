@@ -140,4 +140,14 @@ window.CASHWISE_DE={
 ' invested':' investiert','{} to send in {}':'{} im {} zu überweisen','{} months in a row':'{} Monate in Folge','{} is sent':'{} ist überwiesen','so far':'bis jetzt','No plan yet':'Noch kein Plan','Nothing sent yet.':'Noch nichts überwiesen.','possible in {} years':'möglich in {} Jahren',
 'Mark as sent':'Überwiesen','Put the statement away':'Auszug einziehen','Investing plan':'Investitionsplan','Set what you invest each month, and see here what it could grow to.':'Leg fest, was du jeden Monat investierst, und sieh hier, was daraus werden kann.',
 'With {} a month and {}% growth a year. That is an assumption, not a promise.':'Mit {} im Monat und {} % Wachstum pro Jahr. Das ist eine Annahme, kein Versprechen.',
+// ---- the first tour and the evening check-in
+'Tour':'Tour','Skip':'Überspringen','Back':'Zurück','Next':'Weiter','Got it':'Alles klar',
+'Tap the card to turn it over':'Antippen zum Umdrehen','The back shows your last purchases and how much you can spend a day.':'Hinten stehen deine letzten Ausgaben und wie viel du am Tag ausgeben kannst.',
+'Hold it to log a purchase':'Halten für eine Ausgabe','Press for half a second, then let go. The purchase window opens.':'Drück eine halbe Sekunde und lass los. Dann öffnet sich das Fenster für die Ausgabe.',
+'The purchase window opens with that envelope already chosen.':'Das Fenster für die Ausgabe öffnet sich, und der Umschlag ist schon gewählt.',
+'Swipe it for your other cards':'Wischen zu den anderen Karten','Silver is for spending, gold for savings and black for investing.':'Silber ist zum Ausgeben, Gold zum Sparen und Schwarz zum Investieren.',
+'Evening check-in':'Abend-Check','Anything missing today?':'Fehlt heute noch etwas?','Still without an envelope':'Noch ohne Umschlag','Nothing missing':'Nichts fehlt','Nothing logged today yet.':'Heute noch nichts eingetragen.','Spent today':'Heute ausgegeben',
+'Done for today.':'Fertig für heute.','Done for today. {} a day until the {}.':'Fertig für heute. {} am Tag bis zum {}','Opens by itself':'Öffnet sich von selbst','from {}':'ab {}','never':'nie',
+'Remind me every evening':'Jeden Abend erinnern','Tell Siri once: “Remind me about Cashwise every day at {}”.':'Sag einmal zu Siri: „Erinnere mich jeden Tag um {} an Cashwise“.',
+'Or add a daily reminder in the Reminders app. When it comes up, open Cashwise from your Home Screen and this window is there.':'Oder leg in der App „Erinnerungen“ eine tägliche Erinnerung an. Wenn sie kommt, öffne Cashwise vom Home-Bildschirm, und dieses Fenster ist da.',
 };

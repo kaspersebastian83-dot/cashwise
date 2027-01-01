@@ -20,13 +20,16 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const URL_=`http://127.0.0.1:${server.address().port}/`;
 const browser=await chromium.launch();
 const problems=[];
-async function open(device,{data=sample(),locale='de-DE',hash='',lang='en',now=NOW,workers='block'}={}){
+async function open(device,{data=sample(),locale='de-DE',hash='',lang='en',now=NOW,workers='block',tour=false,evening=false}={}){
   const context=await browser.newContext({...device,locale,timezoneId:'Europe/Berlin',serviceWorkers:workers,acceptDownloads:true});
   const page=await context.newPage();
   await page.clock.install({time:new Date(now)});
   page.on('pageerror',e=>problems.push('Error on the page: '+e.message));
   page.on('console',m=>{if(m.type()==='error')problems.push('Console: '+m.text())});
   await page.addInitScript(l=>{if(!localStorage.getItem('cashwise:lang'))localStorage.setItem('cashwise:lang',l)},lang);
+  // The first tour and the evening check-in open by themselves; only their own tests want that
+  if(!evening)await page.addInitScript(()=>{if(!localStorage.getItem('cashwise:checkin-from'))localStorage.setItem('cashwise:checkin-from','never')});
+  if(!tour)await page.addInitScript(()=>localStorage.setItem('cashwise:tour','seen'));
   if(data)await page.addInitScript(d=>{if(!localStorage.getItem('cashwise:data:v1'))localStorage.setItem('cashwise:data:v1',d)},JSON.stringify(data));
   await page.goto(URL_+hash);await page.waitForSelector(data?'#envs .env':'#rows input');
   return page}
@@ -533,6 +536,60 @@ step('an app that is brought back finds the new version and says so',async()=>{
     await page.waitForFunction(()=>/new version/.test(document.querySelector('#ttext').textContent),null,{timeout:15000,polling:200})}
   finally{delete changed['plan.js']}
   await page.context().close()});
+
+const back=page=>page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+step('the tour opens by itself once, also with a budget already set up, and again from the foot of the page',async()=>{
+  const page=await open(phone,{tour:true,evening:true,now:'2027-02-14T21:00:00+01:00'});await settle(page);
+  assert.equal(await page.isVisible('#dtour'),true);assert.equal(await page.isVisible('#dcheck'),false,'one window at a time');
+  const titles=[];for(let i=0;i<4;i++){titles.push(await page.textContent('#tt'));await page.click('#tgo')}
+  assert.deepEqual(titles,['Tap the card to turn it over','Hold it to log a purchase','Drag it onto an envelope to pay','Swipe it for your other cards']);
+  assert.equal(await page.isVisible('#dtour'),false);
+  await page.reload();await page.waitForSelector('#envs .env');await settle(page);assert.equal(await page.isVisible('#dtour'),false);
+  if(await page.isVisible('#dcheck'))await page.click('#dcheck [data-x]');
+  await page.click('#tour');assert.equal(await page.textContent('#tt'),'Tap the card to turn it over');
+  await page.click('#tskip');assert.equal(await page.isVisible('#dtour'),false);
+  await page.context().close()});
+
+step('the tour waits until the first envelopes are made, and skipping it is enough',async()=>{
+  const page=await open(phone,{data:null,tour:true});await settle(page);assert.equal(await page.isVisible('#dtour'),false);
+  await page.fill('#sa0','300');await page.click('#sgo');await page.waitForSelector('#dtour[open]');await page.click('#tskip');
+  await back(page);await settle(page);assert.equal(await page.isVisible('#dtour'),false);
+  await page.context().close()});
+
+step('the check-in opens by itself once an evening and lists what was logged today',async()=>{
+  const page=await open(phone,{evening:true,now:'2027-02-14T19:50:00+01:00'});await settle(page);assert.equal(await page.isVisible('#dcheck'),false);
+  await page.clock.setSystemTime(new Date('2027-02-14T20:01:00+01:00'));await back(page);
+  assert.equal(await page.isVisible('#dcheck'),true);assert.equal(await page.locator('#chlist .buy').count(),1);assert.match(await page.textContent('#chlist'),/Bäcker/);
+  // Logging from it leads back to it, with the new purchase and a way to undo it
+  await page.click('#chlog');assert.equal(await page.isVisible('#dcheck'),false);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'bamt');
+  await page.fill('#bamt','4,50');await page.click('#bgo');await page.waitForSelector('#dcheck[open]');await settle(page);
+  assert.equal(await page.locator('#chlist .buy').count(),2);assert.match(await page.textContent('#chsum'),/27,65/);
+  await page.click('#tundo');await settle(page);assert.equal(await page.locator('#chlist .buy').count(),1);
+  await page.click('#chlist .buy');assert.equal(await page.inputValue('#bamt'),'23,15');await page.click('#dbuy [data-x]');await page.waitForSelector('#dcheck[open]');
+  await page.click('#chok');assert.match(await page.textContent('#ttext'),/Done for today/);assert.equal(await page.isVisible('#toast'),true);
+  await back(page);assert.equal(await page.isVisible('#dcheck'),false,'not twice an evening');
+  await page.clock.setSystemTime(new Date('2027-02-15T20:30:00+01:00'));await back(page);assert.equal(await page.isVisible('#dcheck'),true);
+  assert.match(await page.textContent('#chlist'),/Nothing logged today yet/);
+  await page.selectOption('#chfrom','never');await page.click('#dcheck [data-x]');
+  await page.clock.setSystemTime(new Date('2027-02-16T21:00:00+01:00'));await back(page);assert.equal(await page.isVisible('#dcheck'),false);
+  // And by hand at any time, also from another month
+  await page.click('#prev');await page.click('#more');await page.click('#check');assert.equal(await page.isVisible('#dcheck'),true);assert.match(await page.textContent('#mon'),/February/);
+  await page.context().close()});
+
+step('a purchase opened by its address is not covered by the check-in',async()=>{
+  const page=await open(phone,{hash:'#purchase',evening:true,now:'2027-02-14T21:00:00+01:00'});await settle(page);
+  assert.equal(await page.isVisible('#dbuy'),true);assert.equal(await page.isVisible('#dcheck'),false);
+  await page.click('#dbuy [data-x]');await settle(page);assert.equal(await page.isVisible('#dcheck'),false);
+  await page.context().close()});
+
+step('the tour and the check-in fit on small phones, in German too',async()=>{
+  for(const viewport of[{width:320,height:568},{width:375,height:667}]){
+    const page=await open({...phone,viewport},{lang:'de',tour:true,evening:true,now:'2027-02-14T21:00:00+01:00'});await settle(page);
+    const fits=()=>page.evaluate(()=>{const d=document.querySelector('dialog[open]'),h=d.querySelector('h2');return[d.scrollHeight<=d.clientHeight+1,d.scrollWidth<=d.clientWidth+1,h.scrollHeight<=h.clientHeight+1,[...d.querySelectorAll('.main')].every(b=>b.scrollWidth<=b.clientWidth+1)]});
+    for(let i=0;i<4;i++){assert.deepEqual(await fits(),[true,true,true,true],viewport.width+' tour '+i);await page.click('#tgo')}
+    await back(page);assert.equal(await page.isVisible('#dcheck'),true);assert.deepEqual(await fits(),[true,true,true,true],viewport.width+' check-in');
+    await page.context().close()}});
 
 // `smoke.mjs 2/4` runs the second of four parts, so that the parts can run side by side; words run the steps whose name has them
 const pick=process.argv[2]||'',part=pick.match(/^(\d+)\/(\d+)$/);

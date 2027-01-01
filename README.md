@@ -15,6 +15,14 @@ Three cards lie side by side at the top, and the page below belongs to the one i
 - **The metal** is one small WebGL shader on a canvas that is never shown; each card gets a copy of its picture, the back upside down, and only while it can be seen. `rush` makes the silver one restless when what is left gives clearly less than an even pace, `dull` takes its shine when the month is used up. It stops while the card is out of view, stays still when the device asks for reduced motion, and falls back to the still chrome texture without WebGL.
 - **The back** (`rear()`) has three lines that open what they name (a purchase, a move, the investing plan), two figures, and the stripe, which prints the account statement out from under the card. A tap anywhere else turns the card over.
 
+## The tour and the check-in
+
+- **Tour** (`dtour`): four gestures of the card, each drawn in CSS. It opens by itself once on a device, also where a budget already exists, and again from "Tour" at the foot of the page.
+- **Evening check-in** (`dcheck`): today's purchases, and whether one is missing. It opens by itself once an evening, when the app is opened or brought back after 8 pm or the hour chosen in it, and at any time from "More".
+- **The reminder comes from the phone.** The app has no server, so it cannot notify. iOS offers no dependable way for a link or a shortcut to open an app from the Home Screen: `https` links land in Safari, which has its own storage, and reports on the undocumented `webapp://` contradict each other. So the reminder carries no link, and the check-in waits in the app.
+- What was seen stays on the device (`cashwise:tour`, `cashwise:checkin-from`, `cashwise:checkin-seen`) and is not synced. `greet()` decides what opens: one window at a time, and never over another window or an address such as `#purchase`.
+- `#chin` in the check-in is empty here. Purchases that still need an envelope can be listed in it; its heading shows as soon as it has rows.
+
 ## Where it runs
 
 **On the web:** https://kaspersebastian83-dot.github.io/cashwise/. GitHub Pages publishes `main`, so a merge updates the site. The budget is saved in the browser. After connecting Dropbox, every device shows the same one.
