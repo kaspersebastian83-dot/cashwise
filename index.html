@@ -67,6 +67,10 @@ main{max-width:1120px;margin:auto;padding:0 max(4vw,16px) 64px}
 .edit:active{color:var(--ink)}
 .edit.move{right:auto;left:6px}#dmove label{margin-top:4px}#dmove .hint{margin-top:4px}
 #rest{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;margin:0 0 40px;padding:18px 20px;border:1px solid var(--line);border-radius:20px}#rest .big{margin:0;font-variant-numeric:tabular-nums}
+#inv{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 40px;padding:10px 10px 10px 20px;border:1px solid var(--line);border-radius:20px}#inv .big{font-variant-numeric:tabular-nums}
+#iopen{flex:1;display:grid;align-content:center;min-height:46px;text-align:left}#inv .main{flex:none}#inv .main span{padding:0 14px}
+.fut{display:block;width:100%;margin:2px 0 0;padding:3px 0;text-align:center;text-wrap:balance}.fut[aria-pressed=true]{color:var(--ink)}
+#fcarry .foot{gap:8px}#fcarry .foot .main{flex:1 1 0}#nsum div:last-child{text-align:left}#nsum{gap:8px 20px;justify-content:flex-start}
 #kamt{margin:0;line-height:76px;font-variant-numeric:tabular-nums}#kwhen{margin:0;text-align:center}#ksum{column-gap:4px}#ksum div:last-child{margin-left:auto}#ksum dt{overflow-wrap:anywhere}#fcarry .main span{padding:0 8px}
 #goals{margin-top:64px}#goals .envs{margin-top:20px}
 .bar2{height:5px;margin:9px 0 0;border-radius:9px;background:var(--fill);overflow:hidden}.bar2::before{content:"";display:block;height:100%;border-radius:inherit;width:calc(var(--l)*100%);background:var(--ink);transition:width .8s cubic-bezier(.3,.9,.3,1)}
@@ -119,7 +123,7 @@ form:has(.err:not([hidden])) .sum{display:none}
 #toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;display:flex;align-items:center;gap:12px;width:max-content;background:var(--ink);color:#fff;border-radius:24px;padding:2px 8px 2px 20px;max-width:calc(100vw - 24px);z-index:5}
 #toast span{overflow-wrap:anywhere;padding:10px 0}#toast:has([hidden]){padding-right:20px}#toast button{flex:none;min-height:44px;padding:0 12px;color:#d9b3f7}
 /* Month in review: this month in ink, the month before in grey */
-.reviewing :is(.hero,#rest,#envs,#goals,#log-area){display:none}
+.reviewing :is(.hero,#rest,#inv,#envs,#goals,#log-area){display:none}
 #review{max-width:640px;margin:0 auto;padding:36px 0 24px}#rback{margin:0 0 20px}
 #rtotal{font-size:40px;line-height:1.15;letter-spacing:-.03em;margin:2px 0 4px;font-variant-numeric:tabular-nums}
 .key{display:flex;flex-wrap:wrap;gap:4px 20px;margin:36px 0 0;font-size:13px;color:var(--soft)}.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;background:var(--ink)}.key span+span::before{background:#b4b4ae}
@@ -132,7 +136,7 @@ form:has(.err:not([hidden])) .sum{display:none}
 /* On a phone the envelopes belong on the first screen: the other actions and the figures wait behind More */
 @media(max-width:640px){.hero{grid-template:"card" "acts" "facts"/minmax(0,1fr);padding:20px 0 2px;gap:14px}.card{width:100%;max-width:440px;padding:18px 22px}.facts,.acts{padding:0}.acts .main{flex:1 1 0}#more{display:block;padding:0 6px 0 2px}.phone{display:inline}.hero:not(.open) :is(.facts,.acts>.ghost:not(#more)){display:none}.hero.open{padding-bottom:40px}.hero.open .brk{display:block;flex-basis:100%}.envs{grid-template-columns:1fr 1fr;gap:28px 12px}.front{padding-inline:14px}.left{font-size:20px}.edit{right:2px}.edit.move{left:2px}.find{flex:1 1 100%}}
 /* iPhones lay the keyboard over the page, so a window starts at the top of what is still visible */
-@media(max-width:640px){dialog{inset:calc(var(--top,0px) + 8px) 0 auto;margin:0 auto;max-height:calc(var(--seen,100dvh) - 10px)}.foot .main{flex-basis:0}#setup .foot .main{flex-basis:100%}#rest{flex-wrap:nowrap;gap:12px;margin-bottom:0;padding:10px 10px 10px 16px}#rest .big{font-size:18px}#rest .sub{font-size:13px;line-height:1.35}#rest .main{flex:none}#rest .main span{padding:0 12px}}
+@media(max-width:640px){dialog{inset:calc(var(--top,0px) + 8px) 0 auto;margin:0 auto;max-height:calc(var(--seen,100dvh) - 10px)}.foot .main{flex-basis:0}#setup .foot .main{flex-basis:100%}#rest{flex-wrap:nowrap;gap:12px;margin-bottom:0;padding:10px 10px 10px 16px}#rest .big{font-size:18px}#rest .sub{font-size:13px;line-height:1.35}#rest .main{flex:none}#rest .main span{padding:0 12px}#rest:not([hidden])+#inv{display:none}#inv{margin-bottom:0;padding:8px 8px 8px 16px}#inv .big{font-size:18px}#inv .sub{font-size:13px;line-height:1.35}}
 @media(max-width:360px){.chip{margin-top:7px}}
 @media(prefers-reduced-motion:reduce){.note,.main,.tap,.bar2::before{transition:none}.main:enabled:active,.tap:active{scale:none}}
 </style></head><body>
@@ -146,7 +150,7 @@ form:has(.err:not([hidden])) .sum{display:none}
     <svg class="chip" viewBox="0 0 44 33" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fafafc"/><stop offset=".45" stop-color="#a9a9b4"/><stop offset=".6" stop-color="#ececf2"/><stop offset="1" stop-color="#8f8f9b"/></linearGradient></defs><rect x=".5" y=".5" width="43" height="32" rx="7" fill="url(#cg)" stroke="#0005"/><path d="M0 11h14M0 22h14M30 11h14M30 22h14M14 0v33M30 0v33M14 16.5h16" fill="none" stroke="#3a3a4499"/></svg>
     <div class="say"><h1 id="total">Cashwise</h1><p class="sub" id="sub">Opening your envelopes…</p></div>
   </div>
-  <div class="acts" id="acts" hidden><button class="main" id="log"><span>Log a purchase</span></button><button class="ghost" id="more" aria-expanded="false" aria-controls="facts">More</button><i class="brk"></i><button class="ghost" id="new">New envelope</button><button class="ghost" id="newcost">New recurring cost</button><button class="ghost" id="newgoal">New savings goal</button><button class="ghost" id="newinc">Income</button><button class="ghost" id="sort">Arrange</button><button class="ghost" id="look" hidden>Month in review</button></div>
+  <div class="acts" id="acts" hidden><button class="main" id="log"><span>Log a purchase</span></button><button class="ghost" id="more" aria-expanded="false" aria-controls="facts">More</button><i class="brk"></i><button class="ghost" id="new">New envelope</button><button class="ghost" id="newcost">New recurring cost</button><button class="ghost" id="newgoal">New savings goal</button><button class="ghost" id="newinc">Income</button><button class="ghost" id="newinv">Investing</button><button class="ghost" id="sort">Arrange</button><button class="ghost" id="look" hidden>Month in review</button></div>
   <dl class="facts" id="facts"></dl>
 </header>
 <form id="setup" hidden novalidate>
@@ -163,6 +167,7 @@ form:has(.err:not([hidden])) .sum{display:none}
   <p class="key" id="rkey"></p><ul id="rrows"></ul><p class="hint" id="rhint"></p>
 </section>
 <section id="rest" aria-label="Left over" hidden><div><p class="big" id="left0"></p><p class="sub" id="lsay"></p></div><button class="main" id="lgo"><span>Choose where it goes</span></button></section>
+<section id="inv" aria-label="Investing" hidden><button id="iopen"><span class="big" id="ivamt"></span><span class="sub" id="ivsay"></span></button><button class="main" id="ivgo"><span>Sent</span></button></section>
 <ul class="envs" id="envs"></ul>
 <section id="goals" hidden><h2>Savings</h2><ul class="envs" id="jars"></ul></section>
 <section id="log-area" hidden>
@@ -178,6 +183,7 @@ form:has(.err:not([hidden])) .sum{display:none}
   <div class="head"><h2 id="bt">Log a purchase</h2><label id="bin"><select id="bcat" aria-label="Envelope"></select></label><button type="button" class="ghost" data-x>Cancel</button></div>
   <input class="huge" id="bamt" aria-label="Amount" inputmode="decimal" autocomplete="off" placeholder="0.00">
   <div class="cash" id="cash" aria-hidden="true"></div>
+  <button type="button" class="hint fut" id="bfut" aria-pressed="false" hidden></button>
   <div class="two"><label>What was it?<input id="bwhat" autocomplete="off" maxlength="120" placeholder="Optional" list="bwhats"></label><datalist id="bwhats"></datalist><label>Date<input id="bdate" type="date"></label></div>
   <dl class="sum" id="bsum"></dl><p class="hint" id="bhint" hidden></p>
   <p class="err" id="berr" role="alert" hidden></p>
@@ -230,7 +236,15 @@ form:has(.err:not([hidden])) .sum{display:none}
   <label id="kpick"><select id="kgoal" aria-label="Savings goal"></select></label>
   <dl class="sum" id="ksum"></dl>
   <p class="err" id="kerr" role="alert" hidden></p>
-  <div class="foot"><button type="button" class="main" id="kkeep"><span>Keep it</span></button><button type="button" class="main" id="ksave"><span></span></button></div>
+  <div class="foot"><button type="button" class="main" id="kinv"><span>Invest it</span></button><button type="button" class="main" id="kkeep"><span>Keep it</span></button><button type="button" class="main" id="ksave"><span></span></button></div>
+</form></dialog>
+<dialog id="dinv" aria-labelledby="nt"><form id="finv" novalidate>
+  <div class="head"><h2 id="nt">Investing</h2><button type="button" class="ghost" data-x>Cancel</button></div>
+  <label>Every month<input class="big" id="nbase" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+  <div class="two"><label>Growth a year, in %<input id="nrate" inputmode="decimal" autocomplete="off"></label><label>Years ahead<input id="nyears" inputmode="numeric" autocomplete="off"></label></div>
+  <dl class="sum" id="nsum"></dl><p class="hint" id="nhint"></p>
+  <p class="err" id="nerr" role="alert" hidden></p>
+  <div class="foot"><button class="main" id="ngo"><span>Save</span></button><button type="button" class="ghost" id="nnot">Not sent yet</button></div>
 </form></dialog>
 <dialog id="ddrop" aria-labelledby="dt">
   <h2 id="dt">Dropbox</h2>
@@ -314,6 +328,8 @@ let costs=[],costsReady=false,editCost=null,plan=null,cash=null,day=today();
 let moves=[],movesReady=false,mv=null;
 // The purchases of every month (`buys` are those of the month on screen), and what goes from one month into the next (carry.js)
 let all=[],choices=[],choicesReady=false,cr=null,booked=null;
+// The investing plan and the calculations in invest.js
+let invPlan={},iv=null;
 const inMonth=m=>all.filter(b=>b.month===m);
 // Worked out again after every change; draw() clears it
 const bookOf=list=>cr.book({cats,costs,moves:list,buys:all,choices}),book=()=>booked||=bookOf(moves);
@@ -331,7 +347,7 @@ function parse(s){
 // Typed amounts use the same decimal sign as the amounts on the page
 const comma=(1.5).toLocaleString().includes(',');
 const plain=c=>(c/100).toFixed(2).replace('.',comma?',':'.');
-for(const i of['bamt','eamt','camt','vamt','iamt'])$(i).placeholder=plain(0);
+for(const i of['bamt','eamt','camt','vamt','iamt','nbase'])$(i).placeholder=plain(0);
 // A budget holds from the month it was set until a later month changes it
 // A closed envelope keeps its past and gets nothing from the month it was closed in
 const shut=(c,m)=>!!c.closed&&c.closed<=m;
@@ -422,7 +438,7 @@ function drawCosts(){
     t.append(el('span','',r.what),' ',el('small','',(cats.find(c=>c.id===r.cat)?.name||T('Deleted envelope'))+(r.every>1?(r.every===12?T`, ${money(r.total,true)} a year`:T`, ${money(r.total,true)} every 3 months`):'')));
     btn.append(t,el('span','amt','−'+money(r.cents)));btn.onclick=()=>openCost(r.id);li.append(btn);return li}))}
 
-const nameOf=id=>cats.find(c=>c.id===id)?.name||T('Deleted envelope');
+const nameOf=id=>id===iv?.INVEST?T('Investing'):cats.find(c=>c.id===id)?.name||T('Deleted envelope');
 function drawMoves(){
   const list=[...moves,...book().carried].filter(v=>v.month===month).sort((a,b)=>(b.choice||b).at-(a.choice||a).at);
   $('moved').hidden=!list.length;$('mn').textContent=list.length;
@@ -457,10 +473,10 @@ function draw(){
   roll(totalNum,Math.abs(l));totalWord.textContent=l<0?T(' over'):T(' left');
   $('sub').textContent=list.length?`${l<0?T('budget'):T('to spend')} in ${monName(month,{month:'long'})}`:T`No envelopes in ${monName(month)}`;
   if(p?.perDay)$('sub').append(el('span','phone',T`, ${daily(p.perDay)} a day`));
-  const inc=incomeIn(month);
-  $('facts').replaceChildren(...[...(inc?[[T('Income'),money(inc,true)]]:[]),[T('Budget'),money(b,true)],...(inc&&inc!==b?[inc>b?[T('Not in an envelope'),money(inc-b,true)]:[T('Budgets over income'),money(b-inc,true),'bad']]:[]),...(fx?[[T('Recurring costs'),money(fx)]]:[]),...(over?[[T('Carried over'),money(over)]]:[]),...(net?[[net<0?T('Set aside'):T('Moved in'),money(Math.abs(net))]]:[]),[fx||to?T('Purchases'):T('Spent'),money(sp)],...(p?[[T`A day until the ${nth(p.last)}`,daily(p.perDay)]]:[]),[T('Envelopes'),list.length]].flatMap(([t,v,cls])=>[el('dt',cls,t),el('dd',cls,v)]));
+  const inc=incomeIn(month),ivb=iv.baseIn(invPlan,month),need=b+ivb;
+  $('facts').replaceChildren(...[...(inc?[[T('Income'),money(inc,true)]]:[]),...(ivb?[[T('Investing'),money(ivb,true)]]:[]),[T('Budget'),money(b,true)],...(inc&&inc!==need?[inc>need?[T('Not in an envelope'),money(inc-need,true)]:[ivb?T('Budgets and investing over income'):T('Budgets over income'),money(need-inc,true),'bad']]:[]),...(fx?[[T('Recurring costs'),money(fx)]]:[]),...(over?[[T('Carried over'),money(over)]]:[]),...(net?[[net<0?T('Set aside'):T('Moved in'),money(Math.abs(net))]]:[]),[fx||to?T('Purchases'):T('Spent'),money(sp)],...(p?[[T`A day until the ${nth(p.last)}`,daily(p.perDay)]]:[]),[T('Envelopes'),list.length]].flatMap(([t,v,cls])=>[el('dt',cls,t),el('dd',cls,v)]));
   $('n').textContent=buys.length;
-  drawRest();drawEnvs();drawCosts();drawMoves();drawBuys();drawn=month;drawSort();if($('dbuy').open)sum();if($('dmove').open)moveSum();if($('dcarry').open)carrySum();if($('dcost').open)costSum()}
+  drawRest();drawInv();drawEnvs();drawCosts();drawMoves();drawBuys();drawn=month;drawSort();if($('dbuy').open)sum();if($('dmove').open)moveSum();if($('dcarry').open)carrySum();if($('dcost').open)costSum();if($('dinv').open)invSum()}
 
 // ---- month in review (review.js), at #review so that the phone's back gesture leaves it
 let rev=null,cameIn=false;
@@ -496,7 +512,7 @@ $('rback').onclick=()=>{if(cameIn)history.back();else{history.replaceState(null,
 // ---- purchases
 function openBuy(b,cat){
   editBuy=b||null;dateTouched=!!b;options($('bcat'),'',cats.filter(c=>!shut(c,month)||c.id===(b?b.cat:cat)));
-  refund=!!b&&b.cents<0;buyKnown=cat;$('bdel').hidden=!b;$('bback').hidden=!!b;
+  refund=!!b&&b.cents<0;buyKnown=cat;futOn=false;$('bdel').hidden=!b;$('bback').hidden=!!b;
   $('bamt').value=b?plain(Math.abs(b.cents)):'';$('bwhat').value=b?b.what:'';$('bdate').value=b?b.date:today();
   const open=c=>!shut(c,month),id=b?b.cat:cat||shown().find(open)?.id||cats.find(open)?.id;if(id)$('bcat').value=id;buyWords();whats();
   fail('berr');sum();$('dbuy').showModal();showCash();$('bamt').focus()}
@@ -518,8 +534,17 @@ function buyWords(){
 function showCash(){
   const[d,box,amt]=[['dmove','vcash','vamt'],['dcarry','kcash'],['dbuy','cash','bamt']].map(x=>x.map($)).find(([d])=>d.open)||[];if(!cash||!d)return;
   const rest=d.scrollHeight-box.offsetHeight,room=(window.visualViewport?.height||innerHeight)-20-rest;
-  cash.lay(box,cur!=='EUR'?0:amt?parse(amt.value)||0:carry.cents,Math.max(0,room))}
+  cash.lay(box,cur!=='EUR'?0:amt?(futOn&&amt.id==='bamt'?later(parse(amt.value)||0):parse(amt.value)||0):carry.cents,Math.max(0,room))}
+// What the typed amount could become if it were invested instead. A tap shows it as notes.
+let futOn=false;
+const later=c=>iv.rough(iv.future(c,iv.rateOf(invPlan),iv.yearsOf(invPlan)));
+function fut(){
+  const a=parse($('bamt').value)||0,on=!refund&&a>0;if(!on)futOn=false;
+  $('bfut').hidden=!on;$('bfut').setAttribute('aria-pressed',futOn);
+  if(on)$('bfut').textContent=T`Invested instead: about ${money(later(a),true)} in ${iv.yearsOf(invPlan)} years`}
+$('bfut').onclick=()=>{futOn=!futOn;fut();showCash()};
 function sum(){
+  fut();
   const c=cats.find(c=>c.id===$('bcat').value),d=$('bdate').value||today(),same=!!c?.goal||d.slice(0,7)===month;
   $('bsum').hidden=!same||!c;$('bhint').hidden=same;
   if(!same)$('bhint').textContent=T`This comes out of the ${monName(d.slice(0,7))} envelope.`;
@@ -549,9 +574,9 @@ $('fbuy').onsubmit=async e=>{
   if(await save($('bgo'),'berr',()=>buyDoc(id).set(d))){
     $('dbuy').close();if(d.month!==month)go(d.month);
     if(isNew)toast(back?T`${money(cents)} put back into ${nameOf(cat)}`:T`${money(cents)} taken out of ${nameOf(cat)}`,()=>buyDoc(id).delete())}};
-$('bback').onclick=()=>{refund=!refund;buyWords();sum();$('bamt').focus()};
+$('bback').onclick=()=>{refund=!refund;buyWords();sum();showCash();$('bamt').focus()};
 $('bdel').onclick=async()=>{const b=editBuy;if(await save($('bdel'),'berr',()=>buyDoc(b.id).delete())){$('dbuy').close();toast(b.cents<0?T('Refund deleted'):T('Purchase deleted'),()=>buyDoc(b.id).set(body(b)))}};
-for(const i of['bamt','bcat','bdate'])$(i).addEventListener('input',()=>{fail('berr');if(i==='bdate')dateTouched=true;if(i==='bcat')whats();sum();showCash()});
+for(const i of['bamt','bcat','bdate'])$(i).addEventListener('input',()=>{fail('berr');if(i==='bamt')futOn=false;if(i==='bdate')dateTouched=true;if(i==='bcat')whats();sum();showCash()});
 
 // ---- envelopes
 function openEnv(id,goal){
@@ -566,8 +591,8 @@ function openEnv(id,goal){
   fail('eerr');envOver();$('denv').showModal();$(c?'eamt':'ename').focus()}
 // Says so while typing when the budgets together would be more than what comes in
 function envOver(){
-  const inc=incomeIn(month),a=parse($('eamt').value)||0,all=shown().reduce((s,c)=>s+(c.id===editEnv?.id?0:budget(c,month)),a),on=!asGoal&&inc>0&&a>0&&all>inc;
-  $('eover').hidden=!on;$('eover').textContent=on?T`Your budgets then add up to ${money(all,true)}, ${money(all-inc,true)} more than your income.`:''}
+  const inc=incomeIn(month),a=parse($('eamt').value)||0,all=shown().reduce((s,c)=>s+(c.id===editEnv?.id?0:budget(c,month)),a),ivb=iv.baseIn(invPlan,month),on=!asGoal&&inc>0&&a>0&&all+ivb>inc;
+  $('eover').hidden=!on;$('eover').textContent=!on?'':ivb?T`Your budgets and your investing then add up to ${money(all+ivb,true)}, ${money(all+ivb-inc,true)} more than your income.`:T`Your budgets then add up to ${money(all,true)}, ${money(all-inc,true)} more than your income.`}
 $('eamt').addEventListener('input',envOver);
 let asGoal=false;
 const byOf=()=>/^\d{4}-\d\d$/.test($('eby').value)?{by:$('eby').value}:{};
@@ -734,16 +759,16 @@ function carrySum(){
   $('kwhen').textContent=T`From ${long(carry.month)}.`+(e?e.to===c.id?T(' It stays in this envelope now.'):T` It is in ${nameOf(e.to)} now.`:carry.more?T` ${carry.more} more after this.`:'');
   $('ksum').replaceChildren(row(c.name,book().left(c,then)-(e?.to===c.id?a:0)),row(g?g.name:T('Savings goal'),g?held(g)-(e?.to===g.id?a:0):null));
   $('ksave').firstChild.textContent=g?T('Save it'):T('New goal');
-  $('kkeep').disabled=e?.to===c.id;$('ksave').disabled=!!g&&e?.to===g.id}
+  $('kinv').disabled=e?.to===iv.INVEST;$('kkeep').disabled=e?.to===c.id;$('ksave').disabled=!!g&&e?.to===g.id}
 async function decide(btn,to){
   // A double tap must not decide about the next envelope as well
   if(Date.now()-carry.at<400)return;
   const old=carry.edit,h={cat:carry.cat,month:carry.month,to,at:old?.at||Date.now()},id=cr.choiceId(h.cat,h.month);
   if(!await save(btn,'kerr',()=>putChoice(h)))return;
   choices=[...choices.filter(x=>x.id!==id),{...h,id}];booked=null;
-  carry.done.push({id,old,kept:to===carry.cat,cents:carry.cents});nextCarry()}
+  carry.done.push({id,old,to:to===carry.cat?'kept':to===iv.INVEST?'inv':'put',cents:carry.cents});nextCarry()}
 $('lgo').onclick=()=>openCarry();
-$('kkeep').onclick=()=>decide($('kkeep'),carry.cat);
+$('kkeep').onclick=()=>decide($('kkeep'),carry.cat);$('kinv').onclick=()=>decide($('kinv'),iv.INVEST);
 // Without a savings goal yet, the window for a new one comes first and then leads back here
 $('ksave').onclick=()=>{const to=$('kgoal').value;if(to)return decide($('ksave'),to);carry.back=true;$('dcarry').close();openEnv(null,true)};
 $('denv').addEventListener('close',()=>{if(carry?.back){carry.back=false;nextCarry()}});
@@ -751,8 +776,39 @@ $('kgoal').oninput=()=>{fail('kerr');carrySum()};
 $('fcarry').onsubmit=e=>e.preventDefault();
 $('dcarry').addEventListener('close',()=>{
   const done=carry.done;if(carry.back||!done.length)return;
-  const sumOf=kept=>done.reduce((s,d)=>s+(d.kept===kept?d.cents:0),0),kept=sumOf(true),put=sumOf(false);
-  toast([kept&&T`${money(kept,true)} kept`,put&&T`${money(put,true)} saved`].filter(Boolean).join(', '),()=>Promise.all(done.map(d=>d.old?putChoice(d.old):base.choices.doc(d.id).delete())))});
+  const sumOf=to=>done.reduce((s,d)=>s+(d.to===to?d.cents:0),0),kept=sumOf('kept'),put=sumOf('put'),inv=sumOf('inv');
+  toast([inv&&T`${money(inv,true)} to invest`,kept&&T`${money(kept,true)} kept`,put&&T`${money(put,true)} saved`].filter(Boolean).join(', '),()=>Promise.all(done.map(d=>d.old?putChoice(d.old):base.choices.doc(d.id).delete())))});
+
+// ---- investing: a monthly amount that is planned before the budgets, what goes in on top, and what was sent
+const putInvest=p=>base.invest.set(p);
+const invNow=()=>iv.monthOf(invPlan,flow(),month);
+function drawInv(){
+  const m=month<=thisMonth()?invNow():null,on=!!m&&(m.due>0||m.sent>0);$('inv').hidden=!on;if(!on)return;
+  const name=long(month),n=iv.streak(invPlan,month),done=!m.open;
+  $('ivamt').textContent=money(done?iv.total(invPlan):m.open,true);
+  $('ivsay').textContent=done?(n>1?T`invested so far, ${n} months in a row`:T`invested so far. ${name} is sent.`):m.sent?T`more to invest in ${name}`:m.extra&&m.base?T`to invest in ${name}: ${money(m.base,true)} and ${money(m.extra,true)} on top`:m.extra?T`on top, to invest in ${name}`:T`to invest in ${name}`;
+  $('ivgo').hidden=done}
+$('ivgo').onclick=async()=>{
+  const was=invPlan,m=invNow();if(!m.open||saving)return;
+  try{await putInvest(iv.mark(was,month,m.due));toast(T`${money(m.open,true)} marked as sent`,()=>putInvest(was))}catch(e){toast(why(e))}};
+const dec=v=>String(v).replace('.',comma?',':'.');
+function openInv(){
+  const b=iv.baseIn(invPlan,month);$('nbase').value=b?plain(b):'';$('nrate').value=dec(iv.rateOf(invPlan));$('nyears').value=iv.yearsOf(invPlan);
+  fail('nerr');invSum();$('dinv').showModal();if(!b)$('nbase').focus()}
+function invSum(){
+  const all=iv.total(invPlan),n=iv.streak(invPlan,month),m=invNow(),y=iv.yearsOf(invPlan),row=(t,v)=>{const d=el('div');d.append(el('dt','',t),el('dd','',v));return d};
+  $('nsum').replaceChildren(...[all&&row(T('Invested so far'),money(all,true)),n&&row(T('In a row'),n===1?T('1 month'):T`${n} months`),m.extra&&row(T`On top in ${long(month)}`,money(m.extra,true)),all&&row(T`Could be worth in ${y} years`,money(iv.rough(iv.future(all,iv.rateOf(invPlan),y)),true))].filter(Boolean));
+  $('nsum').hidden=!$('nsum').children.length;$('nnot').hidden=!m.sent;
+  $('nhint').textContent=T`What you send to your broker each month, from ${monName(month)}. It is planned before your budgets, and what you invest on top is counted here. The growth is an assumption, not a promise.`}
+$('finv').onsubmit=async e=>{
+  e.preventDefault();
+  const typed=$('nbase').value.trim(),cents=typed?parse(typed):0,rate=Number($('nrate').value.trim().replace(',','.')),years=Number($('nyears').value.trim());
+  if(cents===null){fail('nerr',T('Enter what you invest each month, such as 400.'));$('nbase').focus();return}
+  if(!(rate>0&&rate<=30)){fail('nerr',T('Enter the growth as a percentage up to 30, such as 5.'));$('nrate').focus();return}
+  if(!(Number.isInteger(years)&&years>0&&years<=60)){fail('nerr',T('Enter the years as a number up to 60, such as 20.'));$('nyears').focus();return}
+  if(await save($('ngo'),'nerr',()=>putInvest({...iv.setBase(invPlan,month,cents),rate,years})))$('dinv').close()};
+$('nnot').onclick=async()=>{const was=invPlan;if(await save($('nnot'),'nerr',()=>putInvest(iv.mark(was,month,0)))){$('dinv').close();toast(T`${long(month)} is not marked as sent any more`,()=>putInvest(was))}};
+$('iopen').onclick=$('newinv').onclick=()=>openInv();
 
 // ---- first visit
 function addRow(name=''){
@@ -854,16 +910,17 @@ let slow=setTimeout(()=>say(T('Your saved budget is taking a while to load. Stil
 const fresh=s=>{if(!s.metadata.fromCache){clearTimeout(slow);say('')}};
 const rows=s=>s.docs.map(d=>({...d.data(),id:d.id}));
 async function connect(){
-  [plan,mv,cr,cash,rev]=await Promise.all([import('./plan.js'),import('./moves.js'),import('./carry.js'),import('./cash.js').catch(()=>null),import('./review.js').catch(()=>null)]);
+  [plan,mv,cr,iv,cash,rev]=await Promise.all([import('./plan.js'),import('./moves.js'),import('./carry.js'),import('./invest.js'),import('./cash.js').catch(()=>null),import('./review.js').catch(()=>null)]);
   if(!window.claude?.use)return openHere();
   const user=await window.claude?.use?.('user'),db=await window.claude?.use?.('db'),id=await user?.id();
   if(!db||!id){clearTimeout(slow);$('sub').textContent='';say(T('Your budget can only be saved when you are signed in to Claude. Sign in, then reopen this page.'));return}
   const p='data/users/'+id;
-  watch({cats:db.collection(p+'/lists/envelopes'),buys:db.collection(p+'/lists/purchases'),costs:db.collection(p+'/lists/recurring'),moves:db.collection(p+'/lists/moves'),choices:db.collection(p+'/lists/carry'),set:db.doc(p+'/settings'),income:db.doc(p+'/income')})}
+  watch({cats:db.collection(p+'/lists/envelopes'),buys:db.collection(p+'/lists/purchases'),costs:db.collection(p+'/lists/recurring'),moves:db.collection(p+'/lists/moves'),choices:db.collection(p+'/lists/carry'),set:db.doc(p+'/settings'),income:db.doc(p+'/income'),invest:db.doc(p+'/invest')})}
 function watch(b){
   base=b;
   base.set.onSnapshot(s=>{const c=s.data()?.currency;if(CURS.includes(c)&&c!==cur){cur=c;$('cur').value=c;draw()}},()=>{});
   base.income.onSnapshot(s=>{income=s.data()?.months||{};draw()},()=>{});
+  base.invest.onSnapshot(s=>{invPlan=s.data()||{};draw()},()=>{});
   base.cats.onSnapshot(s=>{if(s.metadata.fromCache&&s.empty)return;fresh(s);cats=rows(s).sort((a,b)=>a.order-b.order);catsReady=true;draw();restore();straight()},dead);
   base.moves.onSnapshot(s=>{if(s.metadata.fromCache&&s.empty)return;fresh(s);moves=rows(s);movesReady=true;draw()},dead);
   base.costs.onSnapshot(s=>{if(s.metadata.fromCache&&s.empty)return;fresh(s);costs=rows(s);costsReady=true;draw()},dead);
@@ -885,7 +942,7 @@ async function openHere(){
     $('dgo').onclick=again?()=>sync.connect().catch(e=>toast(why(e))):()=>sync.sync()}});
   $('drop').onclick=()=>$('ddrop').showModal();$('have').onclick=()=>sync.connect().catch(e=>toast(why(e)));
   $('doff').onclick=async()=>{$('ddrop').close();await sync.disconnect();toast(T('Dropbox disconnected. Your budget stays here and in Dropbox.'))};
-  const db=sync.store;watch({cats:db.collection('envelopes'),buys:db.collection('purchases'),costs:db.collection('recurring'),moves:db.collection('moves'),choices:db.collection('carry'),set:db.collection('settings').doc('main'),income:db.collection('settings').doc('income')});
+  const db=sync.store;watch({cats:db.collection('envelopes'),buys:db.collection('purchases'),costs:db.collection('recurring'),moves:db.collection('moves'),choices:db.collection('carry'),set:db.collection('settings').doc('main'),income:db.collection('settings').doc('income'),invest:db.collection('settings').doc('invest')});
   // ---- backup: the whole budget as one file, and the purchases as a table for a spreadsheet
   const stamp=()=>today(),note=t=>{$('kbsay').hidden=!t;$('kbsay').textContent=t?T(t):''};
   // A phone gets its share sheet ("Save to Files"), a computer a download

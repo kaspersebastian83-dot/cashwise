@@ -139,9 +139,9 @@ step('a savings goal with a date says what to put in each month',async()=>{
 step('income is compared with the budgets',async()=>{
   const page=await open(phone);
   await page.click('#more');await page.click('#newinc');await page.fill('#iamt','2000');await page.click('#igo');await settle(page);
-  assert.match(await page.textContent('#facts'),/Income2\.000\s€Budget2\.140\s€Budgets over income140\s€/);
+  assert.match(await page.textContent('#facts'),/Income2\.000\s€Investing400\s€Budget2\.140\s€Budgets and investing over income540\s€/);
   await page.locator('#envs .env',{hasText:'Fun'}).locator('.edit:not(.move)').click();
-  assert.match(await page.textContent('#eover'),/add up to 2\.140\s€, 140\s€ more than your income/);
+  assert.match(await page.textContent('#eover'),/budgets and your investing then add up to 2\.540\s€, 540\s€ more than your income/);
   await page.fill('#eamt','');assert.equal(await page.isVisible('#eover'),false);
   assert.deepEqual((await stored(page)).settings.income.months,{'2027-02':200000});
   await page.context().close()});
@@ -202,7 +202,58 @@ step('German shows German texts, and the language can be switched',async()=>{
   await page.fill('#bamt','12,50');await page.click('#bgo');
   assert.match(await page.locator('#toast').innerText(),/Rückgängig/);
   assert.equal(await page.evaluate(()=>document.body.innerText.match(/\b(Cancel|Undo|Edit|left of|purchase|envelope)\b/i)),null);
+  await page.click('#tundo');await settle(page);await page.click('#lgo');assert.equal(await page.locator('#kinv').innerText(),'Investieren');
+  const foot=await page.locator('#fcarry .foot').boundingBox();assert.ok(foot.height<60,'the three choices stay on one line');await page.click('#klater');
   await page.selectOption('#lng','en');await page.waitForFunction(()=>document.querySelector('#log')?.innerText==='Log a purchase');
+  await page.context().close()});
+
+step('the monthly investing is ticked off once it is sent',async()=>{
+  const data=sample();delete data.settings['carry:2027-01_fun'];for(const id of['groceries','eating','transport','home','clothes','fun'])data.settings['carry:2027-01_'+id]={cat:id,month:'2027-01',to:id,at:9,t:1};
+  const page=await open(phone,{data});await settle(page);
+  assert.equal(await page.isVisible('#rest'),false);
+  assert.match(await page.locator('#inv').innerText(),/400\s€\s+to invest in February\s+Sent/);
+  const box=await page.locator('#envs .env .left').first().boundingBox();
+  assert.ok(box.y+box.height<page.viewportSize().height,'the first envelope still shows what is left without scrolling');
+  await page.click('#ivgo');await settle(page);
+  assert.match(await page.locator('#inv').innerText(),/800\s€\s+invested so far, 2 months in a row/);assert.equal(await page.isVisible('#ivgo'),false);
+  assert.deepEqual((await stored(page)).settings.invest.sent,{'2027-01':40000,'2027-02':40000});
+  await page.click('#tundo');await settle(page);
+  assert.match(await page.locator('#inv').innerText(),/400\s€\s+to invest in February/);
+  // The plan: a new amount counts from the month on screen
+  await page.click('#iopen');assert.match(await page.textContent('#nsum'),/Invested so far400\s€In a row1 monthCould be worth in 20 years1\.060\s€/);
+  await page.fill('#nbase','500');await page.fill('#nrate','abc');await page.click('#ngo');assert.equal(await page.isVisible('#nerr'),true);
+  await page.fill('#nrate','6,5');await page.click('#ngo');await settle(page);
+  const plan=(await stored(page)).settings.invest;
+  assert.deepEqual(plan.months,{'2027-01':40000,'2027-02':50000});assert.equal(plan.rate,6.5);
+  assert.match(await page.locator('#inv').innerText(),/500\s€\s+to invest in February/);
+  await page.click('#prev');await settle(page);assert.match(await page.locator('#inv').innerText(),/400\s€\s+invested so far\. January is sent\./);
+  await page.context().close()});
+
+step('money left over at the end of a month can go to investing',async()=>{
+  const page=await open(phone);await settle(page);
+  assert.equal(await page.isVisible('#inv'),false,'the leftover is decided first');
+  await page.click('#lgo');
+  for(let i=0;i<4;i++){await page.waitForTimeout(450);await page.click('#kinv');await settle(page)}
+  assert.equal(await page.isVisible('#dcarry'),false);
+  assert.match(await page.locator('#toast').innerText(),/325,67\s€ to invest/);
+  assert.match(await page.locator('#inv').innerText(),/725,67\s€\s+to invest in February: 400\s€ and 325,67\s€ on top/);
+  assert.match(await page.textContent('#moves'),/left from January, to Investing/);
+  assert.match(await page.locator('#envs .tap').first().getAttribute('aria-label'),/178,43/,'the envelope starts the month with its own budget only');
+  await page.click('#ivgo');await settle(page);
+  assert.match(await page.locator('#inv').innerText(),/1\.125,67\s€\s+invested so far, 2 months in a row/);
+  await page.context().close()});
+
+step('the purchase window says what the amount could become',async()=>{
+  const page=await open(phone);
+  await page.locator('#envs .tap').first().click();
+  assert.equal(await page.isVisible('#bfut'),false);
+  await page.fill('#bamt','60');
+  assert.match(await page.locator('#bfut').innerText(),/Invested instead: about 159\s€ in 20 years/);
+  await page.click('#bfut');await settle(page);
+  assert.equal(await page.getAttribute('#bfut','aria-pressed'),'true');
+  assert.ok(await page.locator('#cash svg').count()>=3,'the notes show the later amount');
+  const d=await page.locator('#dbuy').boundingBox();assert.ok(d.y+d.height<=page.viewportSize().height,'the window fits');
+  await page.click('#bback');assert.equal(await page.isVisible('#bfut'),false,'a refund has no such line');
   await page.context().close()});
 
 let failed=0;

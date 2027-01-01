@@ -16,5 +16,6 @@ export function sample(){
   settings['recurring:gym']={what:'Gym',at:3,terms:{'2027-01':{cat:fu,cents:2500}},t};
   settings['move:m1']={from:fu,to:'holiday',cents:5000,month:'2027-01',at:5,t};
   settings['carry:2027-01_fun']={cat:fu,month:'2027-01',to:'holiday',at:6,t};
+  settings.invest={months:{'2027-01':40000},sent:{'2027-01':40000},rate:5,years:20,t};
   settings.main={currency:'EUR',t};
   return{v:1,envelopes,purchases,settings}}
