@@ -9,19 +9,21 @@ import {sample,NOW} from './sample.mjs';
 const {chromium,devices}=createRequire(import.meta.url)('playwright');
 
 const ROOT=fileURLToPath(new URL('../../',import.meta.url));
+// What the server answers instead of a file, to publish a new version while a test runs
+const changed={};
 const TYPES={html:'text/html',js:'text/javascript',json:'application/json',webmanifest:'application/manifest+json',png:'image/png',svg:'image/svg+xml'};
 const server=createServer(async(q,r)=>{
   const path=new URL(q.url,'http://x').pathname.replace(/\/$/,'/index.html');
-  try{const body=await readFile(ROOT+path.slice(1));r.writeHead(200,{'content-type':TYPES[path.split('.').pop()]||'application/octet-stream','cache-control':'no-cache'});r.end(body)}
+  try{const body=changed[path.slice(1)]??await readFile(ROOT+path.slice(1));r.writeHead(200,{'content-type':TYPES[path.split('.').pop()]||'application/octet-stream','cache-control':'no-cache'});r.end(body)}
   catch{r.writeHead(404);r.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const URL_=`http://127.0.0.1:${server.address().port}/`;
 const browser=await chromium.launch();
 const problems=[];
-async function open(device,{data=sample(),locale='de-DE',hash='',lang='en'}={}){
-  const context=await browser.newContext({...device,locale,timezoneId:'Europe/Berlin',serviceWorkers:'block',acceptDownloads:true});
+async function open(device,{data=sample(),locale='de-DE',hash='',lang='en',now=NOW,workers='block'}={}){
+  const context=await browser.newContext({...device,locale,timezoneId:'Europe/Berlin',serviceWorkers:workers,acceptDownloads:true});
   const page=await context.newPage();
-  await page.clock.install({time:new Date(NOW)});
+  await page.clock.install({time:new Date(now)});
   page.on('pageerror',e=>problems.push('Error on the page: '+e.message));
   page.on('console',m=>{if(m.type()==='error')problems.push('Console: '+m.text())});
   await page.addInitScript(l=>{if(!localStorage.getItem('cashwise:lang'))localStorage.setItem('cashwise:lang',l)},lang);
@@ -486,6 +488,50 @@ step('the back of the card fits on every phone, in both languages',async()=>{
       return[f.scrollHeight-f.clientHeight,f.scrollWidth-f.clientWidth,s.offsetTop+s.offsetHeight-g.offsetTop,g.scrollWidth-g.clientWidth,Math.max(...[...g.querySelectorAll('dt')].map(e=>e.offsetHeight))-20]});
     assert.ok(over.every(n=>n<=0),`${width} ${lang}: ${over}`)}
     await page.context().close()}))});
+
+step('with little room above the keyboard the money of the envelope still shows',async()=>{
+  const page=await open(phone);await settle(page);
+  for(const height of[400,430,460]){
+    await page.setViewportSize({width:390,height:780});await page.locator('#envs .tap').first().click();
+    await page.setViewportSize({width:390,height});await page.fill('#bamt','37,80');await page.waitForTimeout(300);
+    const[peek,over]=await page.evaluate(()=>{const f=document.querySelector('#fbuy');return[parseFloat(document.querySelector('#dbuy').style.getPropertyValue('--peek')),f.scrollHeight-f.clientHeight]});
+    assert.ok(peek>=28,`${peek} at ${height}`);assert.equal(over,0);
+    await page.click('#dbuy [data-x]');await page.waitForFunction(()=>!document.querySelector('.purse'))}
+  await page.context().close()});
+
+step('a purchase window left open overnight takes the new day, and the new month comes when it closes',async()=>{
+  const page=await open(phone,{now:'2027-02-28T22:00:00+01:00'});
+  const wake=()=>page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  await page.locator('#envs .tap').first().click();await page.fill('#bamt','10');
+  await page.clock.setSystemTime(new Date('2027-03-01T08:00:00+01:00'));await wake();
+  assert.equal(await page.inputValue('#bdate'),'2027-03-01');assert.equal(await page.inputValue('#bamt'),'10');
+  assert.match(await page.textContent('#mon'),/February/);
+  await page.click('#dbuy [data-x]');await settle(page);assert.match(await page.textContent('#mon'),/March/);
+  await page.context().close()});
+
+step('restoring a backup says what was deleted since',async()=>{
+  const page=await open(phone);await page.locator('#buys .buy').first().click();await page.click('#bdel');await settle(page);
+  await page.click('#backup');await page.setInputFiles('#kbfile',{name:'b.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(sample()))});
+  await page.waitForSelector('#kbsay:not([hidden])');assert.equal(await page.textContent('#kbsay'),'Deleted after this backup, and still deleted: 1.');
+  await page.context().close()});
+
+step('the buttons of every window hold their words on the smallest phone',async()=>{
+  const page=await open({...phone,viewport:{width:320,height:568}},{lang:'de'});await settle(page);
+  const wide=()=>page.evaluate(()=>[...document.querySelectorAll('dialog[open] .main')].filter(b=>b.offsetWidth&&b.scrollWidth>b.clientWidth+1).map(b=>b.textContent));
+  await page.locator('#envs .edit:not(.move)').first().click();assert.deepEqual(await wide(),[]);await page.keyboard.press('Escape');
+  await page.click('#lgo');assert.deepEqual(await wide(),[]);
+  await page.context().close()});
+
+step('an app that is brought back finds the new version and says so',async()=>{
+  const page=await open(phone,{workers:'allow'});
+  await page.waitForFunction(()=>navigator.serviceWorker.controller);
+  changed['plan.js']=await readFile(ROOT+'plan.js','utf8')+'\n// next version\n';
+  try{
+    await page.clock.setSystemTime(new Date(Date.parse(NOW)+11*60000));
+    await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+    await page.waitForFunction(()=>/new version/.test(document.querySelector('#ttext').textContent),null,{timeout:15000,polling:200})}
+  finally{delete changed['plan.js']}
+  await page.context().close()});
 
 // `smoke.mjs 2/4` runs the second of four parts, so that the parts can run side by side; words run the steps whose name has them
 const pick=process.argv[2]||'',part=pick.match(/^(\d+)\/(\d+)$/);

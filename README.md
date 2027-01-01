@@ -27,7 +27,7 @@ It works like the sync in [The Stacks](https://github.com/kaspersebastian83-dot/
 
 - **Setup, once:** the [Dropbox App Console](https://www.dropbox.com/developers/apps) has to list `https://kaspersebastian83-dot.github.io/cashwise/` under the app's redirect URIs, and `files.content.read` and `files.content.write` have to be on under Permissions.
 - **When it syncs:** a second after a change, when the app is opened or comes back into view, and every three minutes while it is visible.
-- **How changes are combined:** every record carries the time of its last change (`t`), and the later one wins. Deleted records stay as `{gone, t}`, so a deletion reaches the other devices, while a device that lost its data deletes nothing. If two devices change the same envelope or purchase before syncing, only the later change is kept.
+- **How changes are combined:** every record carries the time of its last change (`t`), and the later one wins. Deleted records stay as `{gone, t}`, so a deletion reaches the other devices, while a device that lost its data deletes nothing. Restoring a backup follows the same rule: what was deleted after the backup was made stays deleted, and the app says how many entries that is. If two devices change the same envelope or purchase before syncing, only the later change is kept.
 - **Unknown files:** a file the app cannot read is never overwritten.
 
 - **Backup:** "Backup" at the foot of the page saves the same file by hand, restores one, and saves the purchases as a CSV table. Restoring merges like a sync: it brings back what is missing and never overwrites a later change.

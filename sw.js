@@ -7,20 +7,21 @@ const get=async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw new
 const same=(a,b)=>{const x=new Uint8Array(a),y=new Uint8Array(b);return x.length===y.length&&x.every((v,i)=>v===y[i])};
 
 // All files are replaced together or not at all, so the page never runs against parts of another version.
+// A page that still shows the version before is told, also when it is not yet this worker's.
+async function take(){
+  const cache=await caches.open(CACHE),got=await Promise.all(FILES.map(get));
+  const news=await Promise.all(got.map(r=>r.clone().arrayBuffer()));
+  const olds=await Promise.all(FILES.map(async f=>(await cache.match(f))?.arrayBuffer()));
+  if(FILES.every((f,i)=>olds[i]&&same(olds[i],news[i])))return;
+  await Promise.all(FILES.map((f,i)=>cache.put(f,got[i])));
+  if(olds.some(Boolean))for(const page of await self.clients.matchAll({type:'window',includeUncontrolled:true}))page.postMessage({type:'cashwise-updated'})}
 // It starts a little later, when the page that is opening has loaded its parts from the stored copy.
 let busy=null;
 const refresh=()=>busy||=(async()=>{
-  try{
-    await new Promise(r=>setTimeout(r,WAIT_MS));
-    const cache=await caches.open(CACHE),got=await Promise.all(FILES.map(get));
-    const news=await Promise.all(got.map(r=>r.clone().arrayBuffer()));
-    const olds=await Promise.all(FILES.map(async f=>(await cache.match(f))?.arrayBuffer()));
-    if(FILES.every((f,i)=>olds[i]&&same(olds[i],news[i])))return;
-    await Promise.all(FILES.map((f,i)=>cache.put(f,got[i])));
-    for(const page of await self.clients.matchAll({type:'window'}))page.postMessage({type:'cashwise-updated'});
-  }catch{}finally{busy=null}})();
+  try{await new Promise(r=>setTimeout(r,WAIT_MS));await take()}catch{}finally{busy=null}})();
 
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(async c=>{const got=await Promise.all(FILES.map(get));await Promise.all(FILES.map((f,i)=>c.put(f,got[i])))}))});
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(take())});
+self.addEventListener('message',e=>{if(e.data==='look')e.waitUntil(refresh())});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
   // Compared without the query: Dropbox sends people back with ?code=… after signing in.

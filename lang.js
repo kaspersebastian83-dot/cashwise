@@ -105,7 +105,7 @@ window.CASHWISE_DE={
 'The Dropbox app is missing permissions. Turn on files.content.read and files.content.write under “Permissions” in the Dropbox App Console, then disconnect and connect again.':'Der Dropbox-App fehlen Berechtigungen. Schalte in der Dropbox App Console unter „Permissions“ files.content.read und files.content.write ein, dann trenne und verbinde neu.',
 'Your Dropbox is full.':'Deine Dropbox ist voll.','This browser has no room left to save your budget.':'Dieser Browser hat keinen Platz mehr für dein Budget.','The file in Dropbox cannot be read. It has not been changed.':'Die Datei in der Dropbox lässt sich nicht lesen. Sie wurde nicht verändert.','Syncing did not work.':'Der Abgleich hat nicht geklappt.',
 'What':'Was','Restored. {} {} missing here.':'Eingespielt. {} {} hier.','entry was':'Eintrag fehlte','entries were':'Einträge fehlten',
-'Everything in that file is already here.':'Alles aus dieser Datei ist schon hier.','That file is not a Cashwise backup.':'Diese Datei ist keine Cashwise-Sicherung.','A new version of Cashwise is ready.':'Eine neue Version von Cashwise ist da.','Reload':'Neu laden',
+'Deleted after this backup, and still deleted: {}.':'Nach dieser Sicherung gelöscht und weiterhin gelöscht: {}.','Everything in that file is already here.':'Alles aus dieser Datei ist schon hier.','That file is not a Cashwise backup.':'Diese Datei ist keine Cashwise-Sicherung.','A new version of Cashwise is ready.':'Eine neue Version von Cashwise ist da.','Reload':'Neu laden',
 // ---- investing
 'Investing':'Investieren','Sent':'Überwiesen','Invest it':'Investieren','Growth a year, in %':'Wachstum pro Jahr in %','Years ahead':'Jahre voraus','Not sent yet':'Doch nicht überwiesen',
 
