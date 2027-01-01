@@ -50,7 +50,8 @@ The English texts stay in the code. `lang.js` holds the German for each one, key
 | `settings['carry:<month>_<envelope id>']` | `lists/carry` | `cat`, `month`, `to`, `at`, and `cents` once the envelope is deleted |
 | `settings.main` | `settings` | `currency` |
 | `settings.income` | `income` | `months`: what comes in each month, from that month until a later one |
-| `settings.invest` | `invest` | `months`: what goes to the broker each month, from that month until a later one; `sent`: what was marked as sent for a month; `rate` and `years` |
+| `settings.invest` | `invest` | `months`: what goes to the broker each month, from that month until a later one; `sent`: what was marked as sent for a month; `rate`, `years` and `waitFrom` |
+| `settings['wait:<id>']` | `lists/waits` | `cat`, `cents`, `what`, `at`: a purchase that waits a day |
 
 - Amounts are whole cents.
 - `closed` is the first month (`YYYY-MM`) an envelope is no longer used. From then on it has no budget and is not shown, unless it still has purchases or moved money in that month. Earlier months stay as they were. Reopening removes the field. A device on an older version ignores it and keeps showing the envelope.
@@ -73,6 +74,9 @@ The app moves no money and knows no broker. It holds a plan and counts what was 
 - The monthly amount is planned before the budgets: income is compared with the budgets and this amount together.
 - What is invested on top is a move, or a carry-over choice, whose `to` is `invest` instead of an envelope. It leaves its envelope like any other move. A device on an older version shows it as going to a deleted envelope.
 - "Sent" writes the month's whole amount, the monthly one and what came on top, into `sent`. "Invested so far" is the sum of `sent`.
+- A purchase that is not made can be invested instead: a move from its envelope to `invest`, with `what` when a description was typed. Such a move can only be deleted.
+- From the amount in `waitFrom` (100 unless changed) the purchase window offers to wait a day. A waiting purchase takes nothing out of its envelope. It is then bought, invested instead or dropped.
+- After a month with money left, the leftover window offers to lower that budget by half of what was left, in whole fives, and to raise the monthly amount by the same. Stopping a recurring cost with "Invest it instead" does the same with its monthly part, and a rise in income offers half of the rise.
 - The purchase window says what the typed amount could become: it grows by `rate` percent a year for `years` years (5 and 20 unless changed). That is an assumption, and the app says so.
 
 ## Daily pace
@@ -81,4 +85,4 @@ In the current month every envelope shows what is left divided by the days left,
 
 ## Month in review
 
-`#review` shows what each envelope took in the month on screen, next to the month before. It only reads saved data. While a month is running, it is compared with the same number of days of the month before. Recurring costs count in full on both sides, as they do in the envelopes. The first month is shown without a comparison.
+`#review` shows what each envelope took in the month on screen, next to the month before. It only reads saved data. While a month is running, it is compared with the same number of days of the month before. Recurring costs count in full on both sides, as they do in the envelopes. The first month is shown without a comparison. It also counts the days without a purchase, up to today while the month is running; a refund is not a purchase.

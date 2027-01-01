@@ -24,3 +24,9 @@ export function review({cats,costs,buys,before,month,today}){
     .map(id=>({id,name:cats.find(c=>c.id===id)?.name||'Deleted envelope',cents:now.get(id)||0,was:then&&(then.get(id)||0)}))
     .sort((a,b)=>b.cents-a.cents||b.was-a.was);
   return{total:total(now),was:then&&total(then),upto,rows}}
+
+// Days of `month` without a purchase, up to today while the month is running. `buys` are the purchases of that
+// month; a refund is not one. `of` is 0 for a month that has not started.
+export function quiet(buys,month,today){
+  const[y,m]=month.split('-').map(Number),now=today.slice(0,7),of=month<now?new Date(y,m,0).getDate():month===now?+today.slice(8):0;
+  return{of,days:of-new Set(buys.filter(b=>b.cents>0&&b.date<=today).map(b=>b.date)).size}}

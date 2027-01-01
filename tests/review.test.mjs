@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {review,monthBefore} from '../review.js';
+import {quiet} from '../review.js';
 
 const cats=[{id:'food',name:'Food',budgets:{'2027-01':40000}},{id:'home',name:'Home',budgets:{'2027-01':90000}}];
 const rent={id:'r',what:'Rent',at:1,terms:{'2027-01':{cat:'home',cents:80000}}};
@@ -38,4 +39,11 @@ test('a purchase from a savings goal is spending, a goal alone is not a month of
 test('a purchase dated later in the running month is not spent yet',()=>{
   const r=of({today:'2027-02-10',buys:[buy('food',500,'2027-02-10'),buy('food',700,'2027-02-20')],before:[buy('food',700,'2027-01-20')]});
   assert.equal(r.total,500);assert.equal(r.was,0);
+});
+
+test('days without a purchase are counted up to today, and a refund is not a purchase',()=>{
+  const buys=[{date:'2027-02-02',cents:500},{date:'2027-02-02',cents:700},{date:'2027-02-05',cents:-300},{date:'2027-02-09',cents:100},{date:'2027-02-20',cents:100}];
+  assert.deepEqual(quiet(buys,'2027-02','2027-02-14'),{of:14,days:12});
+  assert.deepEqual(quiet(buys,'2027-02','2027-03-03'),{of:28,days:25});
+  assert.deepEqual(quiet([],'2027-03','2027-02-14'),{of:0,days:0});
 });

@@ -253,7 +253,68 @@ step('the purchase window says what the amount could become',async()=>{
   assert.equal(await page.getAttribute('#bfut','aria-pressed'),'true');
   assert.ok(await page.locator('#cash svg').count()>=3,'the notes show the later amount');
   const d=await page.locator('#dbuy').boundingBox();assert.ok(d.y+d.height<=page.viewportSize().height,'the window fits');
-  await page.click('#bback');assert.equal(await page.isVisible('#bfut'),false,'a refund has no such line');
+  assert.equal(await page.isVisible('#bskip'),true);assert.equal(await page.isVisible('#bback'),false);
+  await page.click('#bfut');await page.click('#bback');assert.equal(await page.isVisible('#bfut'),false,'a refund has no such line');
+  await page.context().close()});
+
+step('a purchase can go to investing instead, or wait a day',async()=>{
+  const page=await open(phone);const first=page.locator('#envs .tap').first();
+  await first.click();await page.fill('#bamt','60');assert.equal(await page.isVisible('#bskip'),false);
+  await page.click('#bfut');await page.click('#bskip');await settle(page);
+  assert.match(await page.locator('#toast').innerText(),/60\s€ from Groceries goes to investing instead/);
+  assert.match(await first.getAttribute('aria-label'),/118,43/);
+  assert.match(await page.textContent('#moves'),/Groceries to Investing60,00/);
+  assert.ok(Object.entries((await stored(page)).settings).some(([k,v])=>k.startsWith('move:')&&v.to==='invest'&&v.cents===6000));
+  // A move to investing can only be deleted
+  await page.locator('#moves .buy',{hasText:'Investing'}).click();assert.equal(await page.isVisible('#vgo'),false);assert.match(await page.textContent('#vhint'),/instead of being spent/);await page.click('#dmove [data-x]');
+  // From 100 on, waiting is offered without asking
+  await first.click();await page.fill('#bamt','120');await page.fill('#bwhat','Headphones');
+  assert.equal(await page.isVisible('#bwait'),true);
+  const d=await page.locator('#dbuy').boundingBox();assert.ok(d.y+d.height<=page.viewportSize().height,'the window fits');
+  await page.click('#bwait');await settle(page);
+  assert.match(await page.textContent('#waits'),/Headphones Groceries, until tomorrow120,00/);
+  assert.match(await first.getAttribute('aria-label'),/118,43/,'nothing has left the envelope');
+  await page.clock.fastForward('25:00:00');await page.click('#next');await page.click('#prev');await settle(page);
+  assert.match(await page.textContent('#waits'),/ready to decide/);
+  await page.locator('#waits .buy').click();assert.match(await page.textContent('#wsay'),/Waiting since Sunday, February 14\. Invested instead: about 318\s€ in 20 years\./);
+  await page.click('#wbuy');await settle(page);
+  assert.equal(await page.isVisible('#held'),false);assert.match(await first.getAttribute('aria-label'),/1,57\s€ over/);
+  const bought=Object.values((await stored(page)).purchases).find(b=>b.what==='Headphones');assert.equal(bought.date,'2027-02-15');assert.equal(bought.cents,12000);
+  await page.context().close()});
+
+step('a budget with money left can be lowered, and the difference invested',async()=>{
+  const page=await open(phone);await page.click('#lgo');
+  assert.match(await page.locator('#klow').innerText(),/Lower the Groceries budget to 410\s€ and invest 40\s€ more every month/);
+  await page.waitForTimeout(450);await page.click('#klow');await settle(page);
+  let data=await stored(page);assert.equal(data.envelopes.groceries.budgets['2027-02'],41000);assert.equal(data.settings.invest.months['2027-02'],44000);
+  assert.match(await page.locator('#klow').innerText(),/Groceries is 410\s€ a month now, and 40\s€ more goes to investing\. Take it back/);
+  await page.click('#klow');await settle(page);
+  data=await stored(page);assert.deepEqual(data.envelopes.groceries.budgets,{'2027-01':45000});assert.equal(data.settings.invest.months['2027-02'],40000);
+  assert.match(await page.locator('#klow').innerText(),/Lower the Groceries budget/);
+  await page.context().close()});
+
+step('a recurring cost says what it costs a year and can be stopped to invest it',async()=>{
+  const page=await open(phone);await settle(page);
+  assert.match(await page.locator('#costs .buy',{hasText:'Rent'}).textContent(),/Home, 11\.400\s€ a year/);
+  await page.locator('#costs .buy',{hasText:'Gym'}).click();
+  assert.match(await page.textContent('#chint'),/That is 300\s€ a year\. Invested instead, about 9\.920\s€ in 20 years\./);
+  await page.click('#cinv');await settle(page);
+  assert.match(await page.locator('#toast').innerText(),/Gym stops, and 25\s€ more goes to investing every month/);
+  const data=await stored(page);
+  assert.equal(data.settings['recurring:gym'].terms['2027-02'].cents,0);assert.equal(data.envelopes.fun.budgets['2027-02'],9500);assert.equal(data.settings.invest.months['2027-02'],42500);
+  await page.click('#tundo');await settle(page);
+  const back=await stored(page);assert.equal(back.settings['recurring:gym'].terms['2027-02'],undefined);assert.deepEqual(back.envelopes.fun.budgets,{'2027-01':12000});assert.equal(back.settings.invest.months['2027-02'],undefined);
+  await page.context().close()});
+
+step('half of a rise in income is offered to investing, and days without a purchase are counted',async()=>{
+  const page=await open(phone);
+  await page.click('#more');assert.match(await page.textContent('#facts'),/Days without a purchase5 of 14/);
+  await page.click('#newinc');await page.fill('#iamt','2000');assert.equal(await page.isVisible('#irl'),false);await page.click('#igo');await settle(page);
+  await page.click('#newinc');await page.fill('#iamt','2300');
+  assert.match(await page.locator('#irl').innerText(),/Invest half of the rise: 150\s€ more every month/);
+  await page.click('#igo');await settle(page);
+  const data=await stored(page);assert.equal(data.settings.income.months['2027-02'],230000);assert.equal(data.settings.invest.months['2027-02'],55000);
+  await page.click('#look');await settle(page);assert.match(await page.textContent('#rdays'),/5 of 14 days without a purchase\./);
   await page.context().close()});
 
 let failed=0;
