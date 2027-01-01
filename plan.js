@@ -26,6 +26,13 @@ const orNothing=cost=>Object.values(cost.terms).some(t=>t.cents)?cost:null;
 export function stop(cost,month){
   const before=Object.entries(cost.terms).filter(([m])=>m<month);
   return orNothing({...cost,terms:{...Object.fromEntries(before),[month]:{cat:cost.terms[upTo(cost,month)]?.cat||'',cents:0}}})}
+// Closing an envelope from `month` ends what a cost takes from it in that month and in every later one.
+export function closeFor(cost,cat,month){
+  const now=termIn(cost,month)?.cat===cat,later=Object.entries(cost.terms).some(([m,t])=>m>month&&t.cat===cat&&t.cents);
+  if(!now&&!later)return cost;
+  const terms=Object.fromEntries(Object.entries(cost.terms).map(([m,t])=>[m,m>month&&t.cat===cat?{...t,cents:0}:t]));
+  if(now)terms[month]={cat,cents:0};
+  return orNothing({...cost,terms})}
 export function withoutEnvelope(cost,cat){
   if(!Object.values(cost.terms).some(t=>t.cat===cat&&t.cents))return cost;
   return orNothing({...cost,terms:Object.fromEntries(Object.entries(cost.terms).map(([m,t])=>[m,t.cat===cat?{...t,cents:0}:t]))})}

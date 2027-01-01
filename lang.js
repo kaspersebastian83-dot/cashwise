@@ -52,7 +52,7 @@ window.CASHWISE_DE={
 'From {}, every envelope here is compared with the month before.':'Ab {} wird hier jeder Umschlag mit dem Vormonat verglichen.',
 'Recurring costs count in full from the first day of a month.':'Fixkosten zählen vom ersten Tag eines Monats an ganz.',
 // ---- purchases and refunds
-'Edit purchase':'Ausgabe ändern','Edit refund':'Erstattung ändern','Refund':'Erstattung','Purchase in':'Ausgabe in','Log a purchase in {}':'Ausgabe in {}','Edit purchase in':'Ausgabe ändern in','Refund in':'Erstattung in','Edit refund in':'Erstattung ändern in',' in ':' in ',
+'Edit purchase':'Ausgabe ändern','Edit refund':'Erstattung ändern','Refund':'Erstattung','Purchase in':'Ausgabe in','Choose an envelope.':'Wähle einen Umschlag.','Log a purchase in {}':'Ausgabe in {}','Edit purchase in':'Ausgabe ändern in','Refund in':'Erstattung in','Edit refund in':'Erstattung ändern in',' in ':' in ',
 'Save changes':'Änderungen speichern','Put it back':'Zurücklegen','Purchase instead':'Doch eine Ausgabe','Refund instead':'Als Erstattung',
 'This comes out of the {} envelope.':'Das geht aus dem Umschlag vom {}.','This purchase':'Diese Ausgabe','This refund':'Diese Erstattung','More than saved':'Mehr als gespart','In envelope':'Im Umschlag','Over budget':'Über dem Budget','Left after':'Danach übrig',
 'Enter an amount, such as {}.':'Gib einen Betrag ein, zum Beispiel {}.','{} taken out of {}':'{} aus {} genommen','{} put back into {}':'{} zurück in {}','Purchase deleted':'Ausgabe gelöscht','Refund deleted':'Erstattung gelöscht',
