@@ -116,6 +116,13 @@ step('the month in review opens and adds up',async()=>{
   assert.equal(await page.evaluate(()=>document.fonts.check('13px "Courier Prime"')),true,'the typewriter face is there');
   await page.context().close()});
 
+step('the statement keeps the sign when more was refunded than bought',async()=>{
+  const data=sample();data.purchases.back={cat:'clothes',cents:-8000,what:'Shoes returned',date:'2027-02-14',month:'2027-02',at:1,t:1};
+  const page=await open(phone,{data});await page.click('#more');await page.click('#look');await settle(page);
+  const clothes=page.locator('#rrows li').filter({hasText:'Clothes'});
+  assert.match(await clothes.locator('.env3').textContent(),/Clothes30,01-/);
+  await page.context().close()});
+
 step('a backup can be saved, and restoring it brings back what is missing',async()=>{
   const page=await open({viewport:{width:1100,height:800}});
   await page.click('#backup');

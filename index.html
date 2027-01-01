@@ -188,7 +188,7 @@ form:has(.err:not([hidden])) .sum{display:none}
 .rule{overflow:hidden;width:round(down,100%,1ch);height:19px;white-space:nowrap;color:#1d1d2499}.rule::before{content:"------------------------------------------------------------------------------------------"}.rule.two::before{content:"=========================================================================================="}
 .env3{display:grid;grid-template-columns:minmax(0,1fr) 9.5ch 9.5ch;column-gap:1ch}.env3>*{overflow-wrap:anywhere}.env3>:nth-child(n+2){text-align:right;overflow-wrap:normal}
 #rrows li{margin-bottom:10px}#rrows .plot{display:flex;justify-content:space-between;gap:1ch}#rrows .plot span{white-space:pre}
-.plot i{font-style:normal;display:block;line-height:13px}.was{color:#6b6b72}
+.plot i{font-style:normal;display:block;line-height:13px}.plot .was{color:#6b6b72}
 .post{display:grid;grid-template-columns:6ch minmax(0,1fr) auto;column-gap:1ch}.post>*{overflow-wrap:anywhere}.post>:last-child{white-space:nowrap}
 .paper .red{color:var(--over)}#rposts small{display:block;font-size:inherit;color:#5f5f66}#rposts .gap{margin-top:19px}
 .years{margin:12px 0 0}.years svg{display:block;width:100%;height:120px;overflow:visible}.years .axis{display:flex;justify-content:space-between;margin:4px 0 0;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}.years .key{margin:8px 0 0;font-variant-numeric:tabular-nums}.years p:first-child{margin:0 0 8px}#grow{max-width:640px;margin:0 auto}#grow svg{height:190px}#gworth{font-size:24px;line-height:1.3}
@@ -774,13 +774,15 @@ function drawReview(has){
   three($('rhead'),T('Envelope'),short(month),cmp?short(rev.monthBefore(month)):T('Share'));
   const most=Math.max(1,...r.rows.flatMap(x=>[x.cents,x.was||0])),room=Math.max(8,Math.floor($('rhead').clientWidth/parseFloat(getComputedStyle($('rhead')).fontSize)/.6)-12);
   const bar=(c,ch,cls)=>el('i',cls,c>0?ch.repeat(Math.max(1,Math.round(c/most*room))):'');
+  // More refunded than bought: below zero, and the sign stays
+  const sum=c=>inked(c)+(c<0?'-':'');
   const change=d=>d?(d>0?'+':'-')+inked(d):'=';
   $('rrows').replaceChildren(...r.rows.map(x=>{
     const li=el('li'),plot=el('div','plot'),bars=el('span');bars.setAttribute('aria-hidden','true');
     bars.append(bar(x.cents,'X'));if(cmp&&x.was>0)bars.append(bar(x.was,'-','was'));
     plot.append(bars);if(cmp)plot.append(el('span','',change(x.cents-x.was)));
-    li.append(three(el('div','env3'),nameOf(x.id),inked(x.cents),cmp?inked(x.was):r.total>0&&x.cents>0?Math.round(x.cents/r.total*100)+' %':''),plot);return li}));
-  three($('rall'),T('Total'),inked(r.total),cmp?inked(r.was):'');
+    li.append(three(el('div','env3'),nameOf(x.id),sum(x.cents),cmp?sum(x.was):r.total>0&&x.cents>0?Math.round(x.cents/r.total*100)+' %':''),plot);return li}));
+  three($('rall'),T('Total'),sum(r.total),cmp?sum(r.was):'');
   const q=rev.quiet(buys,month,today());$('rdays').textContent=q.of?T`${q.days} of ${q.of} days without a purchase.`:'';
   $('rhint').textContent=!cmp?T`From ${monName(nextMonth(month),{month:'long'})}, every envelope here is compared with the month before.`:
     r.upto?T`${last} counts up to the ${nth(r.upto)}, recurring costs in full.`:'';
