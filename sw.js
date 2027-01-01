@@ -2,7 +2,7 @@
 // first; the stored one is used when none arrives within PATIENCE_MS. The budget itself is not here.
 const CACHE='cashwise-app-v1',PATIENCE_MS=4000;
 const SHELL=self.registration.scope;
-const FILES=['','sync.js','plan.js','cash.js','review.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png','icons/favicon-32.png','icons/favicon.svg'].map(f=>new URL(f,SHELL).href);
+const FILES=['','sync.js','plan.js','moves.js','cash.js','review.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png','icons/favicon-32.png','icons/favicon.svg'].map(f=>new URL(f,SHELL).href);
 
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'no-cache'})))))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));

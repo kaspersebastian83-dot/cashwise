@@ -14,18 +14,21 @@ const SIGN_IN_MS=20*60000,CHANGE_DELAY_MS=1000,RECHECK_MS=180000,RETRY_MS=45000,
 
 // ---- the data and how two copies become one
 const KINDS=['envelopes','purchases','settings'];
-// Recurring costs are kept among the settings, under ids that start with this. The first version of this
-// file merges only the three kinds above, so on a device still running it a fourth kind would get lost.
-const RECURRING='recurring:';
+// Recurring costs and moves are kept among the settings, under ids that start with these. The first version
+// of this file merges only the three kinds above, so on a device still running it a fourth kind would get lost.
+const RECURRING='recurring:',MOVE='move:';
+const KEPT_IN_SETTINGS={recurring:RECURRING,moves:MOVE};
 const isObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const empty=()=>({v:1,envelopes:{},purchases:{},settings:{}});
 const stable=v=>Array.isArray(v)?v.map(stable):isObject(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
 export const serialize=data=>JSON.stringify(stable(data));
 
 const GOOD={
-  envelopes:r=>typeof r.name==='string'&&isObject(r.budgets)&&Object.entries(r.budgets).every(([m,c])=>/^\d{4}-\d\d$/.test(m)&&Number.isFinite(c)),
+  envelopes:r=>typeof r.name==='string'&&isObject(r.budgets)&&Object.entries(r.budgets).every(([m,c])=>/^\d{4}-\d\d$/.test(m)&&Number.isFinite(c))&&
+    (r.goal===undefined||isObject(r.goal)&&Number.isFinite(r.goal.cents)&&/^\d{4}-\d\d$/.test(r.goal.since)),
   purchases:r=>Number.isFinite(r.cents)&&typeof r.cat==='string'&&typeof r.what==='string'&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&r.month===r.date.slice(0,7),
-  settings:(r,id)=>!id.startsWith(RECURRING)||typeof r.what==='string'&&isObject(r.terms)&&Object.keys(r.terms).length>0&&
+  settings:(r,id)=>id.startsWith(MOVE)?typeof r.from==='string'&&typeof r.to==='string'&&Number.isFinite(r.cents)&&/^\d{4}-\d\d$/.test(r.month):
+    !id.startsWith(RECURRING)||typeof r.what==='string'&&isObject(r.terms)&&Object.keys(r.terms).length>0&&
     Object.entries(r.terms).every(([m,t])=>/^\d{4}-\d\d$/.test(m)&&isObject(t)&&typeof t.cat==='string'&&Number.isFinite(t.cents))
 };
 // Anything unexpected is refused as a whole. Skipping a record here would delete it from the file.
@@ -68,7 +71,7 @@ export function createStore({storage=globalThis.localStorage,now=()=>Date.now(),
     return()=>{on=false;watchers.delete(w)};
   }
   function collection(name){
-    const[kind,prefix]=name==='recurring'?['settings',RECURRING]:[name,''];
+    const prefix=KEPT_IN_SETTINGS[name]||'',kind=prefix?'settings':name;
     const query=keep=>{
       const snap=()=>({metadata:{fromCache:false},docs:Object.entries(read()[kind]).filter(([id,r])=>id.startsWith(prefix)&&!r.gone&&keep(r)).map(([id,r])=>({id:id.slice(prefix.length),data:()=>strip(r)}))});
       return{get:async()=>snap(),onSnapshot:(next,fail)=>watch(snap,next,fail)};

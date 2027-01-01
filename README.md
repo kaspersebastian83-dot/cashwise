@@ -2,7 +2,7 @@
 
 A personal budget tracker. Give each category a monthly budget, log each purchase, and the amount is subtracted from what is left in that category.
 
-The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `plan.js` works out recurring costs and the daily pace, `cash.js` draws typed amounts and what is left in each envelope as euro notes and coins, `review.js` adds up the month in review, `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open without internet.
+The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `plan.js` works out recurring costs and the daily pace, `moves.js` works out money moved between envelopes and savings goals, `cash.js` draws typed amounts and what is left in each envelope as euro notes and coins, `review.js` adds up the month in review, `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open without internet.
 
 The rolling amounts use [NumberFlow](https://github.com/barvian/number-flow) 0.6.2 (MIT). It is pasted in minified, in the first `<script>` of the page, so the app needs nothing else to load. To update it, bundle `import NumberFlow from 'number-flow'` with esbuild (`--bundle --minify --format=iife`) and replace that script.
 
@@ -12,7 +12,7 @@ The card at the top shows what is left this month. Its moving metal is a small W
 
 **On the web:** https://kaspersebastian83-dot.github.io/cashwise/. GitHub Pages publishes `main`, so a merge updates the site. The budget is saved in the browser. After connecting Dropbox, every device shows the same one.
 
-**In Claude:** the same `index.html` also runs as a private Claude artifact and then saves in the artifact's own database, without `sync.js` and without Dropbox. The two do not share entries. A push does not update the artifact; it has to be republished, with `plan.js`, `cash.js` and `review.js` next to `index.html`.
+**In Claude:** the same `index.html` also runs as a private Claude artifact and then saves in the artifact's own database, without `sync.js` and without Dropbox. The two do not share entries. A push does not update the artifact; it has to be republished, with `plan.js`, `moves.js`, `cash.js` and `review.js` next to `index.html`.
 
 ## Dropbox sync
 
@@ -29,17 +29,20 @@ Run the tests with `node --test`.
 
 | In the browser and Dropbox | In Claude, under `data/users/<id>` | Contents |
 | --- | --- | --- |
-| `envelopes` | `lists/envelopes` | `name`, `budgets`, `order`, `tint` |
+| `envelopes` | `lists/envelopes` | `name`, `budgets`, `order`, `tint`, and for a savings goal `goal` |
 | `purchases` | `lists/purchases` | `cat` (envelope id), `cents`, `what`, `date`, `month`, `at` |
 | `settings['recurring:<id>']` | `lists/recurring` | `what`, `terms`, `at` |
+| `settings['move:<id>']` | `lists/moves` | `from`, `to` (envelope ids), `cents`, `month`, `at` |
 | `settings.main` | `settings` | `currency` |
 
 - Amounts are whole cents.
 - `budgets` maps a month (`YYYY-MM`) to an amount. A budget applies from that month until a later month changes it.
 - `terms` maps a month to `{cat, cents}`: the envelope a recurring cost comes out of and its amount, from that month until a later one. 0 cents means it has stopped.
 - A recurring cost is never written as a purchase. Each month's amount is worked out from its one record, so syncing cannot subtract it twice.
-- Recurring costs sit among the settings because the first version of `sync.js` drops kinds it does not know, and a device may still be running it.
-- Budgets restart every month, with no carry-over.
+- A move is one record that both envelopes work their amount out from. Syncing cannot apply it twice or to one envelope only. It stays when one of its envelopes is deleted and keeps counting for the other.
+- `goal` is `{cents, since}`: the amount to reach and the first month. A goal has empty `budgets` and holds its money across months: all that was moved in, less what was moved out or spent from it as normal purchases.
+- Recurring costs and moves sit among the settings because the first version of `sync.js` drops kinds it does not know, and a device may still be running it.
+- Budgets restart every month, with no carry-over. Only savings goals keep their money.
 
 Keep these names when editing, or existing entries will stop showing.
 
