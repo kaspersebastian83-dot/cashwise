@@ -14,11 +14,11 @@ const total=by=>[...by.values()].reduce((a,b)=>a+b,0);
 // `buys` are the purchases of `month`, `before` those of the month before it.
 // A month that is still running is compared with the same number of days of the month before, and `upto`
 // is that day; otherwise a half month would always look cheap. Recurring costs count in full on both sides,
-// as they do in the envelopes. `was` is null when there is no month before to compare with.
+// as they do in the envelopes. A purchase dated ahead counts once its day comes. `was` is null when there is no month before to compare with.
 export function review({cats,costs,buys,before,month,today}){
   const prev=monthBefore(month),[y,m]=month.split('-').map(Number),day=+today.slice(8);
   const upto=month===today.slice(0,7)&&day<new Date(y,m-1,0).getDate()?day:null;
-  const now=spending(costs,buys,month);
+  const now=spending(costs,month===today.slice(0,7)?buys.filter(b=>b.date<=today):buys,month);
   const then=began(cats,prev)||before.length?spending(costs,before.filter(b=>!upto||+b.date.slice(8)<=upto),prev):null;
   const rows=[...new Set([...now.keys(),...(then?.keys()||[])])]
     .map(id=>({id,name:cats.find(c=>c.id===id)?.name||'Deleted envelope',cents:now.get(id)||0,was:then&&(then.get(id)||0)}))

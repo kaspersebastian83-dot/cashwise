@@ -35,3 +35,7 @@ test('a purchase from a savings goal is spending, a goal alone is not a month of
   const r=of({cats:[...cats,trip],month:'2027-01',today:'2027-01-20',buys:[buy('trip',500,'2027-01-05')]});
   assert.equal(r.was,null);assert.deepEqual(r.rows.map(x=>[x.name,x.cents]),[['Holiday',500]]);
 });
+test('a purchase dated later in the running month is not spent yet',()=>{
+  const r=of({today:'2027-02-10',buys:[buy('food',500,'2027-02-10'),buy('food',700,'2027-02-20')],before:[buy('food',700,'2027-01-20')]});
+  assert.equal(r.total,500);assert.equal(r.was,0);
+});
