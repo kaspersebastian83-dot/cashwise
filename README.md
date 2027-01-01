@@ -2,7 +2,7 @@
 
 A personal budget tracker. Give each category a monthly budget, log each purchase, and the amount is subtracted from what is left in that category.
 
-The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `plan.js` works out recurring costs and the daily pace, `moves.js` works out money moved between envelopes and savings goals, `carry.js` works out what is left at the end of a month and where it goes, `cash.js` draws typed amounts and what is left in each envelope as euro notes and coins, `review.js` adds up the month in review, `invest.js` works out the investing plan and what money could become, `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open at once and without internet.
+The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `plan.js` works out recurring costs and the daily pace, `moves.js` works out money moved between envelopes and savings goals, `carry.js` works out what is left at the end of a month and where it goes, `cash.js` draws typed amounts and what is left in each envelope as euro notes and coins, also while that money stands behind the purchase window, `review.js` adds up the month in review, `invest.js` works out the investing plan and what money could become, `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open at once and without internet.
 
 The rolling amounts use [NumberFlow](https://github.com/barvian/number-flow) 0.6.2 (MIT). It is pasted in minified, in the first `<script>` of the page, so the app needs nothing else to load. To update it, bundle `import NumberFlow from 'number-flow'` with esbuild (`--bundle --minify --format=iife`) and replace that script.
 

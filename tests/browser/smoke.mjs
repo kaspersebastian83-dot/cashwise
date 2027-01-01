@@ -53,6 +53,37 @@ step('a purchase comes out of its envelope and can be undone',async()=>{
   assert.match(await page.locator('#envs .tap').first().getAttribute('aria-label'),/178,43/);
   await page.context().close()});
 
+step('the money of an envelope comes out while the purchase window is open, and goes back in',async()=>{
+  const page=await open(phone);await settle(page);
+  const first=page.locator('#envs .env').first(),keys=s=>page.locator(s+' i[data-key]').evaluateAll(l=>l.map(i=>i.dataset.key.split('-')[0]/100).sort((a,b)=>b-a));
+  const rest=()=>page.waitForFunction(()=>!document.querySelector('.env .purse,.money.away'));
+  const before=await keys('#envs .env:first-child .money');assert.deepEqual(before.slice(0,4),[100,50,20,5]);
+  await first.locator('.tap').click();
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'bamt','the keyboard opens at once');
+  assert.deepEqual(await keys('#dbuy .purse'),before);assert.equal(await first.locator('.money.away').count(),1);
+  // The window holds what would be left, and Cancel puts everything back
+  await page.fill('#bamt','100');await page.waitForTimeout(700);
+  assert.deepEqual(await keys('#dbuy .purse'),before.slice(1));
+  await page.click('#dbuy [data-x]');assert.deepEqual(await keys('.env .purse'),before);await rest();
+  assert.deepEqual(await keys('#envs .env:first-child .money'),before);
+  // Opened again before the money is back, and closed with Escape
+  await first.locator('.tap').click();await page.keyboard.press('Escape');await first.locator('.tap').click();
+  assert.equal(await page.locator('.purse').count(),1);
+  await page.fill('#bamt','100');await page.click('#bgo');
+  assert.deepEqual(await keys('.env .purse'),before.slice(1),'only what is left goes back');await rest();
+  // With the keyboard open there is room for both, and nothing scrolls
+  await page.locator('#log').click();await page.setViewportSize({width:390,height:460});await page.fill('#bamt','37,80');await page.waitForTimeout(400);
+  const fit=await page.evaluate(()=>{const f=document.querySelector('#fbuy');return[f.scrollHeight-f.clientHeight,document.querySelector('#cash').style.height,parseFloat(document.querySelector('#dbuy').style.getPropertyValue('--peek'))]});
+  assert.equal(fit[0],0);assert.ok(parseFloat(fit[1])>=55,fit[1]);assert.ok(fit[2]>=25);
+  // Another envelope brings its own money
+  await page.selectOption('#bcat','transport');await page.fill('#bamt','');assert.deepEqual(await keys('#dbuy .purse'),[20,20,1]);
+  assert.equal(await page.locator('.money.away').count(),1);
+  await page.click('#dbuy [data-x]');await rest();
+  // Without motion the money is simply there, and simply back
+  await page.emulateMedia({reducedMotion:'reduce'});await first.locator('.tap').click();
+  assert.ok((await keys('#dbuy .purse')).length);await page.click('#dbuy [data-x]');assert.equal(await page.locator('.purse,.money.away').count(),0);
+  await page.context().close()});
+
 step('a closed envelope leaves the month on screen and keeps its past',async()=>{
   const page=await open(phone);
   const fun=page.locator('#envs .env',{hasText:'Fun'});
