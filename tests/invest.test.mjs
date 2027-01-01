@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {INVEST,future,rough,rateOf,yearsOf,baseIn,extraIn,monthOf,total,streak,setBase,mark} from '../invest.js';
+import {futureEach,waitFrom,ready,step,share,DAY,INVEST,future,rough,rateOf,yearsOf,baseIn,extraIn,monthOf,total,streak,setBase,mark} from '../invest.js';
 
 test('an amount grows by the rate every year',()=>{
   assert.equal(future(6000,5,20),15920);
@@ -38,4 +38,20 @@ test('changing the plan keeps the rest of it',()=>{
   assert.deepEqual(setBase(plan,'2027-02',40000).months,{'2027-01':40000},'the same amount writes no new month');
   assert.deepEqual(mark(plan,'2027-02',41000).sent,{'2027-01':40000,'2027-02':41000});
   assert.deepEqual(mark(plan,'2027-01',0).sent,{});
+});
+
+test('a yearly cost invested every year instead adds up with its growth',()=>{
+  assert.equal(futureEach(30000,5,1),30000);assert.equal(futureEach(30000,5,2),61500);
+  assert.equal(futureEach(30000,5,20),991979);
+});
+test('a purchase offers to wait from the chosen amount, and is ready after a day',()=>{
+  assert.equal(waitFrom({}),10000);assert.equal(waitFrom({waitFrom:25000}),25000);assert.equal(waitFrom({waitFrom:-1}),10000);
+  assert.equal(ready({at:1000},1000+DAY-1),false);assert.equal(ready({at:1000},1000+DAY),true);
+});
+test('a budget is lowered by half of what was left, in whole fives',()=>{
+  assert.equal(step(8117,45000),4000);assert.equal(step(1000,45000),500);assert.equal(step(999,45000),0);
+  assert.equal(step(8000,4000),0,'never the whole budget');
+});
+test('half of a rise goes to investing, in whole units',()=>{
+  assert.equal(share(20000),10000);assert.equal(share(15050),7500);assert.equal(share(-500)<=0,true);assert.equal(share(150),0);
 });
