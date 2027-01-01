@@ -133,7 +133,7 @@ window.CASHWISE_DE={
 'About {} in {} years: {} paid in and {} growth, at {}% a year with {} a month':'Etwa {} in {} Jahren: {} eingezahlt und {} Wachstum, bei {} % pro Jahr mit {} im Monat',
 // ---- the three cards
 'Spending card':'Karte zum Ausgeben','Savings card':'Karte zum Sparen','Investing card':'Karte zum Investieren','Print statement':'Kontoauszug drucken','The years ahead':'Die nächsten Jahre',
-'Drag the card onto an envelope to pay':'Zum Bezahlen die Karte auf einen Umschlag ziehen','Swipe it for savings and investing':'Wischen zum Sparen und Investieren','Drag it onto an envelope':'Zieh sie auf einen Umschlag',
+'Drag it onto an envelope to pay':'Zum Zahlen auf Umschlag ziehen','Swipe it for savings and investing':'Wischen zum Sparen und Investieren','Drag it onto an envelope':'Zieh sie auf einen Umschlag',
 'Let go to log a purchase, or drag it onto an envelope':'Loslassen für eine neue Ausgabe oder auf einen Umschlag ziehen','Let go, or drag it onto a goal':'Loslassen oder auf ein Sparziel ziehen','Let go to open your plan':'Loslassen öffnet deinen Plan','Pay from {}':'Aus {} bezahlen',
 ', only {} a day':', nur {} am Tag',' saved':' gespart','Saved':'Gespart','for {}':'für {}','for {} goals':'für {} Sparziele','No savings goal yet':'Noch kein Sparziel','From {}':'Aus {}','To {}':'An {}',
 'Nothing put aside in {} yet.':'Im {} noch nichts zurückgelegt.','put aside in {}':'im {} zurückgelegt','Put aside in {}':'Im {} zurückgelegt','still to save':'noch zu sparen','Still to save':'Noch zu sparen',
