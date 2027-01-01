@@ -183,6 +183,14 @@ step('the first visit offers the starting categories',async()=>{
   assert.equal(await page.locator('#envs .env').count(),1);
   await page.context().close()});
 
+step('a purchase never goes to a closed envelope',async()=>{
+  const data=sample();data.envelopes.groceries.closed='2027-02';
+  const page=await open('iPhone 13',{data});
+  await page.click('#log');
+  const cat=await page.locator('#bcat').inputValue();
+  assert.ok(cat&&cat!=='groceries',cat);
+  await page.context().close()});
+
 step('German shows German texts, and the language can be switched',async()=>{
   const page=await open('iPhone 13',{lang:'de'});
   assert.equal(await page.locator('#log').innerText(),'Ausgabe eintragen');

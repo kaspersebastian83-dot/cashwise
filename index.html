@@ -347,7 +347,7 @@ const fixed=(id,not)=>due().reduce((s,r)=>s+(r.cat===id&&r.id!==not?r.cents:0),0
 const spent=(id,not)=>bought(id,not)+fixed(id,not);
 // What moves left an envelope to spend in the month on screen: its budget, what was carried over, and what was moved in or out
 const given=(c,not)=>budget(c,month)+mv.movedIn(flow(not),c.id,month);
-const shown=()=>cats.filter(c=>!c.goal&&(exists(c,month)||spent(c.id)>0||mv.movedIn(flow(),c.id,month)));
+const shown=()=>cats.filter(c=>!c.goal&&(exists(c,month)||spent(c.id)!==0||mv.movedIn(flow(),c.id,month)));
 // Savings goals hold their money across months
 const spentOf=(id,not)=>all.filter(b=>b.cat===id&&b.id!==not);
 const held=(c,not,m=month)=>mv.saved(flow(),spentOf(c.id,not),c.id,m);
@@ -498,7 +498,7 @@ function openBuy(b,cat){
   editBuy=b||null;dateTouched=!!b;options($('bcat'),'',cats.filter(c=>!shut(c,month)||c.id===(b?b.cat:cat)));
   refund=!!b&&b.cents<0;buyKnown=cat;$('bdel').hidden=!b;$('bback').hidden=!!b;
   $('bamt').value=b?plain(Math.abs(b.cents)):'';$('bwhat').value=b?b.what:'';$('bdate').value=b?b.date:today();
-  const id=b?b.cat:cat||shown()[0]?.id||cats[0]?.id;if(id)$('bcat').value=id;buyWords();whats();
+  const open=c=>!shut(c,month),id=b?b.cat:cat||shown().find(open)?.id||cats.find(open)?.id;if(id)$('bcat').value=id;buyWords();whats();
   fail('berr');sum();$('dbuy').showModal();showCash();$('bamt').focus()}
 // What was bought from this envelope before, the most frequent first, is offered while typing
 const norm=t=>t.trim().toLowerCase();
@@ -542,6 +542,7 @@ const body=({id,...r})=>r;
 $('fbuy').onsubmit=async e=>{
   e.preventDefault();
   const cents=parse($('bamt').value),cat=$('bcat').value,date=dateTouched&&$('bdate').value||today();
+  if(!cat){fail('berr',T('Choose an envelope.'));return}
   if(!cents){fail('berr',T`Enter an amount, such as ${plain(1250)}.`);$('bamt').focus();return}
   const back=refund,d={cat,cents:back?-cents:cents,what:$('bwhat').value.trim(),date,month:date.slice(0,7),at:editBuy?.at||Date.now()};
   const id=editBuy?.id||base.buys.doc().id,isNew=!editBuy;
@@ -594,8 +595,8 @@ $('edel').onclick=async()=>{
 
 // Closing keeps every month before the one on screen as it was. Its recurring costs stop with it.
 $('eshut').onclick=async()=>{
-  const c=editEnv,{closed,...open}=body(c),stops=closed?[]:costs.filter(r=>plan.termIn(r,month)?.cat===c.id);
-  if(!await save($('eshut'),'eerr',async()=>{await Promise.all(stops.map(r=>putCost(r.id,plan.stop(r,month))));await envDoc(c.id).set(closed?open:{...open,closed:month})}))return;
+  const c=editEnv,{closed,...open}=body(c),stops=closed?[]:costs.filter(r=>plan.closeFor(r,c.id,month)!==r);
+  if(!await save($('eshut'),'eerr',async()=>{await Promise.all(stops.map(r=>putCost(r.id,plan.closeFor(r,c.id,month))));await envDoc(c.id).set(closed?open:{...open,closed:month})}))return;
   $('denv').close();toast(closed?T`${c.name} is open again`:T`${c.name} closed from ${long(month)}`,async()=>{await envDoc(c.id).set(body(c));await Promise.all(stops.map(r=>putCost(r.id,r)))})};
 
 // ---- the order of the envelopes: one step up or down swaps two neighbours. Savings goals keep their own row.
@@ -915,11 +916,11 @@ function straight(){
 // ---- keep what is being typed when the page updates itself
 let typed=null;
 const FIELDS=['bamt','bcat','bwhat','bdate','ename','eamt'];
-window.claude?.hot?.snapshot(()=>({month,dlg:$('dbuy').open?'buy':$('denv').open?'env':'',buy:editBuy,env:editEnv?.id,goal:asGoal,touched:dateTouched,f:FIELDS.map(i=>$(i).value),setup:cats.length?[]:Array.from({length:rowsN},(_,i)=>[$('sn'+i).value,$('sa'+i).value])}));
+window.claude?.hot?.snapshot(()=>({month,dlg:$('dbuy').open?'buy':$('denv').open?'env':'',buy:editBuy,refund,env:editEnv?.id,goal:asGoal,touched:dateTouched,f:FIELDS.map(i=>$(i).value),setup:cats.length?[]:Array.from({length:rowsN},(_,i)=>[$('sn'+i).value,$('sa'+i).value])}));
 function restore(){
   const h=typed;typed=null;if(!h)return;
   if(!cats.length){(h.setup||[]).forEach(([n,a],i)=>{if(i>=rowsN)addRow();$('sn'+i).value=n;$('sa'+i).value=a});return}
-  if(h.dlg==='buy')openBuy(h.buy);else if(h.dlg==='env')openEnv(h.env,h.goal);else return;
+  if(h.dlg==='buy'){openBuy(h.buy);if(!h.buy&&h.refund){refund=true;buyWords()}}else if(h.dlg==='env')openEnv(h.env,h.goal);else return;
   FIELDS.forEach((i,k)=>$(i).value=h.f[k]);dateTouched=h.touched;if(h.dlg==='buy')sum()}
 speak();
 const start=d=>{if(d?.month){typed=d;month=d.month}draw();connect().catch(dead)};

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {termIn,change,stop,withoutEnvelope,pace,part,spread} from '../plan.js';
+import {termIn,change,stop,closeFor,withoutEnvelope,pace,part,spread} from '../plan.js';
 
 const rent={what:'Rent',at:1,terms:{'2027-01':{cat:'home',cents:90000}}};
 
@@ -72,3 +72,12 @@ test('changing only how often a cost comes starts a new term, and saving it unch
   assert.equal(change(yearly,'2027-05',spread('home',1200,12)),yearly);
   assert.equal(termIn(stop(yearly,'2027-06'),'2027-06'),null);
 });
+
+test('closing an envelope ends its costs now and later, and leaves other envelopes alone',()=>{
+  const later={id:'x',what:'Gym',terms:{'2027-03':{cat:'fun',cents:2500}}};
+  assert.equal(closeFor(later,'fun','2027-02'),null);
+  assert.equal(closeFor(later,'home','2027-02'),later);
+  const moved=closeFor({id:'y',what:'Net',terms:{'2027-01':{cat:'home',cents:3000},'2027-04':{cat:'fun',cents:3000}}},'home','2027-02');
+  assert.equal(termIn(moved,'2027-01').cents,3000);
+  assert.equal(termIn(moved,'2027-02'),null);
+  assert.equal(termIn(moved,'2027-04').cat,'fun')});
