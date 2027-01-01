@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {INVEST,future,rough,rateOf,yearsOf,baseIn,extraIn,monthOf,total,streak,setBase,mark} from '../invest.js';
+
+test('an amount grows by the rate every year',()=>{
+  assert.equal(future(6000,5,20),15920);
+  assert.equal(future(6000,0.0001,1),6000);
+  assert.equal(future(10000),26533);
+  assert.equal(rough(15920),15900);assert.equal(rough(265330),265000);
+});
+test('a rate or a number of years that makes no sense falls back to the usual one',()=>{
+  assert.equal(rateOf({rate:7}),7);assert.equal(rateOf({rate:-2}),5);assert.equal(rateOf({rate:'x'}),5);assert.equal(rateOf(null),5);
+  assert.equal(yearsOf({years:10}),10);assert.equal(yearsOf({years:0}),20);assert.equal(yearsOf({}),20);
+});
+test('the monthly amount holds until a later month changes it',()=>{
+  const plan={months:{'2027-01':40000,'2027-03':50000,'2027-06':0}};
+  assert.equal(baseIn(plan,'2026-12'),0);assert.equal(baseIn(plan,'2027-02'),40000);
+  assert.equal(baseIn(plan,'2027-04'),50000);assert.equal(baseIn(plan,'2027-07'),0);assert.equal(baseIn(null,'2027-01'),0);
+});
+test('what is invested on top is what was moved there in that month',()=>{
+  const flows=[{from:'fun',to:INVEST,cents:3000,month:'2027-02'},{from:'',to:INVEST,cents:1500,month:'2027-02'},{from:'fun',to:'holiday',cents:900,month:'2027-02'},{from:'fun',to:INVEST,cents:700,month:'2027-03'}];
+  assert.equal(extraIn(flows,'2027-02'),4500);assert.equal(extraIn(flows,'2027-03'),700);assert.equal(extraIn(flows,'2027-04'),0);
+  const m=monthOf({months:{'2027-01':40000},sent:{'2027-02':40000}},flows,'2027-02');
+  assert.deepEqual(m,{base:40000,extra:4500,due:44500,sent:40000,open:4500});
+});
+test('sent months add up, and count in a row',()=>{
+  const plan={sent:{'2026-11':100,'2026-12':200,'2027-01':300}};
+  assert.equal(total(plan),600);assert.equal(total(plan,'2026-12'),300);
+  assert.equal(streak(plan,'2027-01'),3);
+  assert.equal(streak(plan,'2027-02'),3,'the running month does not break the row');
+  assert.equal(streak(plan,'2027-03'),0);
+  assert.equal(streak({sent:{'2026-10':5,'2026-12':5}},'2026-12'),1);
+  assert.equal(streak(null,'2027-01'),0);
+});
+test('changing the plan keeps the rest of it',()=>{
+  const plan={months:{'2027-01':40000},sent:{'2027-01':40000},rate:6};
+  assert.deepEqual(setBase(plan,'2027-03',50000),{months:{'2027-01':40000,'2027-03':50000},sent:{'2027-01':40000},rate:6});
+  assert.deepEqual(setBase(plan,'2027-02',40000).months,{'2027-01':40000},'the same amount writes no new month');
+  assert.deepEqual(mark(plan,'2027-02',41000).sent,{'2027-01':40000,'2027-02':41000});
+  assert.deepEqual(mark(plan,'2027-01',0).sent,{});
+});

@@ -2,7 +2,7 @@
 
 A personal budget tracker. Give each category a monthly budget, log each purchase, and the amount is subtracted from what is left in that category.
 
-The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `plan.js` works out recurring costs and the daily pace, `moves.js` works out money moved between envelopes and savings goals, `carry.js` works out what is left at the end of a month and where it goes, `cash.js` draws typed amounts and what is left in each envelope as euro notes and coins, `review.js` adds up the month in review, `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open at once and without internet.
+The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `plan.js` works out recurring costs and the daily pace, `moves.js` works out money moved between envelopes and savings goals, `carry.js` works out what is left at the end of a month and where it goes, `cash.js` draws typed amounts and what is left in each envelope as euro notes and coins, `review.js` adds up the month in review, `invest.js` works out the investing plan and what money could become, `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open at once and without internet.
 
 The rolling amounts use [NumberFlow](https://github.com/barvian/number-flow) 0.6.2 (MIT). It is pasted in minified, in the first `<script>` of the page, so the app needs nothing else to load. To update it, bundle `import NumberFlow from 'number-flow'` with esbuild (`--bundle --minify --format=iife`) and replace that script.
 
@@ -12,7 +12,7 @@ The card at the top shows what is left this month. Its moving metal is a small W
 
 **On the web:** https://kaspersebastian83-dot.github.io/cashwise/. GitHub Pages publishes `main`, so a merge updates the site. The budget is saved in the browser. After connecting Dropbox, every device shows the same one.
 
-**In Claude:** the same `index.html` also runs as a private Claude artifact and then saves in the artifact's own database, without `sync.js` and without Dropbox. The two do not share entries. A push does not update the artifact; it has to be republished, with `plan.js`, `moves.js`, `carry.js`, `cash.js` and `review.js` next to `index.html`.
+**In Claude:** the same `index.html` also runs as a private Claude artifact and then saves in the artifact's own database, without `sync.js` and without Dropbox. The two do not share entries. A push does not update the artifact; it has to be republished, with `plan.js`, `moves.js`, `carry.js`, `invest.js`, `cash.js`, `review.js` and `lang.js` next to `index.html`.
 
 ## Dropbox sync
 
@@ -50,6 +50,7 @@ The English texts stay in the code. `lang.js` holds the German for each one, key
 | `settings['carry:<month>_<envelope id>']` | `lists/carry` | `cat`, `month`, `to`, `at`, and `cents` once the envelope is deleted |
 | `settings.main` | `settings` | `currency` |
 | `settings.income` | `income` | `months`: what comes in each month, from that month until a later one |
+| `settings.invest` | `invest` | `months`: what goes to the broker each month, from that month until a later one; `sent`: what was marked as sent for a month; `rate` and `years` |
 
 - Amounts are whole cents.
 - `closed` is the first month (`YYYY-MM`) an envelope is no longer used. From then on it has no budget and is not shown, unless it still has purchases or moved money in that month. Earlier months stay as they were. Reopening removes the field. A device on an older version ignores it and keeps showing the envelope.
@@ -64,6 +65,15 @@ The English texts stay in the code. `lang.js` holds the German for each one, key
 - Budgets restart every month. Money left over is carried only once there is a choice for it; until then the app asks. An overspent envelope carries nothing.
 
 Keep these names when editing, or existing entries will stop showing.
+
+## Investing
+
+The app moves no money and knows no broker. It holds a plan and counts what was marked as sent.
+
+- The monthly amount is planned before the budgets: income is compared with the budgets and this amount together.
+- What is invested on top is a move, or a carry-over choice, whose `to` is `invest` instead of an envelope. It leaves its envelope like any other move. A device on an older version shows it as going to a deleted envelope.
+- "Sent" writes the month's whole amount, the monthly one and what came on top, into `sent`. "Invested so far" is the sum of `sent`.
+- The purchase window says what the typed amount could become: it grows by `rate` percent a year for `years` years (5 and 20 unless changed). That is an assumption, and the app says so.
 
 ## Daily pace
 
