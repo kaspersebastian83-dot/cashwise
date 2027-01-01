@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createDropbox,createStore,merge,parseFile,serialize,syncOnce} from '../sync.js';
+import {createDropbox,createStore,merge,parseFile,serialize,syncOnce,takePaid} from '../sync.js';
 
 const memory=()=>{const m=new Map;return{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}};
 let clock=1000;
@@ -150,4 +150,39 @@ test('Dropbox answers turn into the right kind of problem',async()=>{
   assert.equal(await kind(answer(409,{error_summary:'path/insufficient_space/'})),'full');
   assert.equal(await kind(answer(401,{error_summary:'missing_scope/'})),'scope');
   assert.equal(await kind(answer(503,'down')),'busy');assert.equal(await kind(new TypeError('failed')),'offline');
+});
+
+// ---- payments the iPhone automation leaves in the folder
+const folder=(c,files)=>Object.assign(c,{files,async notes(){return this.files.map(f=>({...f}))},async remove(f){this.files=this.files.filter(x=>x.id!==f.id)}});
+const taps=async s=>(await s.collection('taps').get()).docs.map(d=>({id:d.id,...d.data()}));
+test('a payment from the phone arrives once, on every device, and its file goes',async()=>{
+  const a=device(),b=device(),c=folder(cloud(),[{id:'id:1',rev:'1',at:500,text:'€3,50\nBäcker'},{id:'id:2',rev:'1',at:500,text:'my own notes'}]);
+  const stuck=[...c.files];
+  assert.equal(await takePaid(a,c),1);assert.deepEqual(c.files.map(f=>f.id),['id:2'],'a file that is something else stays');
+  assert.deepEqual(await taps(a),[{id:'pay-1',paid:'€3,50',what:'Bäcker',at:500}]);
+  assert.ok(parseFile(c.text).settings['tap:pay-1'],'in Dropbox before its file is deleted');
+  // It gets its envelope on one device. The other one still finds the file and has not heard of that
+  await a.collection('purchases').doc('pay-1').set(buy(350));await a.collection('taps').doc('pay-1').delete();await syncOnce(a,c);
+  c.files=stuck;await takePaid(b,c);await syncOnce(a,c);
+  for(const s of[a,b]){assert.deepEqual(await taps(s),[]);assert.deepEqual(await cents(s),[350])}
+});
+test('a file whose payment did not reach the budget in Dropbox is kept',async()=>{
+  const a=device(),c=folder(cloud(),[{id:'id:1',rev:'1',at:500,text:'€3,50\nBäcker'}]);
+  c.upload=async()=>{throw Object.assign(new Error,{kind:'offline'})};
+  await assert.rejects(takePaid(a,c),{kind:'offline'});assert.equal(c.files.length,1);
+});
+test('the folder is read page by page, without the budget itself',async()=>{
+  const calls=[],file=(id,name,size=20)=>({'.tag':'file',id,name,size,rev:'r'+id,client_modified:'2027-01-05T08:00:00Z',server_modified:'2027-01-05T08:01:00Z'});
+  const json=d=>new Response(JSON.stringify(d));
+  const d=createDropbox({loadTokens:()=>({refreshToken:'r',accessToken:'t',expiresAt:Infinity}),saveTokens(){},fetchImpl:async(url,o)=>{
+    calls.push([url.split('/2/files/')[1],o]);
+    if(url.endsWith('list_folder'))return json({entries:[file('id:a','5 Jan €3,50.txt'),file('id:b','cashwise-budget.json'),{'.tag':'folder',id:'id:f',name:'x'}],has_more:true,cursor:'c'});
+    if(url.endsWith('continue'))return json({entries:[file('id:c','5 Jan €12.50'),file('id:d','photo.jpg',90000)],has_more:false});
+    if(url.endsWith('download'))return new Response('€3,50\nBäcker');
+    return json({})}});
+  const notes=await d.notes();
+  assert.deepEqual(notes.map(n=>n.id),['id:a','id:c']);assert.equal(notes[0].at,Date.parse('2027-01-05T08:00:00Z'));
+  await d.remove(notes[0]);
+  const last=calls.at(-1);assert.equal(last[0],'delete_v2');assert.deepEqual(JSON.parse(last[1].body),{path:'id:a',parent_rev:'rid:a'});
+  assert.equal('Dropbox-API-Arg' in last[1].headers,false);
 });
