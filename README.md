@@ -14,9 +14,9 @@ The rolling amounts use [NumberFlow](https://github.com/barvian/number-flow) 0.6
 
 ## Dropbox sync
 
-It works like the sync in [The Stacks](https://github.com/kaspersebastian83-dot/the_stacks) and signs in with the same Dropbox app, whose public key is at the top of `sync.js`. The budget is one file, `cashwise-budget.json`, in that app's folder.
+It works like the sync in [The Stacks](https://github.com/kaspersebastian83-dot/the_stacks) but signs in with its own Dropbox app, whose public key is at the top of `sync.js`. The budget is one file, `cashwise-budget.json`, in that app's folder.
 
-- **Setup, once:** the [Dropbox App Console](https://www.dropbox.com/developers/apps) has to list `https://kaspersebastian83-dot.github.io/cashwise/` under the app's redirect URIs.
+- **Setup, once:** the [Dropbox App Console](https://www.dropbox.com/developers/apps) has to list `https://kaspersebastian83-dot.github.io/cashwise/` under the app's redirect URIs, and `files.content.read` and `files.content.write` have to be on under Permissions.
 - **When it syncs:** a second after a change, when the app is opened or comes back into view, and every three minutes while it is visible.
 - **How changes are combined:** every record carries the time of its last change (`t`), and the later one wins. Deleted records stay as `{gone, t}`, so a deletion reaches the other devices, while a device that lost its data deletes nothing. If two devices change the same envelope or purchase before syncing, only the later change is kept.
 - **Unknown files:** a file the app cannot read is never overwritten.

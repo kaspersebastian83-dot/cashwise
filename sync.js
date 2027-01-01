@@ -5,9 +5,9 @@
 // Two copies are merged record by record and the later change wins, so the order in which devices
 // sync does not matter, and a device that lost its data never deletes anything elsewhere.
 
-// The public key of the Dropbox app, which The Stacks uses too. It is an app name, not a password:
+// The public key of Cashwise's own Dropbox app. It is an app name, not a password:
 // signing in happens on dropbox.com, and the app can only reach its own folder.
-const APP_KEY='qvuhy1yvka6bnz8';
+const APP_KEY='pohgxkkyioqdudm';
 const FILE_PATH='/cashwise-budget.json';
 const DATA_KEY='cashwise:data:v1',TOKENS_KEY='cashwise:dropbox:v1',SIGN_IN_KEY='cashwise:dropboxSignIn:v1';
 const SIGN_IN_MS=20*60000,CHANGE_DELAY_MS=1000,RECHECK_MS=180000,RETRY_MS=45000,QUIET_MS=15000;
