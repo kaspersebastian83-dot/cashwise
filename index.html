@@ -204,6 +204,41 @@ form:has(.err:not([hidden])) .sum{display:none}
 @media(max-width:640px){.hero{grid-template:"card" "deck" "acts" "facts"/minmax(0,1fr);padding:20px 0 2px;gap:6px}#grow,#goals{padding-top:20px}.card{width:100%;max-width:440px}.face{padding:18px 22px}.stripe{margin:0 -22px}.deck{max-width:448px}.facts,.acts{padding:0}.acts .main{flex:1 1 0}#more{display:block;padding:0 6px 0 2px}.phone{display:inline}.hero:not(.open) :is(.facts,#acts>.ghost:not(#more)){display:none}.hero.open{padding-bottom:40px}.hero.open .brk{display:block;flex-basis:100%}.envs{grid-template-columns:1fr 1fr;gap:28px 12px}.front{padding-inline:14px}.left{font-size:20px}.edit{right:2px}.edit.move{left:2px}.find{flex:1 1 100%}}
 @media(max-width:360px){.feed{margin-inline:8px}.paper{font-size:12px}.sheet{padding-inline:10px}.env3{grid-template-columns:minmax(0,1fr) 8.5ch 8.5ch}}
 @media(min-width:641px){.slide{opacity:calc(1 - 1.4*max(var(--i) - var(--at),var(--at) - var(--i)))}}
+/* The first tour: a small card in chrome shows each gesture, over and over, under a fingertip. Without motion it shows where the gesture ends */
+#dtour,#dcheck{padding-bottom:18px}:is(#dtour,#dcheck) h2{outline:0;white-space:normal}#dtour .head{min-height:46px}
+.stage{position:relative;height:212px;margin:10px 0 14px;border-radius:16px;background:var(--fill);overflow:hidden}.stage *{position:absolute;display:block}
+.stage .mini{left:calc(50% - 76px);top:24px;width:152px;height:96px;perspective:700px}
+.stage .mini b{inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.stage .mini i{inset:0;border-radius:10px;background:var(--chrome) 30% 40%/300px;box-shadow:0 1px 2px #0000001f,0 6px 16px #0000002b;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.stage .mini i::after{content:"";position:absolute;left:10px;right:10px;bottom:10px;height:30px;border-radius:6px;background:#ffffffd9}
+.stage .mini i+i{transform:rotateY(180deg)}.stage .mini i+i::after{content:none}.stage .mini u{left:0;right:0;top:12px;height:16px;background:#1c1c20}.stage .mini u+u{left:10px;right:10px;top:40px;height:34px;border-radius:4px;background:repeating-linear-gradient(#fbfbfc 0 9px,#8d8d9a66 9px 10px)}
+.stage .gold{translate:172px 0;filter:sepia(.9) saturate(1.7) brightness(.9) hue-rotate(-9deg)}.stage .black{translate:344px 0;filter:brightness(.45)}
+.stage .tip{left:50%;top:84px;width:34px;height:34px;margin:-17px;border-radius:50%;background:#16161573;box-shadow:0 0 0 2px #ffffffb3}
+.stage .tip::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid var(--ink);opacity:0}
+.stage .pane{left:calc(50% - 94px);top:138px;width:188px;height:110px;border-radius:16px 16px 0 0;background:#fff;box-shadow:0 0 0 1px var(--line),0 -6px 22px #0000001f;text-align:center;font-size:30px;line-height:72px;letter-spacing:-.03em}
+.stage .slit{left:calc(50% - 62px);top:150px;width:124px;height:90px;border-radius:12px;background:#dcdcd6}.stage .fold{left:calc(50% - 62px);top:160px;width:124px;height:90px;border-radius:0 0 12px 12px;background:#fff;clip-path:polygon(0 0,50% 16px,100% 0,100% 100%,0 100%)}
+.stage:not([data-step="1"]) .pane,.stage:not([data-step="2"]) :is(.slit,.fold),.stage:not([data-step="3"]) :is(.gold,.black){display:none}
+[data-step="0"] .mini,[data-step="3"] .mini{top:58px}[data-step="0"] .tip,[data-step="3"] .tip{top:118px}[data-step="0"] .mini b{transform:rotateY(180deg)}[data-step="2"] .first{translate:0 62px;scale:.5}[data-step="2"] .tip{top:150px}[data-step="3"] .mini{margin-left:-86px}
+@media(prefers-reduced-motion:no-preference){.stage :is(b,.mini,.tip,.tip::after,.pane,.fold,.slit),.stage .tip::after{animation:3.8s ease-in-out infinite both}
+[data-step="0"] .tip{animation-name:t-tap}[data-step="0"] .first b{animation-name:t-turn}
+@keyframes t-tap{0%,8%{opacity:0;scale:1.5}16%{opacity:1;scale:1.1}20%{scale:.8}26%{opacity:1;scale:1.1}34%,to{opacity:0;scale:1.5}}
+@keyframes t-turn{0%,21%{transform:none}42%,82%{transform:rotateY(180deg)}to{transform:rotateY(360deg)}}
+[data-step="1"] .tip{animation-name:t-hold}[data-step="1"] .tip::after{animation-name:t-ring}[data-step="1"] .first{animation-name:t-lift}[data-step="1"] .pane{animation-name:t-pane}
+@keyframes t-hold{0%,8%{opacity:0;scale:1.5}14%,36%{opacity:1;scale:.85}44%,to{opacity:0;scale:1.5}}
+@keyframes t-ring{0%,14%{opacity:0;transform:scale(.7)}34%,36%{opacity:.9;transform:none}42%,to{opacity:0;transform:scale(1.3)}}
+@keyframes t-lift{0%,14%{translate:0 0;scale:1}34%{translate:0 -6px;scale:1.06}44%,to{translate:0 0;scale:1}}
+@keyframes t-pane{0%,38%{translate:0 90px}50%,90%{translate:0 0}to{translate:0 90px}}
+[data-step="2"] .tip{animation-name:t-drag}[data-step="2"] .first{animation-name:t-carry}[data-step="2"] :is(.fold,.slit){animation-name:t-near}
+@keyframes t-drag{0%,6%{opacity:0;scale:1.5;translate:0 -66px}14%,18%{opacity:1;scale:.9;translate:0 -66px}56%,66%{opacity:1;scale:.9;translate:0 12px}74%,to{opacity:0;scale:1.5;translate:0 12px}}
+@keyframes t-carry{0%,16%{translate:0 0;scale:1}56%,66%{translate:0 62px;scale:.5}84%,to{translate:0 0;scale:1}}
+@keyframes t-near{0%,46%{scale:1}54%,66%{scale:1.06}74%,to{scale:1}}
+[data-step="3"] .tip{animation-name:t-swipe}[data-step="3"] .mini{animation-name:t-deal}
+@keyframes t-swipe{0%,5%{opacity:0;translate:50px 0}10%{opacity:1;translate:50px 0}24%{opacity:1;translate:-50px 0}30%{opacity:0;translate:-50px 0}38%{opacity:0;translate:50px 0}43%{opacity:1;translate:50px 0}57%{opacity:1;translate:-50px 0}63%,to{opacity:0;translate:-50px 0}}
+@keyframes t-deal{0%,10%{margin-left:0}27%,43%{margin-left:-172px}60%,88%{margin-left:-344px}to{margin-left:0}}}
+#tsay{margin:0;min-height:3em}.dots{display:flex;gap:7px;flex:1}.dots i{width:7px;height:7px;border-radius:50%;background:#c9c9c4}.dots .on{background:var(--ink)}#dtour .foot .main{flex:0 1 auto;min-width:130px}
+/* The evening check-in */
+#dcheck .foot{gap:8px}#dcheck .foot .main{flex:1 1 auto}#dcheck .main span{padding:0 8px}#dcheck ul{list-style:none;margin:6px 0 0;padding:0}#chlist{max-height:max(132px,34dvh);overflow:auto}#chin:empty,p:has(+#chin:empty){display:none}
+#dcheck .cur{justify-content:space-between;font-size:13px;margin-top:12px}#dcheck .cur select{min-height:44px;height:44px}#dcheck summary{min-height:44px;display:flex;align-items:center;font-size:13px;color:var(--soft);cursor:pointer;text-decoration:underline;text-underline-offset:3px}#dcheck summary::-webkit-details-marker{display:none}#dcheck details p{margin:0 0 8px}
 /* iPhones lay the keyboard over the page, so a window starts at the top of what is still visible */
 @media(max-width:640px){#favs{margin-bottom:0;padding-block:2px 12px}#paid{margin-bottom:12px;padding:10px 16px 4px}dialog{inset:calc(var(--top,0px) + 8px) 0 auto;margin:0 auto;max-height:calc(var(--seen,100dvh) - 10px)}#dbuy{inset:calc(var(--top,0px) + 8px + var(--peek,0px)) 0 auto;max-height:none}#fbuy{max-height:calc(var(--seen,100dvh) - 10px - var(--peek,0px))}.foot .main{flex-basis:0}#setup .foot .main{flex-basis:100%}#rest{flex-wrap:nowrap;gap:12px;margin-bottom:0;padding:8px 8px 8px 16px}#rest .big{font-size:18px}#rest .sub{font-size:13px;line-height:1.35}#rest .main{flex:none}#rest .main span{padding:0 12px}#rest:not([hidden])+#inv{display:none}#inv{margin-bottom:0;padding:8px 8px 8px 16px}#inv .big{font-size:18px}#inv .sub{font-size:13px;line-height:1.35}}
 @media(max-width:360px){.chip{margin-top:7px}.rear{padding-block:12px}.stripe::after{inset:-12px 0 0}.glance{gap:8px}.glance dt{font-size:12px}.sign{margin-top:6px;padding-block:1px}}
@@ -251,7 +286,7 @@ form:has(.err:not([hidden])) .sum{display:none}
     </div></div></div>
   </div>
   <div class="deck" id="deck" hidden><p id="tip" aria-hidden="true"></p><button aria-label="Spending card" aria-pressed="true"><i></i></button><button class="save" aria-label="Savings card" aria-pressed="false"><i></i></button><button class="inv" aria-label="Investing card" aria-pressed="false"><i></i></button></div>
-  <div class="acts" id="acts" hidden><button class="main" id="log"><span>Log a purchase</span></button><button class="ghost" id="more" aria-expanded="false" aria-controls="facts">More</button><i class="brk"></i><button class="ghost" id="new">New envelope</button><button class="ghost" id="newcost">New recurring cost</button><button class="ghost" id="newinc">Income</button><button class="ghost" id="sort">Arrange</button><button class="ghost" id="look" hidden>Month in review</button></div>
+  <div class="acts" id="acts" hidden><button class="main" id="log"><span>Log a purchase</span></button><button class="ghost" id="more" aria-expanded="false" aria-controls="facts">More</button><i class="brk"></i><button class="ghost" id="new">New envelope</button><button class="ghost" id="newcost">New recurring cost</button><button class="ghost" id="newinc">Income</button><button class="ghost" id="sort">Arrange</button><button class="ghost" id="look" hidden>Month in review</button><button class="ghost" id="check">Evening check-in</button></div>
   <div class="acts only-save"><button class="main" id="newgoal"><span>New savings goal</span></button></div>
   <div class="acts only-inv"><button class="main" id="ivgo2"><span>Mark as sent</span></button><button class="ghost" id="newinv">Investing plan</button></div>
   <dl class="facts" id="facts"></dl>
@@ -291,7 +326,7 @@ form:has(.err:not([hidden])) .sum{display:none}
   <div class="bar" id="finds"><h2><span id="n"></span>Purchases</h2><div class="find"><input id="q" type="search" placeholder="Search all months" aria-label="Search purchases in all months"><select id="fcat" aria-label="Show envelope"></select></div></div>
   <ul id="buys"></ul>
 </section>
-<footer><span>Cashwise</span><button class="ghost" id="backup" hidden>Backup</button><button class="ghost" id="drop" hidden></button><label class="cur">Currency <select id="cur"></select></label><label class="cur">Language <select id="lng"></select></label></footer>
+<footer><span>Cashwise</span><button class="ghost" id="tour">Tour</button><button class="ghost" id="backup" hidden>Backup</button><button class="ghost" id="drop" hidden></button><label class="cur">Currency <select id="cur"></select></label><label class="cur">Language <select id="lng"></select></label></footer>
 </main>
 
 <dialog id="dbuy" aria-labelledby="bt"><form id="fbuy" novalidate>
@@ -385,6 +420,21 @@ form:has(.err:not([hidden])) .sum{display:none}
   <div class="foot"><button class="main" id="kbsave"><span>Save a backup file</span></button><button type="button" class="ghost" data-x>Close</button></div>
   <div class="foot"><button type="button" class="ghost" id="kbcsv">Purchases as a table</button><button type="button" class="ghost" id="kbload">Restore a backup</button></div>
   <input type="file" id="kbfile" accept=".json,application/json" hidden>
+</dialog>
+<dialog id="dtour" aria-labelledby="tt">
+  <div class="head"><h2 id="tt" tabindex="-1" autofocus></h2><button type="button" class="ghost" id="tskip" data-x>Skip</button></div>
+  <div class="stage" id="stage" aria-hidden="true"><span class="slit"></span><span class="mini first"><b><i></i><i><u></u><u></u></i></b></span><span class="mini gold"><b><i></i></b></span><span class="mini black"><b><i></i></b></span><span class="fold"></span><span class="pane" id="tpane"></span><span class="tip"></span></div>
+  <p id="tsay" aria-live="polite"></p>
+  <div class="foot"><span class="dots" id="tdots" aria-hidden="true"></span><button type="button" class="ghost" id="tback">Back</button><button type="button" class="main" id="tgo"><span></span></button></div>
+</dialog>
+<dialog id="dcheck" aria-labelledby="ch">
+  <div class="head"><h2 id="ch" tabindex="-1" autofocus>Anything missing today?</h2><button type="button" class="ghost" data-x>Later</button></div>
+  <p class="hint">Still without an envelope</p><ul id="chin"></ul>
+  <ul id="chlist"></ul>
+  <dl class="sum" id="chsum"></dl>
+  <div class="foot"><button type="button" class="main" id="chok"><span>Nothing missing</span></button><button type="button" class="main" id="chlog"><span>Log a purchase</span></button></div>
+  <label class="cur">Opens by itself <select id="chfrom"></select></label>
+  <details><summary>Remind me every evening</summary><p class="hint" id="chsiri"></p><p class="hint">Or add a daily reminder in the Reminders app. When it comes up, open Cashwise from your Home Screen and this window is there.</p></details>
 </dialog>
 <div id="toast" role="status" hidden><span id="ttext"></span><button id="tundo">Undo</button></div>
 
@@ -604,7 +654,7 @@ function draw(){
   options($('fcat'),T('All envelopes'));
   if(!buysReady||!costsReady||!movesReady||!choicesReady){$('sub').textContent=T('Opening your envelopes…');return}
   const list=shown(),b=list.reduce((s,c)=>s+budget(c,month),0),sp=list.reduce((s,c)=>s+bought(c.id),0),fx=list.reduce((s,c)=>s+fixed(c.id),0),to=list.reduce((s,c)=>s+given(c)-budget(c,month),0),l=b+to-fx-sp,over=list.reduce((s,c)=>s+mv.movedIn(book().carried,c.id,month),0),net=to-over;
-  const p=month===thisMonth()?plan.pace({budget:b+to,fixed:fx,spent:sp},today()):null;
+  const p=month===thisMonth()?plan.pace({budget:b+to,fixed:fx,spent:sp},today()):null;paceNow=p;
   if(totalNum.parentNode!==$('total'))$('total').replaceChildren(totalNum,totalWord);
   if(drawn===month&&l!==lastLeft)stir();lastLeft=l;
   roll(totalNum,Math.abs(l));totalWord.textContent=l<0?T(' over'):T(' left');
@@ -617,7 +667,7 @@ function draw(){
   const inc=incomeIn(month),ivb=iv.baseIn(invPlan,month),need=b+ivb;
   if(!at)$('facts').replaceChildren(...facts([...(inc?[[T('Income'),money(inc,true)]]:[]),...(ivb?[[T('Investing'),money(ivb,true)]]:[]),[T('Budget'),money(b,true)],...(inc&&inc!==need?[inc>need?[T('Not in an envelope'),money(inc-need,true)]:[ivb?T('Budgets and investing over income'):T('Budgets over income'),money(need-inc,true),'bad']]:[]),...(fx?[[T('Recurring costs'),money(fx)]]:[]),...(over?[[T('Carried over'),money(over)]]:[]),...(net?[[net<0?T('Set aside'):T('Moved in'),money(Math.abs(net))]]:[]),[fx||to?T('Purchases'):T('Spent'),money(sp)],...(p?[[T`A day until the ${nth(p.last)}`,daily(p.perDay)]]:[]),...(rev&&month<=thisMonth()?[[T('Days without a purchase'),(q=>T`${q.days} of ${q.of}`)(rev.quiet(buys,month,today()))]]:[]),[T('Envelopes'),list.length]]));
   $('n').textContent=buys.length;
-  drawRest();drawInv();drawEnvs();drawTaps();drawFavs();drawWaits();drawCosts();drawMoves();drawBuys();drawn=month;drawSort();tell();if($('dbuy').open)sum();if($('dmove').open)moveSum();if($('dcarry').open)carrySum();if($('dcost').open)costSum();if($('dinv').open)invSum()}
+  drawRest();drawInv();drawEnvs();drawTaps();drawFavs();drawWaits();drawCosts();drawMoves();drawBuys();drawn=month;drawSort();tell();if($('dbuy').open)sum();if($('dmove').open)moveSum();if($('dcarry').open)carrySum();if($('dcost').open)costSum();if($('dinv').open)invSum();drawCheck();greet()}
 
 // ---- the card: tap to turn it over, hold it to an envelope to pay, swipe to the next one, press and hold to log
 // The back is the month at a glance: three lines on the signature strip that can be opened, and two figures under it
@@ -1508,6 +1558,58 @@ async function openHere(){
   // On a phone the app is mostly brought back and not opened anew, so it also looks for a new version then
   let looked=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-looked>6e5){looked=Date.now();navigator.serviceWorker?.controller?.postMessage('look')}});
   navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='cashwise-updated')toast(T('A new version of Cashwise is ready.'),()=>location.reload(),T('Reload'))})}
+
+// ---- the first tour: the card's gestures, one after the other. It opens by itself once on a device
+// What this device remembers; without storage nothing opens by itself, as it would come back every time
+const recall=k=>{try{return localStorage.getItem('cashwise:'+k)}catch{return null}},keep=(k,v)=>{try{localStorage.setItem('cashwise:'+k,v);return true}catch{return false}};
+const TOUR=[[T('Tap the card to turn it over'),T('The back shows your last purchases and how much you can spend a day.')],
+  [T('Hold it to log a purchase'),T('Press for half a second, then let go. The purchase window opens.')],
+  [T('Drag it onto an envelope to pay'),T('The purchase window opens with that envelope already chosen.')],
+  [T('Swipe it for your other cards'),T('Silver is for spending, gold for savings and black for investing.')]];
+let stop=0;
+function drawTour(){
+  const end=stop===TOUR.length-1;$('tt').textContent=TOUR[stop][0];$('tsay').textContent=TOUR[stop][1];$('stage').dataset.step=stop;$('tpane').textContent=money(0);
+  $('tdots').replaceChildren(...TOUR.map((_,i)=>el('i',i===stop?'on':'')));$('tback').hidden=!stop;$('tskip').hidden=end;$('tgo').firstChild.textContent=end?T('Got it'):T('Next')}
+const openTour=()=>{stop=0;drawTour();$('dtour').showModal()};
+$('tour').onclick=openTour;$('tback').onclick=()=>{stop--;drawTour()};
+$('tgo').onclick=()=>{if(stop===TOUR.length-1)$('dtour').close();else{stop++;drawTour()}};
+
+// ---- the evening check-in: what was logged today, and whether something is missing. No link can open the app from the
+// Home Screen, so a reminder on the phone only has to bring the person here: once an evening it opens by itself
+let paceNow=null,asideFrom=false;
+const evening=()=>{const h=recall('checkin-from');return h==='never'?0:+h||20};
+const clockAt=h=>new Date(2000,0,1,h).toLocaleTimeString(lang,{hour:'numeric',...(lang==='de'?{}:{hour12:true})});
+function drawCheck(){
+  if(!$('dcheck').open)return;
+  const list=all.filter(b=>b.date===today()).sort((a,b)=>b.at-a.at);
+  $('chlist').replaceChildren(...(list.length?list.map(b=>{
+    const li=el('li'),btn=el('button','buy'),t=el('span'),name=nameOf(b.cat);t.append(el('span','',b.what||name));if(b.what)t.append(' ',el('small','',name));
+    btn.append(t,el('span','amt',b.cents<0?'+'+money(-b.cents):'−'+money(b.cents)));btn.onclick=()=>openBuy(b);li.append(btn);return li}):[el('li','none',T('Nothing logged today yet.'))]));
+  const pairs=[...(list.length?[[T('Spent today'),money(list.reduce((s,b)=>s+b.cents,0))]]:[]),...(paceNow?.perDay?[[T`A day until the ${nth(paceNow.last)}`,daily(paceNow.perDay)]]:[])];
+  $('chsum').replaceChildren(...pairs.map(([t,v])=>{const d=el('div');d.append(el('dt','',t),el('dd','r',v));return d}));
+  $('chsiri').textContent=T`Tell Siri once: “Remind me about Cashwise every day at ${clockAt(evening()||20)}”.`}
+function openCheck(){
+  if(month!==thisMonth())go(thisMonth());$('chfrom').value=evening()||'never';$('dcheck').showModal();drawCheck()}
+$('chfrom').replaceChildren(...[18,19,20,21,22].map(h=>new Option(T`from ${clockAt(h)}`,h)),new Option(T('never'),'never'));
+$('chfrom').onchange=()=>{keep('checkin-from',$('chfrom').value);drawCheck()};
+$('check').onclick=openCheck;
+$('chok').onclick=()=>{$('dcheck').close();toast(paceNow?.perDay?T`Done for today. ${daily(paceNow.perDay)} a day until the ${nth(paceNow.last)}.`:T('Done for today.'))};
+$('chlog').onclick=()=>openBuy();
+// A purchase opened from here takes the place of this window, which comes back after it. It steps aside before the
+// click arrives, so that the purchase window still opens within the touch and brings up the keyboard
+$('dcheck').addEventListener('click',e=>{if(!e.target.closest('#chin button,#chlist button,#chlog'))return;$('dcheck').close();asideFrom=true;setTimeout(()=>{if(!$('dbuy').open)asideFrom=false})},true);
+$('dcheck').addEventListener('close',()=>{keep('checkin-seen',today());if(!$('dcheck').open)document.body.append($('toast'))});
+// The note about the purchase, with its Undo, has to lie in the window on top to be reachable
+$('dbuy').addEventListener('close',()=>{if(!asideFrom||$('dbuy').open)return;asideFrom=false;if(document.querySelector('dialog[open]'))return;openCheck();$('dcheck').append($('toast'))});
+
+// What opens by itself when the app is opened or brought back: the tour once, otherwise the check-in once an evening
+let greeted=false;
+function greet(){
+  if(greeted||!drawn)return;greeted=true;
+  if(document.querySelector('dialog[open]')||location.hash||document.body.classList.contains('reviewing'))return;
+  if(!recall('tour')){if(keep('tour','seen'))openTour();return}
+  const from=evening();if(from&&new Date().getHours()>=from&&recall('checkin-seen')!==today()&&keep('checkin-from',from))openCheck()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){greeted=false;if(cats.length&&drawn)greet()}});
 
 // ---- opened at …#purchase, the app starts in the purchase window (the shortcut in the manifest)
 function straight(){

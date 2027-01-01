@@ -146,4 +146,14 @@ window.CASHWISE_DE={
 'Apple Pay already brought {} from {} that day. Tap again if this is another purchase.':'Apple Pay hat an dem Tag schon {} von {} eingetragen. Tippe noch einmal, wenn es eine andere Ausgabe ist.',
 'Payment removed':'Zahlung entfernt','{} Apple Pay purchases went to their envelopes':'{} Ausgaben mit Apple Pay sind in ihren Umschlägen','{}: {} taken out of {}':'{}: {} aus {} genommen','Log {}, {}, from {}':'{} eintragen, {}, aus {}',
 'Apple Pay purchases cannot be read yet: turn on files.metadata.read under “Permissions” in the Dropbox App Console, then disconnect and connect again.':'Ausgaben mit Apple Pay können noch nicht gelesen werden: Schalte files.metadata.read unter „Permissions“ in der Dropbox App Console ein, trenne dann Dropbox und verbinde es neu.',
+// ---- the first tour and the evening check-in
+'Tour':'Tour','Skip':'Überspringen','Back':'Zurück','Next':'Weiter','Got it':'Alles klar',
+'Tap the card to turn it over':'Antippen zum Umdrehen','The back shows your last purchases and how much you can spend a day.':'Hinten stehen deine letzten Ausgaben und wie viel du am Tag ausgeben kannst.',
+'Hold it to log a purchase':'Halten für eine Ausgabe','Press for half a second, then let go. The purchase window opens.':'Drück eine halbe Sekunde und lass los. Dann öffnet sich das Fenster für die Ausgabe.',
+'The purchase window opens with that envelope already chosen.':'Das Fenster für die Ausgabe öffnet sich, und der Umschlag ist schon gewählt.',
+'Swipe it for your other cards':'Wischen zu den anderen Karten','Silver is for spending, gold for savings and black for investing.':'Silber ist zum Ausgeben, Gold zum Sparen und Schwarz zum Investieren.',
+'Evening check-in':'Abend-Check','Anything missing today?':'Fehlt heute noch etwas?','Still without an envelope':'Noch ohne Umschlag','Nothing missing':'Nichts fehlt','Nothing logged today yet.':'Heute noch nichts eingetragen.','Spent today':'Heute ausgegeben',
+'Done for today.':'Fertig für heute.','Done for today. {} a day until the {}.':'Fertig für heute. {} am Tag bis zum {}','Opens by itself':'Öffnet sich von selbst','from {}':'ab {}','never':'nie',
+'Remind me every evening':'Jeden Abend erinnern','Tell Siri once: “Remind me about Cashwise every day at {}”.':'Sag einmal zu Siri: „Erinnere mich jeden Tag um {} an Cashwise“.',
+'Or add a daily reminder in the Reminders app. When it comes up, open Cashwise from your Home Screen and this window is there.':'Oder leg in der App „Erinnerungen“ eine tägliche Erinnerung an. Wenn sie kommt, öffne Cashwise vom Home-Bildschirm, und dieses Fenster ist da.',
 };
