@@ -109,6 +109,11 @@ step('the month in review opens and adds up',async()=>{
   const page=await open(phone);
   await page.click('#more');await page.click('#look');await settle(page);
   assert.match(await page.textContent('#rtotal'),/1\.666,56/);
+  // The statement ends with what the card shows
+  assert.match(await page.locator('#rposts .twice').last().textContent(),/Closing balance473,44\+$/);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.evaluate(()=>document.fonts.ready);
+  assert.equal(await page.evaluate(()=>document.fonts.check('13px "Courier Prime"')),true,'the typewriter face is there');
   await page.context().close()});
 
 step('a backup can be saved, and restoring it brings back what is missing',async()=>{
