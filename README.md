@@ -2,7 +2,7 @@
 
 A personal budget tracker. Give each category a monthly budget, log each purchase, and the amount is subtracted from what is left in that category.
 
-The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `plan.js` works out recurring costs and the daily pace, `cash.js` draws typed amounts and what is left in each envelope as euro notes and coins, `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open without internet.
+The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `plan.js` works out recurring costs and the daily pace, `cash.js` draws typed amounts and what is left in each envelope as euro notes and coins, `review.js` adds up the month in review, `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open without internet.
 
 The rolling amounts use [NumberFlow](https://github.com/barvian/number-flow) 0.6.2 (MIT). It is pasted in minified, in the first `<script>` of the page, so the app needs nothing else to load. To update it, bundle `import NumberFlow from 'number-flow'` with esbuild (`--bundle --minify --format=iife`) and replace that script.
 
@@ -12,7 +12,7 @@ The card at the top shows what is left this month. Its moving metal is a small W
 
 **On the web:** https://kaspersebastian83-dot.github.io/cashwise/. GitHub Pages publishes `main`, so a merge updates the site. The budget is saved in the browser. After connecting Dropbox, every device shows the same one.
 
-**In Claude:** the same `index.html` also runs as a private Claude artifact and then saves in the artifact's own database, without `sync.js` and without Dropbox. The two do not share entries. A push does not update the artifact; it has to be republished, with `plan.js` and `cash.js` next to `index.html`.
+**In Claude:** the same `index.html` also runs as a private Claude artifact and then saves in the artifact's own database, without `sync.js` and without Dropbox. The two do not share entries. A push does not update the artifact; it has to be republished, with `plan.js`, `cash.js` and `review.js` next to `index.html`.
 
 ## Dropbox sync
 
@@ -46,3 +46,7 @@ Keep these names when editing, or existing entries will stop showing.
 ## Daily pace
 
 In the current month every envelope shows what is left divided by the days left, today included. Recurring costs are set aside first. It warns when the days after today would get less than three quarters of an even day's amount (`ENOUGH` in `plan.js`).
+
+## Month in review
+
+`#review` shows what each envelope took in the month on screen, next to the month before. It only reads saved data. While a month is running, it is compared with the same number of days of the month before. Recurring costs count in full on both sides, as they do in the envelopes. The first month is shown without a comparison.
