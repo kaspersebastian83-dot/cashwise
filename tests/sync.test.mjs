@@ -95,6 +95,29 @@ test('a damaged recurring cost makes the file unreadable instead of counting wro
   for(const bad of[{what:'Rent'},{...rent(),terms:{jan:{cat:'h',cents:1}}},{...rent(),terms:{'2027-01':{cat:'h',cents:'1'}}},{...rent(),terms:{}}])assert.throws(()=>parseFile(f(bad)),{kind:'unreadable'});
 });
 
+const mv=(cents,o={})=>({from:'fun',to:'food',cents,month:'2027-01',at:1,...o});
+const moves=async s=>(await s.collection('moves').get()).docs.map(d=>[d.id,d.data()]).sort();
+test('a move arrives once and whole on every device, and so do its edit, deletion and undo',async()=>{
+  const a=device(),b=device(),c=cloud(),both=async want=>{for(let i=0;i<2;i++){await syncOnce(a,c);await syncOnce(b,c)}for(const s of[a,b])assert.deepEqual(await moves(s),want)};
+  await a.collection('moves').doc('m').set(mv(2000));await b.collection('moves').doc('n').set(mv(500));
+  await both([['m',mv(2000)],['n',mv(500)]]);
+  await b.collection('moves').doc('m').set(mv(1000));await both([['m',mv(1000)],['n',mv(500)]]);
+  await a.collection('moves').doc('n').delete();await both([['m',mv(1000)]]);
+  await a.collection('moves').doc('n').set(mv(500));await both([['m',mv(1000)],['n',mv(500)]]);
+});
+test('moves live where the earlier version keeps them, apart from recurring costs and the currency',async()=>{
+  const a=device(),c=cloud();await a.collection('moves').doc('x').set(mv(1));await a.collection('recurring').doc('x').set(rent());await a.collection('settings').doc('main').set({currency:'EUR'});await syncOnce(a,c);
+  const d=JSON.parse(c.text);assert.deepEqual(Object.keys(d).sort(),['envelopes','purchases','settings','v']);assert.deepEqual(Object.keys(d.settings).sort(),['main','move:x','recurring:x']);
+  assert.equal((await moves(a)).length,1);assert.equal((await costs(a)).length,1);
+});
+test('a damaged move or goal makes the file unreadable instead of counting wrong',()=>{
+  const f=(r,e)=>JSON.stringify({v:1,envelopes:e?{g:{...e,t:1}}:{},purchases:{},settings:r?{'move:m':{...r,t:1}}:{}});
+  const goal={name:'Trip',budgets:{},goal:{cents:80000,since:'2027-01'}};
+  parseFile(f(mv(1),goal));parseFile(f({gone:true}));
+  for(const bad of[mv('1'),mv(1,{to:null}),mv(1,{from:undefined}),mv(1,{month:'jan'})])assert.throws(()=>parseFile(f(bad)),{kind:'unreadable'});
+  for(const bad of[{...goal,goal:5},{...goal,goal:{cents:'8',since:'2027-01'}},{...goal,goal:{cents:8}}])assert.throws(()=>parseFile(f(null,bad)),{kind:'unreadable'});
+});
+
 const answer=(status,body,headers)=>new Response(typeof body==='string'?body:JSON.stringify(body),{status,headers});
 function client(replies,tokens={refreshToken:'R',accessToken:'old',expiresAt:1e15}){
   const calls=[];
