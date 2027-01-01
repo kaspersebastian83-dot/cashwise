@@ -499,7 +499,7 @@ function draw(){
   roll(totalNum,Math.abs(l));totalWord.textContent=l<0?T(' over'):T(' left');
   $('sub').textContent=list.length?`${l<0?T('budget'):T('to spend')} in ${monName(month,{month:'long'})}`:T`No envelopes in ${monName(month)}`;
   if(p?.perDay)$('sub').append(el('span','phone',T`, ${daily(p.perDay)} a day`));
-  drawRear(p,sp+fx);
+  drawRear(p);
   const inc=incomeIn(month),ivb=iv.baseIn(invPlan,month),need=b+ivb;
   $('facts').replaceChildren(...[...(inc?[[T('Income'),money(inc,true)]]:[]),...(ivb?[[T('Investing'),money(ivb,true)]]:[]),[T('Budget'),money(b,true)],...(inc&&inc!==need?[inc>need?[T('Not in an envelope'),money(inc-need,true)]:[ivb?T('Budgets and investing over income'):T('Budgets over income'),money(need-inc,true),'bad']]:[]),...(fx?[[T('Recurring costs'),money(fx)]]:[]),...(over?[[T('Carried over'),money(over)]]:[]),...(net?[[net<0?T('Set aside'):T('Moved in'),money(Math.abs(net))]]:[]),[fx||to?T('Purchases'):T('Spent'),money(sp)],...(p?[[T`A day until the ${nth(p.last)}`,daily(p.perDay)]]:[]),[T('Envelopes'),list.length]].flatMap(([t,v,cls])=>[el('dt',cls,t),el('dd',cls,v)]));
   $('n').textContent=buys.length;
@@ -507,7 +507,9 @@ function draw(){
 
 // ---- the card: a tap turns it over, press and hold opens the purchase window
 // The back is the month at a glance: the last purchases on the signature strip, and under it the day's amount and what was invested
-function drawRear(p,out){
+function drawRear(p){
+  // All that was spent, from savings goals too, as in the month in review
+  const out=[...buys,...due()].reduce((s,x)=>s+x.cents,0);
   const name=monName(month,{month:'long'}),m=iv.monthOf(invPlan,flow(),month),pair=(v,t)=>{const d=el('div');d.append(el('dt','',t),el('dd','',v));return d};
   const last=[...buys].sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at).slice(0,3),line=(t,a)=>{const li=el('li');li.append(el('span','',t));if(a)li.append(el('span','amt',a));return li};
   const lines=last.map(b=>line(b.what||nameOf(b.cat),b.cents<0?'+'+money(-b.cents):'−'+money(b.cents)));

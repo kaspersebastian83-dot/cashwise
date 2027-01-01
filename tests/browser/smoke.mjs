@@ -257,19 +257,21 @@ step('the purchase window says what the amount could become',async()=>{
   await page.context().close()});
 
 step('a tap turns the card over to the month at a glance, and back',async()=>{
-  const page=await open(phone);await settle(page);
-  const seen=s=>page.locator(s).evaluate(e=>getComputedStyle(e).visibility);
-  assert.equal(await seen('.rear'),'hidden');
+  const data=sample();data.purchases.trip={cat:'holiday',cents:1000,what:'Guidebook',date:'2027-01-03',month:'2027-01',at:1,t:1};
+  const page=await open(phone,{data});await settle(page);
+  // The turn runs in real time, not on the page's clock, and takes longer on a slow machine: wait for its end
+  const facing=(up,away)=>page.waitForFunction(([u,a])=>{const v=s=>getComputedStyle(document.querySelector(s)).visibility;return v(u)==='visible'&&v(a)==='hidden'},[up,away],{timeout:10000});
+  await facing('.obverse','.rear');
   await page.tap('#flip');await settle(page);
-  assert.equal(await seen('.rear'),'visible');assert.equal(await seen('.obverse'),'hidden');
+  await facing('.rear','.obverse');
   assert.deepEqual(await page.locator('#sign li').allInnerTexts().then(l=>l.map(t=>t.replace(/\s+/g,' '))),['Bäcker −23,15 €','Shoes −49,99 €','Großeinkauf −118,90 €']);
   assert.match(await page.textContent('#glance'),/a day until the 28th31\s€of 400\s€ invested0\s€/);
   assert.equal(await page.isVisible('#dbuy'),false);
   // Another month keeps the card turned and shows that month
   await page.click('#prev');await settle(page);
-  assert.match(await page.textContent('#glance'),/spent in January1\.\d{3},\d\d\s€invested in January400\s€/);
+  assert.match(await page.textContent('#glance'),/spent in January1\.812,33\s€invested in January400\s€/);
   await page.tap('#flip');await settle(page);
-  assert.equal(await seen('.rear'),'hidden');assert.equal(await seen('.obverse'),'visible');
+  await facing('.obverse','.rear');
   await page.context().close()});
 
 step('press and hold on the card opens the purchase window, and letting go leaves it open',async()=>{
