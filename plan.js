@@ -5,12 +5,21 @@
 // cost is worked out from the record each time, so two devices cannot subtract it twice.
 
 const upTo=(cost,month)=>Object.keys(cost.terms).filter(m=>m<=month).sort().pop();
+const monthsFrom=(a,b)=>(b.slice(0,4)-a.slice(0,4))*12+(b.slice(5)-a.slice(5));
+// A cost that is due every 3 or 12 months is set aside in monthly parts: its term also holds `every` and
+// `total`, and the parts of one round add up to the total exactly. Its `cents` is the rounded-down part,
+// which is what a device on an older version takes out each month.
+export const part=(total,every,i=0)=>Math.floor(total*(i%every+1)/every)-Math.floor(total*(i%every)/every);
+export const spread=(cat,total,every)=>every>1?{cat,cents:Math.max(1,Math.floor(total/every)),every,total}:{cat,cents:total};
 // What a cost takes out in a month, or null before it starts and after it stops.
-export function termIn(cost,month){const t=cost.terms[upTo(cost,month)];return t?.cents?t:null}
+export function termIn(cost,month){
+  const from=upTo(cost,month),t=cost.terms[from];if(!t?.cents)return null;
+  return t.every>1&&t.total?{...t,cents:part(t.total,t.every,monthsFrom(from,month))}:t}
 
-export function change(cost,month,{cat,cents}){
-  const now=termIn(cost,month);
-  return now&&now.cat===cat&&now.cents===cents?cost:{...cost,terms:{...cost.terms,[month]:{cat,cents}}}}
+// `term` is {cat,cents} for a monthly cost, or what spread() gives for a quarterly or yearly one.
+export function change(cost,month,term){
+  const now=cost.terms[upTo(cost,month)],same=now?.cents&&now.cat===term.cat&&(now.every||1)===(term.every||1)&&(term.every>1?now.total===term.total:now.cents===term.cents);
+  return same?cost:{...cost,terms:{...cost.terms,[month]:term}}}
 
 // An amount of 0 ends a cost. With no month left in which it counts, the answer is null: delete the record.
 const orNothing=cost=>Object.values(cost.terms).some(t=>t.cents)?cost:null;

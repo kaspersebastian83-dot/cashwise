@@ -38,20 +38,22 @@ It works like the sync in [The Stacks](https://github.com/kaspersebastian83-dot/
 | In the browser and Dropbox | In Claude, under `data/users/<id>` | Contents |
 | --- | --- | --- |
 | `envelopes` | `lists/envelopes` | `name`, `budgets`, `order`, `tint`, for a savings goal `goal`, and `closed` once it is closed |
-| `purchases` | `lists/purchases` | `cat` (envelope id), `cents`, `what`, `date`, `month`, `at` |
+| `purchases` | `lists/purchases` | `cat` (envelope id), `cents` (negative for a refund), `what`, `date`, `month`, `at` |
 | `settings['recurring:<id>']` | `lists/recurring` | `what`, `terms`, `at` |
 | `settings['move:<id>']` | `lists/moves` | `from`, `to` (envelope ids), `cents`, `month`, `at` |
 | `settings['carry:<month>_<envelope id>']` | `lists/carry` | `cat`, `month`, `to`, `at`, and `cents` once the envelope is deleted |
 | `settings.main` | `settings` | `currency` |
+| `settings.income` | `income` | `months`: what comes in each month, from that month until a later one |
 
 - Amounts are whole cents.
 - `closed` is the first month (`YYYY-MM`) an envelope is no longer used. From then on it has no budget and is not shown, unless it still has purchases or moved money in that month. Earlier months stay as they were. Reopening removes the field. A device on an older version ignores it and keeps showing the envelope.
 - `budgets` maps a month (`YYYY-MM`) to an amount. A budget applies from that month until a later month changes it.
-- `terms` maps a month to `{cat, cents}`: the envelope a recurring cost comes out of and its amount, from that month until a later one. 0 cents means it has stopped.
+- `terms` maps a month to `{cat, cents}`: the envelope a recurring cost comes out of and its amount, from that month until a later one. 0 cents means it has stopped. A cost that is due every 3 or 12 months also has `every` and `total` in its term and is set aside in monthly parts that add up to the total; its `cents` is then the rounded-down part, which is what an older version takes out.
 - A recurring cost is never written as a purchase. Each month's amount is worked out from its one record, so syncing cannot subtract it twice.
 - A move is one record that both envelopes work their amount out from. Syncing cannot apply it twice or to one envelope only. It stays when one of its envelopes is deleted and keeps counting for the other.
-- `goal` is `{cents, since}`: the amount to reach and the first month. A goal has empty `budgets` and holds its money across months: all that was moved in, less what was moved out or spent from it as normal purchases.
+- `goal` is `{cents, since}`: the amount to reach and the first month, with `by` (a month) when it has a date. A goal has empty `budgets` and holds its money across months: all that was moved in, less what was moved out or spent from it as normal purchases.
 - A carry-over choice says where the money left in envelope `cat` at the end of `month` goes: `to` is the same envelope or a savings goal, and it arrives in the month after. There is one record per envelope and month, so two devices cannot carry it twice. The amount is not stored but worked out from that month, so a purchase added or changed there later still counts. Only when the envelope is deleted is the amount written down, as `cents`, so that the goal keeps it.
+- Income is only compared with the budgets. It fills no envelope.
 - Recurring costs, moves and carry-over choices sit among the settings because the first version of `sync.js` drops kinds it does not know, and a device may still be running it.
 - Budgets restart every month. Money left over is carried only once there is a choice for it; until then the app asks. An overspent envelope carries nothing.
 

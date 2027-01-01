@@ -101,6 +101,50 @@ step('a backup can be saved, and restoring it brings back what is missing',async
   await other.waitForFunction(()=>/not a Cashwise backup/.test(document.getElementById('kbsay').textContent));
   await page.context().close();await other.context().close()});
 
+step('a refund puts money back into its envelope',async()=>{
+  const page=await open(phone);
+  await page.locator('#envs .tap').first().click();await page.click('#bback');
+  assert.equal(await page.textContent('#bt'),'Refund in Groceries');
+  await page.fill('#bamt','20');await page.fill('#bwhat','Pfand');await page.click('#bgo');await settle(page);
+  assert.match(await page.locator('#envs .tap').first().getAttribute('aria-label'),/198,43/);
+  assert.match(await page.locator('#buys .buy').first().textContent(),/Pfand Groceries, refund\+20,00/);
+  const saved=Object.values((await stored(page)).purchases).find(p=>p.what==='Pfand');assert.equal(saved.cents,-2000);
+  await page.locator('#buys .buy').first().click();
+  assert.equal(await page.textContent('#bt'),'Edit refund in');assert.equal(await page.inputValue('#bamt'),'20,00');
+  await page.context().close()});
+
+step('a yearly cost is set aside in monthly parts',async()=>{
+  const page=await open(phone);
+  await page.click('#more');await page.click('#newcost');
+  await page.fill('#camt','250');await page.selectOption('#ccat','home');await page.fill('#cwhat','Insurance');await page.selectOption('#cevery','12');
+  assert.match(await page.textContent('#chint'),/20,83\s€ is set aside every month/);
+  await page.click('#cgo');await settle(page);
+  assert.match(await page.locator('#envs .env',{hasText:'Home'}).locator('.tap').getAttribute('aria-label'),/144,17/);
+  assert.match(await page.locator('#costs .buy',{hasText:'Insurance'}).textContent(),/Home, 250\s€ a year−20,83/);
+  const term=Object.values((await stored(page)).settings).find(r=>r.what==='Insurance').terms['2027-02'];
+  assert.deepEqual(term,{cat:'home',cents:2083,every:12,total:25000});
+  await page.locator('#costs .buy',{hasText:'Insurance'}).click();
+  assert.equal(await page.inputValue('#camt'),'250,00');assert.equal(await page.inputValue('#cevery'),'12');
+  await page.context().close()});
+
+step('a savings goal with a date says what to put in each month',async()=>{
+  const page=await open(phone);
+  const goal=page.locator('#jars .env');
+  await goal.locator('.edit:not(.move)').click();await page.fill('#eby','2027-08');await page.click('#ego');await settle(page);
+  assert.match(await goal.textContent(),/239\s€ a month until August/);
+  assert.equal((await stored(page)).envelopes.holiday.goal.by,'2027-08');
+  await page.context().close()});
+
+step('income is compared with the budgets',async()=>{
+  const page=await open(phone);
+  await page.click('#more');await page.click('#newinc');await page.fill('#iamt','2000');await page.click('#igo');await settle(page);
+  assert.match(await page.textContent('#facts'),/Income2\.000\s€Budget2\.140\s€Budgets over income140\s€/);
+  await page.locator('#envs .env',{hasText:'Fun'}).locator('.edit:not(.move)').click();
+  assert.match(await page.textContent('#eover'),/add up to 2\.140\s€, 140\s€ more than your income/);
+  await page.fill('#eamt','');assert.equal(await page.isVisible('#eover'),false);
+  assert.deepEqual((await stored(page)).settings.income.months,{'2027-02':200000});
+  await page.context().close()});
+
 step('the first visit offers the starting categories',async()=>{
   const page=await open(phone,{data:null});
   assert.equal(await page.locator('#rows .row').count(),6);

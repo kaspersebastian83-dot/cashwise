@@ -17,3 +17,10 @@ export const saved=(moves,buys,id,month='9999-12')=>
 export function spare(moves,buys,id,month){
   const later=[month,...[...moves,...buys].map(x=>x.month).filter(m=>m>month)];
   return Math.min(...later.map(m=>saved(moves,buys,id,m)))}
+
+// A goal with a date: what to put in each month from `month` on to have it all when month `by` begins,
+// or null when it is reached or has no date. `late` when the date has passed.
+export function monthly(goal,held,month){
+  const need=goal.cents-held;if(!goal.by||need<=0)return null;
+  const n=(goal.by.slice(0,4)-month.slice(0,4))*12+(goal.by.slice(5)-month.slice(5));
+  return n<1?{late:true,cents:need}:{late:false,cents:Math.ceil(need/n),months:n}}

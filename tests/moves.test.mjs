@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {movedIn,saved,spare} from '../moves.js';
+import {movedIn,saved,spare,monthly} from '../moves.js';
 
 const mv=(from,to,cents,month='2027-01')=>({from,to,cents,month,at:1});
 const buy=(cat,cents,month)=>({cat,cents,month});
@@ -20,4 +20,13 @@ test('money a goal spent later cannot be taken out of an earlier month',()=>{
   const m=[mv('fun','trip',5000)],b=[buy('trip',4000,'2027-03')];
   assert.equal(spare(m,b,'trip','2027-01'),1000);assert.equal(spare(m,[],'trip','2027-01'),5000);
   assert.equal(spare([mv('fun','trip',5000,'2027-02')],[],'trip','2027-01'),0);
+});
+
+test('a goal with a date says what to put in each month, and when the date has passed',()=>{
+  const goal={cents:150000,since:'2027-01',by:'2027-08'};
+  assert.deepEqual(monthly(goal,9600,'2027-02'),{late:false,cents:23400,months:6});
+  assert.deepEqual(monthly(goal,149999,'2027-07'),{late:false,cents:1,months:1});
+  assert.deepEqual(monthly(goal,100000,'2027-08'),{late:true,cents:50000});
+  assert.equal(monthly(goal,150000,'2027-02'),null);
+  assert.equal(monthly({cents:150000,since:'2027-01'},0,'2027-02'),null);
 });
