@@ -66,6 +66,35 @@ test('a full browser reports it and keeps the old data',async()=>{
   await assert.rejects(s.collection('purchases').doc('q').set(buy(2)),{code:'quota_exceeded'});assert.deepEqual(await cents(s),[1]);
 });
 
+const rent=(cents=90000)=>({what:'Rent',at:1,terms:{'2027-01':{cat:'home',cents}}});
+const costs=async s=>(await s.collection('recurring').get()).docs.map(d=>[d.id,d.data()]);
+test('a recurring cost stays one record however often two devices sync',async()=>{
+  const a=device(),b=device(),c=cloud();
+  await a.collection('recurring').doc('r').set(rent());
+  for(let i=0;i<3;i++){await syncOnce(a,c);await syncOnce(b,c)}
+  assert.deepEqual(await costs(a),[['r',rent()]]);assert.deepEqual(await costs(b),[['r',rent()]]);
+  await b.collection('recurring').doc('r').set(rent(95000));await syncOnce(b,c);await syncOnce(a,c);
+  assert.deepEqual(await costs(a),[['r',rent(95000)]]);
+  await a.collection('recurring').doc('r').delete();await syncOnce(a,c);await syncOnce(b,c);assert.deepEqual(await costs(b),[]);
+});
+test('a file from before recurring costs is read, and the currency stays separate',async()=>{
+  const a=device(),c=cloud();c.text='{"v":1,"envelopes":{},"purchases":{},"settings":{"main":{"currency":"EUR","t":5}}}';
+  await syncOnce(a,c);assert.deepEqual(await costs(a),[]);
+  await a.collection('recurring').doc('main').set(rent());
+  let main;a.collection('settings').doc('main').onSnapshot(s=>main=s.data());await new Promise(r=>setTimeout(r));
+  assert.deepEqual(main,{currency:'EUR'});assert.equal((await costs(a)).length,1);
+});
+// A device still running the version without recurring costs only merges these three lists
+test('recurring costs live where the earlier version keeps them when it syncs',async()=>{
+  const a=device(),c=cloud();await a.collection('recurring').doc('r').set(rent());await syncOnce(a,c);
+  const d=JSON.parse(c.text);assert.deepEqual(Object.keys(d).sort(),['envelopes','purchases','settings','v']);assert.ok(d.settings['recurring:r']);
+});
+test('a damaged recurring cost makes the file unreadable instead of counting wrong',()=>{
+  const f=r=>JSON.stringify({v:1,envelopes:{},purchases:{},settings:{'recurring:r':{...r,t:1}}});
+  parseFile(f(rent()));parseFile(f({gone:true}));
+  for(const bad of[{what:'Rent'},{...rent(),terms:{jan:{cat:'h',cents:1}}},{...rent(),terms:{'2027-01':{cat:'h',cents:'1'}}},{...rent(),terms:{}}])assert.throws(()=>parseFile(f(bad)),{kind:'unreadable'});
+});
+
 const answer=(status,body,headers)=>new Response(typeof body==='string'?body:JSON.stringify(body),{status,headers});
 function client(replies,tokens={refreshToken:'R',accessToken:'old',expiresAt:1e15}){
   const calls=[];
