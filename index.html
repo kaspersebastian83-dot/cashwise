@@ -126,6 +126,12 @@ dialog select{padding-right:34px;text-overflow:ellipsis;background:url("data:ima
 .huge{display:block;height:76px;padding:0;border:0;border-radius:0;background:none;text-align:center;font-size:52px;letter-spacing:-.035em;caret-color:var(--hi)}.huge:focus-visible{outline:0}
 .cash{position:relative;height:0;pointer-events:none}.cash i,.money i{position:absolute;font-style:normal;left:0;top:0;transform-origin:0 0}.cash svg,.money svg{display:block;box-shadow:0 1px 1px #0003,0 3px 8px #0000002e}.bill svg{border-radius:2px}.coin svg{border-radius:50%}
 @media(prefers-reduced-motion:no-preference){.cash{transition:height .2s ease-out}.cash i{transition:transform .2s ease-out}.money i{transition:transform .8s cubic-bezier(.3,.9,.3,1)}.cash svg,.money svg{animation:drop .28s cubic-bezier(.2,.9,.3,1.2)}@keyframes drop{from{opacity:0;translate:0 -22px}}}
+/* The money of the envelope that is open stands behind the top edge of the purchase window, so the window itself is only a frame and its form the sheet */
+#dbuy{overflow:visible;max-height:none;padding:0;border:0;background:none;box-shadow:none;isolation:isolate}
+#bamt{height:62px}#fbuy{max-height:calc(100dvh - 24px - 2*var(--peek,0px));overflow:auto;border:1px solid var(--line);border-radius:24px;padding:6px 20px 14px;background:#fff;box-shadow:0 24px 60px #0000002b,0 -3px 7px #00000014}
+.purse{position:absolute;z-index:-1;left:50%;top:calc(-1*var(--peek,0px));height:276px;translate:-50% 0;pointer-events:none}.env>.purse{z-index:4;inset:0;width:auto;translate:none}
+.money.away{visibility:hidden}.money.away i{transition:none}
+@media(prefers-reduced-motion:no-preference){#dbuy[open]{transition:none}#fbuy{animation:sheet .15s ease-out}@keyframes sheet{from{opacity:0;scale:.98}}.purse .money i{transition:transform .36s cubic-bezier(.3,.9,.3,1)}.purse.rising .money i{transition-delay:.2s}}@starting-style{#dbuy[open]{opacity:1;scale:none}}
 .head h2:has(+label:not([hidden])){flex:none}.head #bin{margin:0 auto 0 -8px;flex:0 1 auto}.head #bin select{margin:0;width:auto;max-width:100%;height:36px;min-height:36px;border:0;border-radius:99px;background-color:var(--fill);padding:0 32px 0 12px}
 .two:has(>[hidden]){grid-template-columns:1fr}
 .sum{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin:10px 0 0;color:var(--soft)}
@@ -156,7 +162,7 @@ form:has(.err:not([hidden])) .sum{display:none}
 /* On a phone the envelopes belong on the first screen: the other actions and the figures wait behind More */
 @media(max-width:640px){.hero{grid-template:"card" "acts" "facts"/minmax(0,1fr);padding:20px 0 2px;gap:14px}.card{width:100%;max-width:440px}.face{padding:18px 22px}.stripe{margin:0 -22px}.facts,.acts{padding:0}.acts .main{flex:1 1 0}#more{display:block;padding:0 6px 0 2px}.phone{display:inline}.hero:not(.open) :is(.facts,.acts>.ghost:not(#more)){display:none}.hero.open{padding-bottom:40px}.hero.open .brk{display:block;flex-basis:100%}.envs{grid-template-columns:1fr 1fr;gap:28px 12px}.front{padding-inline:14px}.left{font-size:20px}.edit{right:2px}.edit.move{left:2px}.find{flex:1 1 100%}}
 /* iPhones lay the keyboard over the page, so a window starts at the top of what is still visible */
-@media(max-width:640px){dialog{inset:calc(var(--top,0px) + 8px) 0 auto;margin:0 auto;max-height:calc(var(--seen,100dvh) - 10px)}.foot .main{flex-basis:0}#setup .foot .main{flex-basis:100%}#rest{flex-wrap:nowrap;gap:12px;margin-bottom:0;padding:10px 10px 10px 16px}#rest .big{font-size:18px}#rest .sub{font-size:13px;line-height:1.35}#rest .main{flex:none}#rest .main span{padding:0 12px}#rest:not([hidden])+#inv{display:none}#inv{margin-bottom:0;padding:8px 8px 8px 16px}#inv .big{font-size:18px}#inv .sub{font-size:13px;line-height:1.35}}
+@media(max-width:640px){dialog{inset:calc(var(--top,0px) + 8px) 0 auto;margin:0 auto;max-height:calc(var(--seen,100dvh) - 10px)}#dbuy{inset:calc(var(--top,0px) + 8px + var(--peek,0px)) 0 auto;max-height:none}#fbuy{max-height:calc(var(--seen,100dvh) - 10px - var(--peek,0px))}.foot .main{flex-basis:0}#setup .foot .main{flex-basis:100%}#rest{flex-wrap:nowrap;gap:12px;margin-bottom:0;padding:10px 10px 10px 16px}#rest .big{font-size:18px}#rest .sub{font-size:13px;line-height:1.35}#rest .main{flex:none}#rest .main span{padding:0 12px}#rest:not([hidden])+#inv{display:none}#inv{margin-bottom:0;padding:8px 8px 8px 16px}#inv .big{font-size:18px}#inv .sub{font-size:13px;line-height:1.35}}
 @media(max-width:360px){.chip{margin-top:7px}.rear{padding-block:12px}.glance{gap:8px}.glance dt{font-size:12px}.sign{margin-top:8px;padding-block:3px}}
 @media(prefers-reduced-motion:reduce){.turn,.face,.card:not(.turned) .rear,.card.turned .obverse{transition:none}.card.lift .turn{translate:none;scale:none}.note,.main,.tap,.bar2::before{transition:none}.main:enabled:active,.tap:active{scale:none}}
 </style></head><body>
@@ -424,6 +430,8 @@ function roll(e,c){
 const totalNum=el('number-flow'),totalWord=el('span');
 let stir=()=>{},ripple=()=>{},shine=()=>{},lastLeft=null;
 
+// What an envelope is drawn with: the euros in it, and the share of its budget that is
+const holdsOf=c=>{const b=c.goal?c.goal.cents:given(c),l=has(c);return[cur==='EUR'?Math.max(0,l):0,b>0?Math.max(0,Math.min(1,l/b)):0]};
 const nodes=new Map;
 function drawEnvs(){
   const list=shown(),pots=jars();
@@ -453,7 +461,9 @@ function drawEnvs(){
     n.edit.setAttribute('aria-label',T`Edit ${c.name}`);
     if(box.children[i]!==n.li)box.insertBefore(n.li,box.children[i]||null);
     // Euros are drawn as what is left in notes and coins, other currencies as the chrome card
-    n.note.hidden=!!cash&&cur==='EUR';if(cash)cash.fill(n.money,cur==='EUR'?Math.max(0,l):0,level,drawn===month)};
+    n.note.hidden=!!cash&&cur==='EUR';n.holds=holdsOf(c);if(cash)cash.fill(n.money,...n.holds,drawn===month);
+    if(purse?.n===n&&purse.back)cash.fill(purse.money,...n.holds,true)};
+  if(drawn!==month&&purse?.back)stow();
   list.forEach((c,i)=>each(c,i,$('envs')));pots.forEach((c,i)=>each(c,i,$('jars')))}
 
 function drawBuys(){
@@ -595,7 +605,7 @@ function openBuy(b,cat){
   refund=!!b&&b.cents<0;buyKnown=cat;futOn=false;$('bdel').hidden=!b;$('bback').hidden=!!b;
   $('bamt').value=b?plain(Math.abs(b.cents)):'';$('bwhat').value=b?b.what:'';$('bdate').value=b?b.date:today();
   const open=c=>!shut(c,month),id=b?b.cat:cat||shown().find(open)?.id||cats.find(open)?.id;if(id)$('bcat').value=id;buyWords();whats();
-  fail('berr');sum();$('dbuy').showModal();showCash();$('bamt').focus()}
+  fail('berr');sum();$('dbuy').showModal();takeMoney();showCash();$('bamt').focus()}
 // What was bought from this envelope before, the most frequent first, is offered while typing
 const norm=t=>t.trim().toLowerCase();
 function whats(){
@@ -610,10 +620,61 @@ $('bwhat').addEventListener('input',()=>{
 function buyWords(){
   const b=editBuy;$('bt').textContent=refund?(b?T('Edit refund'):T('Refund')):b?T('Edit purchase'):T('Log a purchase');
   $('bgo').firstChild.textContent=b?T('Save changes'):refund?T('Put it back'):T('Subtract it');$('bback').textContent=refund?T('Purchase instead'):T('Refund instead');picker('bcat','bt',buyKnown)}
+// ---- the money of the open envelope
+// It rises out of the envelope, stands behind the top edge of the purchase window showing what would be left,
+// and goes back into the envelope when the window closes. The window never waits for it: iOS only opens the keyboard
+// when the field gets the focus within the tap itself.
+const PEEK=46,OPENING=[76,108],UP=46; // OPENING is where the envelope's front starts, at its sides and in the middle
+let purse=null,peekH=0,peekFor='',inside=0,wasIn=0;
+const viewH=()=>window.visualViewport?.height||innerHeight;
+const calmly=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const stow=()=>{if(!purse)return;purse.box.remove();purse.n?.money.classList.remove('away');purse=null};
+// Where the envelope is, if its opening is on the screen
+const spot=n=>{const r=n?.li.isConnected&&n.li.getBoundingClientRect();return r&&r.width&&r.top+OPENING[0]>0&&r.top+OPENING[0]<innerHeight?r:null};
+// Everything below the envelope's opening is behind its front. x and y: where the envelope is, seen from `box`
+const behind=(box,x,y,w)=>{const[a,b]=OPENING.map(o=>y+o+'px');box.style.clipPath=`polygon(-3000px -3000px,3000px -3000px,3000px ${a},${x+w}px ${a},${x+w/2}px ${b},${x}px ${a},-3000px ${a})`};
+// How far the money stands out: less when the keyboard leaves little room, as the window must not scroll
+function peekRoom(){
+  const key=[viewH(),innerWidth,wasIn>0||inside>0,!!purse]+'';if(key===peekFor)return;peekFor=key;
+  const rest=$('fbuy').scrollHeight-$('cash').offsetHeight+($('bfut').hidden?33:0);
+  peekH=purse&&(wasIn>0||inside>0)?Math.round(Math.max(0,Math.min(PEEK,viewH()-20-rest-60))):0;
+  $('dbuy').style.setProperty('--peek',peekH+'px');drawPurse()}
+function drawPurse(){
+  if(!purse||purse.back)return;
+  const cat=$('bcat').value,same=cat===purse.cat;
+  if(!same){purse.n?.money.classList.remove('away');purse.cat=cat;purse.n=nodes.get(cat);purse.n?.money.classList.add('away')}
+  cash.peek(purse.money,Math.max(0,inside),peekH,$('fbuy').clientWidth-28,same)}
+const still=box=>box.querySelectorAll('svg').forEach(s=>s.style.animation='none');
+function takeMoney(){
+  stow();peekFor='';if(!cash||cur!=='EUR'){peekRoom();return}
+  const cat=$('bcat').value,n=nodes.get(cat),at=spot(n),box=el('span','purse'),money=el('span','money');
+  box.append(money);box.style.width=(n?.li.offsetWidth||170)+'px';$('dbuy').prepend(box);
+  if(n){cash.fill(money,...n.holds);still(money);n.money.classList.add('away')}
+  money.getBoundingClientRect();purse={box,money,n,cat};if(at)box.classList.add('rising');peekRoom();
+  if(calmly())return;
+  const to=money.getBoundingClientRect();
+  // From an envelope that is out of sight, or higher than the window, it only comes up from behind the window
+  if(!at||at.top+OPENING[0]<to.top+peekH){box.classList.remove('rising');money.animate([{translate:'0 70px'},{translate:'0 0'}],{duration:420,easing:'cubic-bezier(.3,.9,.3,1)'});return}
+  const x=at.left-to.left,y=at.top-to.top;behind(box,x,y,at.width);
+  money.animate([{translate:`${x}px ${y}px`,easing:'ease-out'},{translate:`${x}px ${y-UP}px`,offset:.34,easing:'cubic-bezier(.4,0,.2,1)'},{translate:'0 0'}],{duration:560}).finished.then(()=>{box.classList.remove('rising');if(!purse?.back)box.style.clipPath=''},()=>{})}
+// Called as the window closes. What goes back is what the envelope holds now: less after a purchase, all of it after Cancel
+function putBack(from){
+  if(!purse||purse.back)return;
+  const{box,money,n}=purse,at=spot(n);if(!at||!from||calmly()){stow();return}
+  purse.back=true;box.classList.remove('rising');money.getAnimations().forEach(a=>a.cancel());still(money);
+  box.style.width='';n.li.append(box);behind(box,0,0,at.width);money.getBoundingClientRect();
+  const c=cats.find(c=>c.id===purse.cat);cash.fill(money,...(c?holdsOf(c):n.holds),true);
+  const x=from.left-at.left,y=from.top-at.top,far=y<-UP;
+  const mine=purse;money.animate([{translate:far?`${x}px ${y}px`:`0 ${-UP}px`,easing:'cubic-bezier(.4,0,.3,1)'},...(far?[{translate:`0 ${-UP}px`,offset:.6,easing:'ease-in-out'}]:[]),{translate:'0 0'}],{duration:far?560:300}).finished.then(()=>{if(purse===mine)stow()},()=>{})}
+{const d=$('dbuy'),close=d.close.bind(d);
+  d.close=()=>{const from=d.open&&purse&&!purse.back?purse.money.getBoundingClientRect():null;close();if(from)putBack(from)};
+  d.addEventListener('cancel',e=>{if(e.target===d){e.preventDefault();d.close()}});
+  d.addEventListener('close',()=>{if(!d.open&&purse&&!purse.back)stow()})}
 // The typed amount as notes and coins, as large as fits above the keyboard. Only euros are drawn.
 function showCash(){
+  if($('dbuy').open)peekRoom();
   const[d,box,amt]=[['dmove','vcash','vamt'],['dcarry','kcash'],['dbuy','cash','bamt']].map(x=>x.map($)).find(([d])=>d.open)||[];if(!cash||!d)return;
-  const rest=d.scrollHeight-box.offsetHeight,room=(window.visualViewport?.height||innerHeight)-20-rest;
+  const rest=(d.id==='dbuy'?$('fbuy'):d).scrollHeight-box.offsetHeight,room=viewH()-20-rest-(d.id==='dbuy'?peekH:0);
   cash.lay(box,cur!=='EUR'?0:amt?(futOn&&amt.id==='bamt'?later(parse(amt.value)||0):parse(amt.value)||0):carry.cents,Math.max(0,room))}
 // What the typed amount could become if it were invested instead. A tap shows it as notes.
 let futOn=false;
@@ -644,9 +705,11 @@ function sum(){
   fut();
   const c=cats.find(c=>c.id===$('bcat').value),d=$('bdate').value||today(),same=!!c?.goal||d.slice(0,7)===month;
   $('bsum').hidden=!same||!c;$('bhint').hidden=same;
+  inside=wasIn=c?has(c):0; // what its envelope on this page would hold; a date in another month leaves it as it is
   if(!same)$('bhint').textContent=T`This comes out of the ${monName(d.slice(0,7))} envelope.`;
-  if(!c||!same)return;
+  if(!c||!same){drawPurse();return}
   const l=c.goal?held(c,editBuy?.id,d.slice(0,7)):has(c,editBuy?.id),a=parse($('bamt').value)||0;
+  wasIn=l;inside=l-(refund?-a:a);drawPurse();
   $('bsum').replaceChildren(...sumRows(l,refund?T('This refund'):T('This purchase'),refund?-a:a,c.goal&&T('More than saved')))}
 function sumRows(l,what,a,over){
   const r=l-a,row=(t,v,cls)=>{const d=el('div',cls);d.append(el('dt','',t),el('dd','',v));return d};

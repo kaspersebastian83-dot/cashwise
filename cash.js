@@ -119,3 +119,17 @@ export function fill(box, cents, level, takeOut) {
   });
   show(box, list, size, takeOut);
 }
+
+// The same money while its envelope is open: it stands behind the top edge of the purchase window, which is `edge`
+// below the top of `box`, side by side so that every note shows its number. `wide` is the width there is.
+export function peek(box, cents, edge, wide, takeOut) {
+  const all = pieces(cents), notes = all.filter(v => NOTES[v]).slice(0, MOST_NOTES), coins = all.filter(v => COINS[v]), list = [];
+  const d = v => COINS[v][0] * COIN_PX, w = v => NOTES[v][0] * NOTE_PX;
+  const few = coins.length > 1 ? Math.min(20, 80 / (coins.length - 1)) : 0, left = coins.length ? few * (coins.length - 1) + d(coins[0]) + (notes.length ? 6 : 0) : 0;
+  const step = notes.length > 1 ? Math.min(44, (wide - left - w(notes[0])) / (notes.length - 1)) : 0;
+  const from = (box.clientWidth - left - (notes.length ? step * (notes.length - 1) + w(notes[0]) : 0)) / 2;
+  // The largest is at the back and furthest right, so what lies in front leaves its number free
+  notes.forEach((v, i) => list.push({ v, x: from + left + step * (notes.length - 1 - i) + w(notes[0]) - w(v), y: 3 + [0, 5, 2][i % 3], turn: [1.2, -1.6, .6][i % 3] }));
+  coins.forEach((v, i) => list.push({ v, x: from + few * (coins.length - 1 - i), y: Math.max(2, edge - d(v) * .72), turn: (i % 3 - 1) * 9 }));
+  show(box, list, 1, takeOut);
+}
