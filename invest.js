@@ -53,3 +53,15 @@ export const ready=(wait,now)=>now-wait.at>=DAY;
 export function step(left,budget){const s=Math.floor(left/2/500)*500;return s>=500&&s<budget?s:0}
 // Half of a rise in income, in whole units
 export const share=rise=>Math.floor(rise/2/100)*100;
+
+// What went in on top of the monthly amount, on average over the months marked as sent
+export function extraAvg(plan){
+  const sent=Object.entries(plan?.sent||{}).filter(([,c])=>c>0);
+  return sent.length?Math.round(sent.reduce((s,[m,c])=>s+Math.max(0,c-baseIn(plan,m)),0)/sent.length):0}
+// The years ahead, one entry a year from today: `paid` is what was put in and `worth` what it could have grown
+// to, starting from `start` and adding `monthly` at the end of every month. A year of it grows by `rate`
+// percent, so a single amount comes out exactly as future() has it.
+export function project(start,monthly,rate=RATE,years=YEARS){
+  const g=Math.pow(1+rate/100,1/12),out=[{paid:start,worth:start}];let w=start;
+  for(let y=1;y<=years;y++){for(let i=0;i<12;i++)w=w*g+monthly;out.push({paid:start+monthly*12*y,worth:Math.round(w)})}
+  return out}
