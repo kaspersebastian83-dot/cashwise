@@ -884,11 +884,12 @@ function openWait(w){
 $('winv').onclick=async()=>{
   const w=wait,c=cats.find(c=>c.id===w.cat);
   if(w.cents>freeNow(c)){fail('werr',T`There is only ${money(Math.max(0,freeNow(c)),true)} in ${c.name} to invest.`);return}
-  const id=base.moves.doc().id,v={from:c.id,to:iv.INVEST,cents:w.cents,month,at:Date.now(),...(w.what?{what:w.what}:{})};
+  // The move and the purchase take the id of the waiting one, so trying again after a failure cannot count it twice
+  const id=w.id,v={from:c.id,to:iv.INVEST,cents:w.cents,month,at:Date.now(),...(w.what?{what:w.what}:{})};
   if(await save($('winv'),'werr',async()=>{await putMove(id,v);await base.waits.doc(w.id).delete()})){
     $('dwait').close();toast(T`${money(w.cents,true)} from ${c.name} goes to investing instead`,async()=>{await putWait(w);await base.moves.doc(id).delete()})}};
 $('wbuy').onclick=async()=>{
-  const w=wait,id=base.buys.doc().id,d={cat:w.cat,cents:w.cents,what:w.what||'',date:today(),month:thisMonth(),at:Date.now()};
+  const w=wait,id=w.id,d={cat:w.cat,cents:w.cents,what:w.what||'',date:today(),month:thisMonth(),at:Date.now()};
   if(await save($('wbuy'),'werr',async()=>{await buyDoc(id).set(d);await base.waits.doc(w.id).delete()})){
     $('dwait').close();toast(T`${money(w.cents)} taken out of ${nameOf(w.cat)}`,async()=>{await putWait(w);await buyDoc(id).delete()})}};
 $('wdrop').onclick=async()=>{const w=wait;if(await save($('wdrop'),'werr',()=>base.waits.doc(w.id).delete())){$('dwait').close();toast(T('Not bought'),()=>putWait(w))}};
