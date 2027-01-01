@@ -6,6 +6,8 @@ The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `s
 
 The rolling amounts use [NumberFlow](https://github.com/barvian/number-flow) 0.6.2 (MIT). It is pasted in minified, in the first `<script>` of the page, so the app needs nothing else to load. To update it, bundle `import NumberFlow from 'number-flow'` with esbuild (`--bundle --minify --format=iife`) and replace that script.
 
+The card at the top shows what is left this month. Its moving metal is a small WebGL shader in `index.html`. It stops while the card is out of view, stays still when the device asks for reduced motion, and falls back to the still chrome texture without WebGL.
+
 ## Where it runs
 
 **On the web:** https://kaspersebastian83-dot.github.io/cashwise/. GitHub Pages publishes `main`, so a merge updates the site. The budget is saved in the browser. After connecting Dropbox, every device shows the same one.

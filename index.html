@@ -26,18 +26,23 @@ button.pill{padding:0 16px}
 nav .pill:first-child{grid-column:2}#today{justify-self:start}
 .pill b{font-weight:400;min-width:7.6em;text-align:center}
 main{max-width:1120px;margin:auto;padding:0 max(4vw,16px) 64px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,290px);gap:32px;align-items:end;padding:56px 0 64px}
-.say{display:flex;gap:16px;align-items:center}
-.coin{flex:none;width:64px;height:64px;border-radius:50%;background:var(--chrome) 30% 40%/190px;box-shadow:inset 0 0 0 1px #0003,inset 0 0 0 5px #ffffff73,inset 0 0 0 6px #0002,0 6px 16px #0000001f}
-#total{font-size:28px;line-height:1.25}
+.hero{display:grid;grid-template:"card facts" 1fr "card acts" auto/minmax(0,440px) minmax(0,290px);justify-content:space-between;gap:0 48px;padding:56px 0 64px}
+.card{grid-area:card;position:relative;isolation:isolate;aspect-ratio:1.586;display:grid;grid-template:auto auto 1fr/1fr auto;padding:20px 24px}
+.card::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:26px;background:linear-gradient(#e4e4ebe6 20%,#e4e4eb00 60%),var(--chrome) 30% 40%/640px}
+.card.live::before{content:none}
+.card canvas{position:absolute;z-index:-1;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);pointer-events:none}
+.chip{width:44px;height:33px;margin-top:16px;grid-column:1/-1}
+.say{grid-column:1/-1;align-self:end;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 14px;margin:0 -8px -4px;padding:9px 16px 10px;border-radius:14px;background:#ffffffe0}
+.say .sub{color:#5c5c58}
+#total{font-size:24px;line-height:1.25}
 .sub{margin:0;color:var(--soft);text-wrap:pretty}
-.acts{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:28px}
+.acts{grid-area:acts;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 .main{min-height:46px;border-radius:13px;padding:5px;background:var(--chrome) 20% 30%/340px;box-shadow:0 3px 12px #0000002b;transition:background-position .7s,scale .15s ease-out}
 .main span{display:grid;place-items:center;min-height:36px;padding:0 18px;border-radius:8px;background:#ffffffc4}
 .main:enabled:active{scale:.96}.main:enabled:active span{background:#ffffffe6}
 .main:disabled{opacity:.5;cursor:default;transition:opacity .15s .2s}
 .ghost{min-height:44px;color:var(--soft)}.ghost:active{color:var(--ink)}
-.facts{display:grid;grid-template-columns:1fr auto;gap:10px 16px;margin:0}
+.facts{grid-area:facts;display:grid;grid-template-columns:1fr auto;gap:10px 16px;margin:0;align-content:start;padding-top:10px}
 .facts dt{color:var(--soft)}.facts dd{margin:0;text-align:right}
 .msg{background:#f2e6fc;color:#7c33b8;border-radius:22px;padding:10px 18px;margin:24px auto 0;width:fit-content;text-align:center}
 #envs{list-style:none;margin:0;padding:0;display:grid;gap:32px 20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
@@ -93,15 +98,21 @@ dialog::backdrop{background:#ffffffc9}
 #toast span{overflow-wrap:anywhere;padding:10px 0}#toast:has([hidden]){padding-right:20px}#toast button{flex:none;min-height:44px;padding:0 12px;color:#d9b3f7}
 @media(hover:hover){.pill button:hover,button.pill:hover,.buy:hover{background:var(--fill)}.main:hover{background-position:80% 75%}.ghost:hover,.edit:hover{color:var(--ink)}}
 @media(max-width:520px){nav{grid-template-columns:auto 1fr}nav .pill:first-child{grid-column:1}.foot .main{flex-basis:100%}}
-@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr);padding:36px 0 48px;gap:36px}.acts .main{flex:1 1 100%}#envs{grid-template-columns:1fr 1fr;gap:28px 12px}.front{padding-inline:14px}.left{font-size:20px}.tap{height:244px}.find{flex:1 1 100%}}
+@media(max-width:640px){.hero{grid-template:"card" "acts" "facts"/minmax(0,1fr);padding:32px 0 48px;gap:24px}.card{width:100%;max-width:440px;padding:18px 22px}.facts{padding:0}.acts .main{flex:1 1 100%}#envs{grid-template-columns:1fr 1fr;gap:28px 12px}.front{padding-inline:14px}.left{font-size:20px}.tap{height:244px}.find{flex:1 1 100%}}
+@media(max-width:360px){.chip{margin-top:7px}}
 @media(prefers-reduced-motion:reduce){.note,.main,.tap{transition:none}.main:enabled:active,.tap:active{scale:none}}
 </style></head><body>
 <nav aria-label="Month"><div class="pill"><button id="prev" aria-label="Previous month">←</button><b id="mon" aria-live="polite"></b><button id="next" aria-label="Next month">→</button></div><button class="pill" id="today" hidden>This month</button></nav>
 <main>
 <p class="msg" id="msg" role="status" hidden></p>
 <header class="hero">
-  <div><div class="say"><span class="coin" aria-hidden="true"></span><div><h1 id="total">Cashwise</h1><p class="sub" id="sub">Opening your envelopes…</p></div></div>
-  <div class="acts" id="acts" hidden><button class="main" id="log"><span>Log a purchase</span></button><button class="ghost" id="new">New envelope</button></div></div>
+  <div class="card" id="card">
+    <canvas id="metal" aria-hidden="true" hidden></canvas>
+    <span aria-hidden="true">Cashwise</span><span id="thru" aria-hidden="true"></span>
+    <svg class="chip" viewBox="0 0 44 33" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fafafc"/><stop offset=".45" stop-color="#a9a9b4"/><stop offset=".6" stop-color="#ececf2"/><stop offset="1" stop-color="#8f8f9b"/></linearGradient></defs><rect x=".5" y=".5" width="43" height="32" rx="7" fill="url(#cg)" stroke="#0005"/><path d="M0 11h14M0 22h14M30 11h14M30 22h14M14 0v33M30 0v33M14 16.5h16" fill="none" stroke="#3a3a4499"/></svg>
+    <div class="say"><h1 id="total">Cashwise</h1><p class="sub" id="sub">Opening your envelopes…</p></div>
+  </div>
+  <div class="acts" id="acts" hidden><button class="main" id="log"><span>Log a purchase</span></button><button class="ghost" id="new">New envelope</button></div>
   <dl class="facts" id="facts"></dl>
 </header>
 <form id="setup" hidden novalidate>
@@ -211,6 +222,7 @@ function roll(e,c){
   if(!same){e.cur=cur;e.format={style:'currency',currency:cur}}
   e.animated=same&&drawn===month;e.update(v)}
 const totalNum=el('number-flow'),totalWord=el('span');
+let stir=()=>{},lastLeft=null;
 
 const nodes=new Map;
 function drawEnvs(){
@@ -249,7 +261,7 @@ function options(sel,first){
   sel.replaceChildren(...o);if([...sel.options].some(x=>x.value===v))sel.value=v}
 
 function draw(){
-  $('mon').textContent=monName(month);$('today').hidden=month===thisMonth();
+  $('mon').textContent=monName(month);$('today').hidden=month===thisMonth();$('thru').textContent=month.slice(5)+'/'+month.slice(2,4);
   if(!catsReady||saving)return;
   const has=cats.length>0;
   $('setup').hidden=has;$('facts').hidden=!has;$('acts').hidden=!has;$('log-area').hidden=!has;
@@ -258,6 +270,7 @@ function draw(){
   if(!buysReady){$('sub').textContent='Opening your envelopes…';return}
   const list=shown(),b=list.reduce((s,c)=>s+budget(c,month),0),sp=list.reduce((s,c)=>s+spent(c.id),0),l=b-sp;
   if(totalNum.parentNode!==$('total'))$('total').replaceChildren(totalNum,totalWord);
+  if(drawn===month&&l!==lastLeft)stir();lastLeft=l;
   roll(totalNum,Math.abs(l));totalWord.textContent=l<0?' over':' left';
   $('sub').textContent=list.length?`${l<0?'budget':'to spend'} in ${monName(month,{month:'long'})}`:`No envelopes in ${monName(month)}`;
   $('facts').replaceChildren(...[['Budget',money(b,true)],['Spent',money(sp)],['Envelopes',list.length]].flatMap(([t,v])=>[el('dt','',t),el('dd','',v)]));
@@ -349,6 +362,51 @@ $('setup').onsubmit=async e=>{
     for(let q=0;q<3;q++){const w=.5+.5*Math.sin(h*2.9+q*.07),e=w*w*(3-2*w);im.data[k+q]=78+176*Math.pow(e,.62)+(q===2?3:0)}
     im.data[k+3]=255}
   x.putImageData(im,0,0);document.documentElement.style.setProperty('--chrome',`url(${c.toDataURL('image/jpeg',.9)})`)}
+
+// ---- the card: slow liquid chrome in WebGL. Without WebGL it keeps the still texture above
+{const card=$('card'),cv=$('metal'),gl=cv.getContext('webgl',{premultipliedAlpha:true,antialias:false});
+const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FS=`precision highp float;uniform vec2 size;uniform float px,t;
+// One sweep of the metal: dark swells to white, a thin dark line, white again, then falls to dark
+float band(float x){x=fract(x);
+  float v=smoothstep(-.12,.5,x);v*=1.-.8*smoothstep(.755,.775,x)*(1.-smoothstep(.79,.835,x));
+  return v*(1.-smoothstep(.86,.98,x));}
+void main(){
+  vec2 half_=size*.5-14.,p=gl_FragCoord.xy/px-size*.5,q=p/half_.y;
+  p+=vec2(sin(q.y*2.1+t*.9)+.6*sin(q.y*3.7-t*.6),sin(q.x*1.9-t*.8)+.6*sin(q.x*3.1+t*.7))*3.4;
+  vec2 c=abs(p)-half_+26.;
+  float d=length(max(c,0.))+min(max(c.x,c.y),0.)-26.,rim=exp(d*.11);
+  float f=.17*q.x-.25*q.y+.2*sin(q.x*1.5+q.y*1.1+t*.5)+.17*sin(q.y*2.2-q.x*1.1-t*.37)+.09*sin(q.x*2.7+t*.29)+t*.05+.16*rim;
+  // Each color bends a little differently, which leaves the thin rainbow edges
+  vec3 v=vec3(band(f-.014),band(f),band(f+.016));
+  vec3 dark=mix(vec3(.12,.13,.14),vec3(.13,.12,.24),smoothstep(-1.2,1.3,q.x));
+  vec3 col=mix(dark,vec3(.965,.97,1.),v);
+  col=mix(col,vec3(.75,.77,.84),.45*rim*rim);
+  // The top stays pale silver, so the lettering is always readable
+  col=mix(col,vec3(.64,.645,.68)+col*.34,smoothstep(.1,.68,q.y));
+  float a=clamp(.5-d*px,0.,1.);gl_FragColor=vec4(col*a,a);}`;
+const make=()=>{const g=gl.createProgram();
+  for(const[k,src]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(k);gl.shaderSource(h,src);gl.compileShader(h);gl.attachShader(g,h)}
+  gl.linkProgram(g);if(!gl.getProgramParameter(g,gl.LINK_STATUS))return null;
+  gl.useProgram(g);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const a=gl.getAttribLocation(g,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  return Object.fromEntries(['size','px','t'].map(n=>[n,gl.getUniformLocation(g,n)]))};
+let u=gl&&make();
+if(u){
+  const calm=matchMedia('(prefers-reduced-motion: reduce)');
+  let t=2.5,last=0,push=0,seen=true,raf=0,w=0,h=0,px=1;
+  const paint=()=>{if(!w||!u)return;gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(u.size,w,h);gl.uniform1f(u.px,px);gl.uniform1f(u.t,t);gl.drawArrays(gl.TRIANGLES,0,3)};
+  const size=()=>{w=card.offsetWidth+28;h=card.offsetHeight+28;px=Math.min(devicePixelRatio||1,2);cv.width=Math.round(w*px);cv.height=Math.round(h*px);paint()};
+  // 30 frames a second, and none at all while the card is out of view
+  const tick=n=>{raf=requestAnimationFrame(tick);const dt=n-last;if(dt<31)return;last=n;const s=Math.min(dt,100)/1000;t+=s*(.55+push);push*=Math.exp(-s*1.9);paint()};
+  const run=()=>{const on=u&&seen&&!document.hidden&&!calm.matches;if(on&&!raf){last=performance.now();raf=requestAnimationFrame(tick)}else if(!on&&raf){cancelAnimationFrame(raf);raf=0}};
+  stir=()=>{push=5};
+  const show=v=>{cv.hidden=!v;card.classList.toggle('live',!!v)};
+  show(true);new ResizeObserver(size).observe(card);
+  new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;run()}).observe(card);
+  document.addEventListener('visibilitychange',run);calm.addEventListener('change',run);
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();u=null;show(false);run()});
+  cv.addEventListener('webglcontextrestored',()=>{u=make();if(u){show(true);size();run()}})}}
 
 // ---- page controls
 function toast(t,fn){clearTimeout(toastT);undo=fn;$('ttext').textContent=t;$('tundo').hidden=!fn;$('toast').hidden=false;toastT=setTimeout(()=>$('toast').hidden=true,8000)}
