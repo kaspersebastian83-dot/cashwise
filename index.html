@@ -84,9 +84,14 @@ dialog{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overfl
 dialog::backdrop{background:#ffffffc9}
 @media(prefers-reduced-motion:no-preference){dialog[open]{transition:opacity .15s ease-out,scale .15s ease-out}#toast{transition:opacity .15s ease-out,translate .15s ease-out}@starting-style{dialog[open]{opacity:0;scale:.98}#toast{opacity:0;translate:-50% 8px}}}
 .big{font-size:24px}
-.head{display:flex;align-items:center;justify-content:space-between;gap:16px}.head .ghost{padding:0 8px;margin-right:-8px}
-dialog label{margin-top:8px}dialog label input,dialog label select{margin-top:3px;min-height:48px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:16px}.head h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.head .ghost{flex:none;padding:0 8px;margin-right:-8px}
+dialog label{margin-top:8px}dialog label input,dialog label select{display:block;margin-top:3px;height:48px}
+/* iOS gives its own date and select controls a fixed height, and a date field that runs out of its column */
+input[type=date],dialog select{-webkit-appearance:none;appearance:none;max-width:100%}
+@supports(-webkit-touch-callout:none){dialog label input[type=date]{display:flex;align-items:center}}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+dialog select{padding-right:34px;text-overflow:ellipsis;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' fill='none' stroke='%23161615' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 5.5 5 2l3.5 3.5M1.5 10.5 5 14l3.5-3.5'/%3E%3C/svg%3E") right 14px center no-repeat #fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two:has(>[hidden]){grid-template-columns:1fr}
 .sum{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin:10px 0 0;color:var(--soft)}
 .sum dt{font-size:13px}.sum dd{margin:0;white-space:nowrap}.sum div:last-child{text-align:right}.sum .r{color:var(--ink)}
 form:has(.err:not([hidden])) .sum{display:none}
@@ -222,7 +227,10 @@ function parse(s){
   if(!/\d/.test(s)||!m)return null;
   const c=Number(m[1].replace(/[.,]/g,'')||0)*100+Number((m[2]||'').padEnd(2,'0'));
   return c>0&&c<1e12?c:null}
-const plain=c=>(c/100).toFixed(2);
+// Typed amounts use the same decimal sign as the amounts on the page
+const comma=(1.5).toLocaleString().includes(',');
+const plain=c=>(c/100).toFixed(2).replace('.',comma?',':'.');
+for(const i of['bamt','eamt','camt'])$(i).placeholder=plain(0);
 // A budget holds from the month it was set until a later month changes it
 function budget(c,m){const k=Object.keys(c.budgets||{}).sort();return c.budgets[k.filter(x=>x<=m).pop()??k[0]]||0}
 const exists=(c,m)=>Object.keys(c.budgets||{}).some(k=>k<=m);
@@ -293,6 +301,11 @@ function options(sel,first){
   const v=sel.value,o=cats.map(c=>new Option(c.name,c.id));if(first)o.unshift(new Option(first,''));
   sel.replaceChildren(...o);if([...sel.options].some(x=>x.value===v))sel.value=v}
 
+// The title names the envelope instead of asking, when it is already known or there is only one
+function picker(sel,title,known){
+  const ask=!known&&cats.length>1,c=cats.find(c=>c.id===$(sel).value);$(sel).parentNode.hidden=!ask;
+  if(!ask&&c)$(title).textContent+=' in '+c.name}
+
 function draw(){
   $('mon').textContent=monName(month);$('today').hidden=month===thisMonth();$('thru').textContent=month.slice(5)+'/'+month.slice(2,4);
   if(!catsReady||saving)return;
@@ -316,7 +329,7 @@ function openBuy(b,cat){
   editBuy=b||null;dateTouched=!!b;options($('bcat'));
   $('bt').textContent=b?'Edit purchase':'Log a purchase';$('bgo').firstChild.textContent=b?'Save changes':'Subtract it';$('bdel').hidden=!b;
   $('bamt').value=b?plain(b.cents):'';$('bwhat').value=b?b.what:'';$('bdate').value=b?b.date:today();
-  const id=b?b.cat:cat||shown()[0]?.id||cats[0]?.id;if(id)$('bcat').value=id;
+  const id=b?b.cat:cat||shown()[0]?.id||cats[0]?.id;if(id)$('bcat').value=id;picker('bcat','bt',cat);
   fail('berr');sum();$('dbuy').showModal();$('bamt').focus()}
 function sum(){
   const c=cats.find(c=>c.id===$('bcat').value),d=$('bdate').value||today(),same=d.slice(0,7)===month;
@@ -341,7 +354,7 @@ const body=({id,...r})=>r;
 $('fbuy').onsubmit=async e=>{
   e.preventDefault();
   const cents=parse($('bamt').value),cat=$('bcat').value,date=dateTouched&&$('bdate').value||today();
-  if(!cents){fail('berr','Enter an amount, such as 12.50.');$('bamt').focus();return}
+  if(!cents){fail('berr',`Enter an amount, such as ${plain(1250)}.`);$('bamt').focus();return}
   const d={cat,cents,what:$('bwhat').value.trim(),date,month:date.slice(0,7),at:editBuy?.at||Date.now()};
   const id=editBuy?.id||base.buys.doc().id,isNew=!editBuy;
   if(await save($('bgo'),'berr',()=>buyDoc(id).set(d))){
@@ -382,7 +395,7 @@ function openCost(id){
   const r=costs.find(r=>r.id===id),t=r&&plan.termIn(r,month);editCost=r||null;options($('ccat'));
   $('ct').textContent=r?'Edit recurring cost':'New recurring cost';$('cgo').firstChild.textContent=r?'Save changes':'Save recurring cost';$('cstop').hidden=!r;
   $('camt').value=t?plain(t.cents):'';$('cwhat').value=r?r.what:'';
-  const cat=t?t.cat:shown()[0]?.id||cats[0]?.id;if(cat)$('ccat').value=cat;
+  const cat=t?t.cat:shown()[0]?.id||cats[0]?.id;if(cat)$('ccat').value=cat;picker('ccat','ct');
   $('chint').textContent=`Comes out every month, from ${monName(month)}${r?' with these details; earlier months keep the old amount':''}.`;
   fail('cerr');costSum();$('dcost').showModal();$('camt').focus()}
 function costSum(){
