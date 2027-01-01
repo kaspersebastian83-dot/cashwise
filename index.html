@@ -26,10 +26,27 @@ nav .pill:first-child{grid-column:2}#today{justify-self:start}
 .pill b{font-weight:400;min-width:7.6em;text-align:center}
 main{max-width:1120px;margin:auto;padding:0 max(4vw,16px) 64px}
 .hero{display:grid;grid-template:"card facts" 1fr "card acts" auto/minmax(0,440px) minmax(0,290px);justify-content:space-between;gap:0 48px;padding:56px 0 64px}
-.card{grid-area:card;position:relative;isolation:isolate;aspect-ratio:1.586;display:grid;grid-template:auto auto 1fr/1fr auto;padding:20px 24px;border-radius:18px;box-shadow:0 1px 2px #0000001f,0 8px 22px #0000001f}
-.card::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:linear-gradient(#e4e4ebe6 20%,#e4e4eb00 60%),var(--chrome) 30% 40%/640px}
-.card.live::before{content:none}
-.card canvas{position:absolute;z-index:-1;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none}
+/* The card turns over like a real one: .turn rotates, and the two faces sit back to back on it */
+.card{grid-area:card;position:relative;aspect-ratio:1.586;perspective:1300px;container-type:inline-size;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.turn{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .65s cubic-bezier(.35,.05,.25,1),translate .3s ease-out,scale .3s ease-out}
+.face{position:absolute;inset:0;isolation:isolate;border-radius:18px;padding:20px 24px;box-shadow:0 1px 2px #0000001f,0 8px 22px #0000001f;-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:visibility 0s,box-shadow .3s ease-out}
+.obverse{display:grid;grid-template:auto auto 1fr/1fr auto}
+/* The side facing away is also hidden from screen readers, once the turn is over */
+.rear{display:flex;flex-direction:column;transform:rotateY(180deg)}.card:not(.turned) .rear,.card.turned .obverse{visibility:hidden;transition-delay:.65s,0s}
+.face::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:linear-gradient(#e4e4ebe6 20%,#e4e4eb00 60%),var(--chrome) 30% 40%/640px}
+.rear::before{background:linear-gradient(#e4e4eb00 40%,#e4e4ebe6 80%),var(--chrome) 70% 60%/640px}
+.card.live .face::before{content:none}
+/* A pale veil under the figures on the back, whatever the metal does there */
+.rear::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:linear-gradient(#e4e4eb00 52%,#e4e4ebb0 78%)}
+.face canvas{position:absolute;z-index:-1;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none}
+.flip{position:absolute;z-index:1;inset:0;width:100%;border-radius:18px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* Press and hold: the card comes up towards the finger. The wait keeps a quick tap from wobbling */
+.card.lift .turn{translate:0 -6px;scale:1.03;transition-delay:0s,.14s,.14s}.card.lift .face{box-shadow:0 2px 4px #0000001f,0 20px 38px #00000038;transition-delay:0s,.14s}
+.stripe{flex:none;height:16%;margin:0 -24px;background:linear-gradient(#26262a,#141416 30%,#1c1c20)}
+.sign{list-style:none;margin:10px 0 0;padding:5px 12px;border-radius:5px;font-size:clamp(13px,3.7cqw,15px);line-height:1.5;background:repeating-linear-gradient(115deg,#0000 0 5px,#8d8d9a1c 5px 6px),#fbfbfc}
+.sign li{display:flex;justify-content:space-between;gap:14px;min-height:1.5em}.sign li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sign .amt{font-variant-numeric:tabular-nums}
+.glance{display:flex;justify-content:space-between;gap:16px;margin:auto 0 0}.glance div{display:flex;flex-direction:column-reverse}.glance div+div{text-align:right}
+.glance dd{margin:0;font-size:clamp(20px,6cqw,26px);line-height:1.2;font-variant-numeric:tabular-nums}.glance dt{font-size:13px;line-height:1.35}
 .chip{width:44px;height:33px;margin-top:16px;grid-column:1/-1}
 .say{grid-column:1/-1;align-self:end;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 14px;margin:0 -8px -4px;padding:9px 16px 10px;border-radius:10px;background:#ffffffe0}
 .say .sub{color:#5c5c58}
@@ -136,21 +153,29 @@ form:has(.err:not([hidden])) .sum{display:none}
 @media(hover:hover){.pill button:hover,button.pill:hover,.buy:hover{background:var(--fill)}.main:hover{background-position:80% 75%}.ghost:hover,.edit:hover{color:var(--ink)}}
 @media(max-width:520px){nav{grid-template-columns:auto 1fr}nav .pill:first-child{grid-column:1}}
 /* On a phone the envelopes belong on the first screen: the other actions and the figures wait behind More */
-@media(max-width:640px){.hero{grid-template:"card" "acts" "facts"/minmax(0,1fr);padding:20px 0 2px;gap:14px}.card{width:100%;max-width:440px;padding:18px 22px}.facts,.acts{padding:0}.acts .main{flex:1 1 0}#more{display:block;padding:0 6px 0 2px}.phone{display:inline}.hero:not(.open) :is(.facts,.acts>.ghost:not(#more)){display:none}.hero.open{padding-bottom:40px}.hero.open .brk{display:block;flex-basis:100%}.envs{grid-template-columns:1fr 1fr;gap:28px 12px}.front{padding-inline:14px}.left{font-size:20px}.edit{right:2px}.edit.move{left:2px}.find{flex:1 1 100%}}
+@media(max-width:640px){.hero{grid-template:"card" "acts" "facts"/minmax(0,1fr);padding:20px 0 2px;gap:14px}.card{width:100%;max-width:440px}.face{padding:18px 22px}.stripe{margin:0 -22px}.facts,.acts{padding:0}.acts .main{flex:1 1 0}#more{display:block;padding:0 6px 0 2px}.phone{display:inline}.hero:not(.open) :is(.facts,.acts>.ghost:not(#more)){display:none}.hero.open{padding-bottom:40px}.hero.open .brk{display:block;flex-basis:100%}.envs{grid-template-columns:1fr 1fr;gap:28px 12px}.front{padding-inline:14px}.left{font-size:20px}.edit{right:2px}.edit.move{left:2px}.find{flex:1 1 100%}}
 /* iPhones lay the keyboard over the page, so a window starts at the top of what is still visible */
 @media(max-width:640px){dialog{inset:calc(var(--top,0px) + 8px) 0 auto;margin:0 auto;max-height:calc(var(--seen,100dvh) - 10px)}.foot .main{flex-basis:0}#setup .foot .main{flex-basis:100%}#rest{flex-wrap:nowrap;gap:12px;margin-bottom:0;padding:10px 10px 10px 16px}#rest .big{font-size:18px}#rest .sub{font-size:13px;line-height:1.35}#rest .main{flex:none}#rest .main span{padding:0 12px}#rest:not([hidden])+#inv{display:none}#inv{margin-bottom:0;padding:8px 8px 8px 16px}#inv .big{font-size:18px}#inv .sub{font-size:13px;line-height:1.35}}
-@media(max-width:360px){.chip{margin-top:7px}}
-@media(prefers-reduced-motion:reduce){.note,.main,.tap,.bar2::before{transition:none}.main:enabled:active,.tap:active{scale:none}}
+@media(max-width:360px){.chip{margin-top:7px}.rear{padding-block:12px}.glance{gap:8px}.glance dt{font-size:12px}.sign{margin-top:8px;padding-block:3px}}
+@media(prefers-reduced-motion:reduce){.turn,.face,.card:not(.turned) .rear,.card.turned .obverse{transition:none}.card.lift .turn{translate:none;scale:none}.note,.main,.tap,.bar2::before{transition:none}.main:enabled:active,.tap:active{scale:none}}
 </style></head><body>
 <nav aria-label="Month"><div class="pill"><button id="prev" aria-label="Previous month">←</button><b id="mon" aria-live="polite"></b><button id="next" aria-label="Next month">→</button></div><button class="pill" id="today" hidden>This month</button></nav>
 <main>
 <p class="msg" id="msg" role="status" hidden></p>
 <header class="hero">
   <div class="card" id="card">
+    <button class="flip" id="flip" aria-label="Turn the card over" aria-pressed="false" hidden></button>
+    <div class="turn" id="turn"><div class="face obverse">
     <canvas id="metal" aria-hidden="true" hidden></canvas>
     <span aria-hidden="true">Cashwise</span><span id="thru" aria-hidden="true"></span>
     <svg class="chip" viewBox="0 0 44 33" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fafafc"/><stop offset=".45" stop-color="#a9a9b4"/><stop offset=".6" stop-color="#ececf2"/><stop offset="1" stop-color="#8f8f9b"/></linearGradient></defs><rect x=".5" y=".5" width="43" height="32" rx="7" fill="url(#cg)" stroke="#0005"/><path d="M0 11h14M0 22h14M30 11h14M30 22h14M14 0v33M30 0v33M14 16.5h16" fill="none" stroke="#3a3a4499"/></svg>
     <div class="say"><h1 id="total">Cashwise</h1><p class="sub" id="sub">Opening your envelopes…</p></div>
+    </div><div class="face rear">
+    <canvas id="metal2" aria-hidden="true" hidden></canvas>
+    <div class="stripe"></div>
+    <ul class="sign" id="sign" aria-label="Last purchases"></ul>
+    <dl class="glance" id="glance"></dl>
+    </div></div>
   </div>
   <div class="acts" id="acts" hidden><button class="main" id="log"><span>Log a purchase</span></button><button class="ghost" id="more" aria-expanded="false" aria-controls="facts">More</button><i class="brk"></i><button class="ghost" id="new">New envelope</button><button class="ghost" id="newcost">New recurring cost</button><button class="ghost" id="newgoal">New savings goal</button><button class="ghost" id="newinc">Income</button><button class="ghost" id="newinv">Investing</button><button class="ghost" id="sort">Arrange</button><button class="ghost" id="look" hidden>Month in review</button></div>
   <dl class="facts" id="facts"></dl>
@@ -394,7 +419,7 @@ function roll(e,c){
   if(!same){e.cur=cur;e.format={style:'currency',currency:cur}}
   e.animated=same&&drawn===month;e.update(v)}
 const totalNum=el('number-flow'),totalWord=el('span');
-let stir=()=>{},lastLeft=null;
+let stir=()=>{},ripple=()=>{},shine=()=>{},lastLeft=null;
 
 const nodes=new Map;
 function drawEnvs(){
@@ -473,6 +498,7 @@ function picker(sel,title,known){
 function draw(){
   $('mon').textContent=monName(month);$('today').hidden=month===thisMonth();$('thru').textContent=month.slice(5)+'/'+month.slice(2,4);
   booked=null;if(!catsReady||saving)return;
+  if(!cats.length||!buysReady||!costsReady||!movesReady||!choicesReady){$('flip').hidden=true;if(turned)turnOver()}
   const any=cats.length>0;drawReview(any);
   $('setup').hidden=any;$('facts').hidden=!any;$('acts').hidden=!any;$('log-area').hidden=!any;
   if(!any){$('goals').hidden=$('rest').hidden=true;for(const[,n]of nodes)n.li.remove();nodes.clear();$('total').textContent='Cashwise';$('sub').textContent=T('Every purchase comes out of its envelope, so you always see what is left.');if(!rowsN)START.forEach(n=>addRow(T(n)));return}
@@ -485,10 +511,48 @@ function draw(){
   roll(totalNum,Math.abs(l));totalWord.textContent=l<0?T(' over'):T(' left');
   $('sub').textContent=list.length?`${l<0?T('budget'):T('to spend')} in ${monName(month,{month:'long'})}`:T`No envelopes in ${monName(month)}`;
   if(p?.perDay)$('sub').append(el('span','phone',T`, ${daily(p.perDay)} a day`));
+  drawRear(p);
   const inc=incomeIn(month),ivb=iv.baseIn(invPlan,month),need=b+ivb;
   $('facts').replaceChildren(...[...(inc?[[T('Income'),money(inc,true)]]:[]),...(ivb?[[T('Investing'),money(ivb,true)]]:[]),[T('Budget'),money(b,true)],...(inc&&inc!==need?[inc>need?[T('Not in an envelope'),money(inc-need,true)]:[ivb?T('Budgets and investing over income'):T('Budgets over income'),money(need-inc,true),'bad']]:[]),...(fx?[[T('Recurring costs'),money(fx)]]:[]),...(over?[[T('Carried over'),money(over)]]:[]),...(net?[[net<0?T('Set aside'):T('Moved in'),money(Math.abs(net))]]:[]),[fx||to?T('Purchases'):T('Spent'),money(sp)],...(p?[[T`A day until the ${nth(p.last)}`,daily(p.perDay)]]:[]),...(rev&&month<=thisMonth()?[[T('Days without a purchase'),(q=>T`${q.days} of ${q.of}`)(rev.quiet(buys,month,today()))]]:[]),[T('Envelopes'),list.length]].flatMap(([t,v,cls])=>[el('dt',cls,t),el('dd',cls,v)]));
   $('n').textContent=buys.length;
   drawRest();drawInv();drawEnvs();drawWaits();drawCosts();drawMoves();drawBuys();drawn=month;drawSort();if($('dbuy').open)sum();if($('dmove').open)moveSum();if($('dcarry').open)carrySum();if($('dcost').open)costSum();if($('dinv').open)invSum()}
+
+// ---- the card: a tap turns it over, press and hold opens the purchase window
+// The back is the month at a glance: the last purchases on the signature strip, and under it the day's amount and what was invested
+function drawRear(p){
+  // All that was spent, from savings goals too, as in the month in review
+  const out=[...buys,...due()].reduce((s,x)=>s+x.cents,0);
+  const name=monName(month,{month:'long'}),m=iv.monthOf(invPlan,flow(),month),pair=(v,t)=>{const d=el('div');d.append(el('dt','',t),el('dd','',v));return d};
+  const last=[...buys].sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at).slice(0,3),line=(t,a)=>{const li=el('li');li.append(el('span','',t));if(a)li.append(el('span','amt',a));return li};
+  const lines=last.map(b=>line(b.what||nameOf(b.cat),b.cents<0?'+'+money(-b.cents):'−'+money(b.cents)));
+  if(!lines.length)lines.push(line(T`Nothing bought in ${name} yet.`));
+  while(lines.length<3){const li=el('li');li.setAttribute('aria-hidden','true');lines.push(li)}
+  $('sign').replaceChildren(...lines);
+  const end=asDate(nextMonth(month));end.setDate(0);
+  $('glance').replaceChildren(month===thisMonth()?pair(daily(p?.perDay||0),T`a day until the ${nth(end.getDate())}`):pair(money(out,true),T`spent in ${name}`),
+    pair(money(m.sent,true),m.open?T`of ${money(m.due,true)} invested`:T`invested in ${name}`));
+  $('flip').hidden=false}
+let turned=false,angle=0;
+// It turns away under the finger: pressing the right half sends the right edge back, the left half the left edge
+function turnOver(left){
+  turned=!turned;angle+=left?-180:180;$('turn').style.transform=`rotateY(${angle}deg)`;
+  $('card').classList.toggle('turned',turned);$('flip').setAttribute('aria-pressed',turned);shine(turned)}
+{const card=$('card'),b=$('flip'),HOLD=480;let held=false,timer=0,from=null;
+const down=()=>{clearTimeout(timer);timer=0;card.classList.remove('lift')};
+b.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button)return;
+  const r=card.getBoundingClientRect();from=[e.clientX,e.clientY];held=false;ripple(e.clientX-r.left,e.clientY-r.top);
+  card.classList.add('lift');clearTimeout(timer);timer=setTimeout(()=>{down();if(document.querySelector('dialog[open]'))return;held=true;openBuy()},HOLD)});
+b.addEventListener('pointermove',e=>{if(timer&&Math.hypot(e.clientX-from[0],e.clientY-from[1])>10)down()});
+for(const t of['pointerup','pointercancel','pointerleave'])b.addEventListener(t,down);
+// iOS opens the keyboard only for a focus that comes from a touch, so the amount is focused again as the finger
+// leaves. Without preventDefault the same touch would also click whatever the window put under the finger
+b.addEventListener('touchend',e=>{if(!held)return;held=false;e.preventDefault();if($('dbuy').open){$('bamt').blur();$('bamt').focus()}});
+b.addEventListener('touchcancel',()=>{held=false});
+// A mouse is let go over the window by then, and its click comes after this
+addEventListener('pointerup',e=>{if(e.pointerType==='mouse')setTimeout(()=>{held=false})},true);
+b.addEventListener('contextmenu',e=>{if(timer||held)e.preventDefault()});
+b.addEventListener('click',e=>{if(held)return;const r=card.getBoundingClientRect();turnOver(e.detail>0&&e.clientX<r.left+r.width/2)})}
 
 // ---- month in review (review.js), at #review so that the phone's back gesture leaves it
 let rev=null,cameIn=false;
@@ -919,9 +983,9 @@ $('setup').onsubmit=async e=>{
   x.putImageData(im,0,0);document.documentElement.style.setProperty('--chrome',`url(${c.toDataURL('image/jpeg',.9)})`)}
 
 // ---- the card: slow liquid chrome in WebGL. Without WebGL it keeps the still texture above
-{const card=$('card'),cv=$('metal'),gl=cv.getContext('webgl',{alpha:false,antialias:false});
+{const card=$('card'),cv=$('metal'),cv2=$('metal2'),x2=cv2.getContext('2d'),gl=cv.getContext('webgl',{alpha:false,antialias:false});
 const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-const FS=`precision highp float;uniform vec2 size;uniform float px,t;
+const FS=`precision highp float;uniform vec2 size;uniform float px,t;uniform vec3 hit;
 // One sweep of the metal: dark swells to white, a thin dark line, white again, then falls to dark
 float band(float x){x=fract(x);
   float v=smoothstep(-.12,.5,x);v*=1.-.8*smoothstep(.755,.775,x)*(1.-smoothstep(.79,.835,x));
@@ -931,6 +995,8 @@ void main(){
   vec2 c=abs(p)-half_+18.;
   float d=length(max(c,0.))+min(max(c.x,c.y),0.)-18.,rim=exp(d*.11);
   float f=.17*q.x-.25*q.y+.2*sin(q.x*1.5+q.y*1.1+t*.5)+.17*sin(q.y*2.2-q.x*1.1-t*.37)+.09*sin(q.x*2.7+t*.29)+t*.05+.16*rim;
+  // A tap sends one ring through the metal: hit is where it landed and how long ago
+  float r=length(q-hit.xy)-hit.z*2.1;f+=.16*sin(r*13.)*exp(-r*r*9.)*exp(-hit.z*2.)*smoothstep(0.,.06,hit.z);
   // Each color bends a little differently, which leaves the thin rainbow edges
   vec3 v=vec3(band(f-.014),band(f),band(f+.016));
   vec3 dark=mix(vec3(.12,.13,.14),vec3(.13,.12,.24),smoothstep(-1.2,1.3,q.x));
@@ -944,18 +1010,23 @@ const make=()=>{const g=gl.createProgram();
   gl.linkProgram(g);if(!gl.getProgramParameter(g,gl.LINK_STATUS))return null;
   gl.useProgram(g);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   const a=gl.getAttribLocation(g,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-  return Object.fromEntries(['size','px','t'].map(n=>[n,gl.getUniformLocation(g,n)]))};
+  return Object.fromEntries(['size','px','t','hit'].map(n=>[n,gl.getUniformLocation(g,n)]))};
 let u=gl&&make();
 if(u){
   const calm=matchMedia('(prefers-reduced-motion: reduce)');
-  let t=2.5,last=0,push=0,seen=true,raf=0,w=0,h=0,px=1;
-  const paint=()=>{if(!w||!u)return;gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(u.size,w,h);gl.uniform1f(u.px,px);gl.uniform1f(u.t,t);gl.drawArrays(gl.TRIANGLES,0,3)};
-  const size=()=>{w=card.offsetWidth;h=card.offsetHeight;px=Math.min(devicePixelRatio||1,2);cv.width=Math.round(w*px);cv.height=Math.round(h*px);paint()};
+  let t=2.5,last=0,push=0,seen=true,raf=0,w=0,h=0,px=1,hit=[0,0,9],rear=0;
+  const paint=()=>{if(!w||!u)return;gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(u.size,w,h);gl.uniform1f(u.px,px);gl.uniform1f(u.t,t);gl.uniform3f(u.hit,...hit);gl.drawArrays(gl.TRIANGLES,0,3);
+    // The back wears the same metal upside down, so that its pale part lies under the figures
+    if(rear>performance.now()){x2.setTransform(1,0,0,-1,0,cv2.height);x2.drawImage(cv,0,0)}};
+  const size=()=>{w=card.offsetWidth;h=card.offsetHeight;px=Math.min(devicePixelRatio||1,2);cv.width=Math.round(w*px);cv.height=Math.round(h*px);cv2.width=cv.width;cv2.height=cv.height;paint()};
   // 30 frames a second, and none at all while the card is out of view
-  const tick=n=>{raf=requestAnimationFrame(tick);const dt=n-last;if(dt<31)return;last=n;const s=Math.min(dt,100)/1000;t+=s*(.55+push);push*=Math.exp(-s*1.9);paint()};
+  const tick=n=>{raf=requestAnimationFrame(tick);const dt=n-last;if(dt<31)return;last=n;const s=Math.min(dt,100)/1000;t+=s*(.55+push);push*=Math.exp(-s*1.9);hit[2]+=s;paint()};
   const run=()=>{const on=u&&seen&&!document.hidden&&!calm.matches;if(on&&!raf){last=performance.now();raf=requestAnimationFrame(tick)}else if(!on&&raf){cancelAnimationFrame(raf);raf=0}};
   stir=()=>{push=5};
-  const show=v=>{cv.hidden=!v;card.classList.toggle('live',!!v)};
+  ripple=(x,y)=>{if(!calm.matches)hit=[(x-w/2)/(h/2),(turned?-1:1)*(1-2*y/h),0]};
+  // The back is only painted while it can be seen: until it is turned away again
+  shine=on=>{rear=on?Infinity:performance.now()+800;paint()};
+  const show=v=>{cv.hidden=cv2.hidden=!v;card.classList.toggle('live',!!v)};
   show(true);new ResizeObserver(size).observe(card);
   new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;run()}).observe(card);
   document.addEventListener('visibilitychange',run);calm.addEventListener('change',run);

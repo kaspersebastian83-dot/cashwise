@@ -27,6 +27,8 @@ window.CASHWISE_DE={
 'A backup file holds your whole budget. Restoring one brings back what is missing here and changes nothing else.':'Eine Sicherung enthält dein ganzes Budget. Beim Einspielen kommt zurück, was hier fehlt. Sonst ändert sich nichts.',
 'Save a backup file':'Sicherung speichern','Purchases as a table':'Ausgaben als Tabelle','Restore a backup':'Sicherung einspielen',
 // ---- the card and the figures
+'Turn the card over':'Karte umdrehen','Last purchases':'Letzte Ausgaben','Nothing bought in {} yet.':'Im {} noch nichts ausgegeben.',
+'a day until the {}':'am Tag bis zum {}','spent in {}':'im {} ausgegeben','of {} invested':'von {} investiert','invested in {}':'im {} investiert',
 'Every purchase comes out of its envelope, so you always see what is left.':'Jede Ausgabe geht aus ihrem Umschlag, so siehst du immer, was übrig ist.',
 ' over':' zu viel',' left':' übrig','budget':'ausgegeben','to spend':'zum Ausgeben','{} in {}':'{} im {}','No envelopes in {}':'Keine Umschläge im {}',', {} a day':', {} am Tag',
 'Budget':'Budget','Not in an envelope':'In keinem Umschlag','Budgets over income':'Budgets über dem Einkommen','Carried over':'Übertragen','Set aside':'Zurückgelegt','Moved in':'Dazugekommen','Spent':'Ausgegeben','A day until the {}':'Pro Tag bis zum {}','Envelopes':'Umschläge','All envelopes':'Alle Umschläge',

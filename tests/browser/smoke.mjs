@@ -320,6 +320,53 @@ step('half of a rise in income is offered to investing, and days without a purch
   await page.click('#look');await settle(page);assert.match(await page.textContent('#rdays'),/5 of 14 days without a purchase\./);
   await page.context().close()});
 
+step('a tap turns the card over to the month at a glance, and back',async()=>{
+  const data=sample();data.purchases.trip={cat:'holiday',cents:1000,what:'Guidebook',date:'2027-01-03',month:'2027-01',at:1,t:1};
+  const page=await open(phone,{data});await settle(page);
+  // The turn runs in real time, not on the page's clock, and takes longer on a slow machine: wait for its end
+  const facing=(up,away)=>page.waitForFunction(([u,a])=>{const v=s=>getComputedStyle(document.querySelector(s)).visibility;return v(u)==='visible'&&v(a)==='hidden'},[up,away],{timeout:10000});
+  await facing('.obverse','.rear');
+  await page.tap('#flip');await settle(page);
+  await facing('.rear','.obverse');
+  assert.deepEqual(await page.locator('#sign li').allInnerTexts().then(l=>l.map(t=>t.replace(/\s+/g,' '))),['Bäcker −23,15 €','Shoes −49,99 €','Großeinkauf −118,90 €']);
+  assert.match(await page.textContent('#glance'),/a day until the 28th31\s€of 400\s€ invested0\s€/);
+  assert.equal(await page.isVisible('#dbuy'),false);
+  // Another month keeps the card turned and shows that month
+  await page.click('#prev');await settle(page);
+  assert.match(await page.textContent('#glance'),/spent in January1\.812,33\s€invested in January400\s€/);
+  await page.tap('#flip');await settle(page);
+  await facing('.obverse','.rear');
+  await page.context().close()});
+
+step('press and hold on the card opens the purchase window, and letting go leaves it open',async()=>{
+  const page=await open(phone);await settle(page);
+  const touch=await page.context().newCDPSession(page),b=await page.locator('#card').boundingBox();
+  const finger=(type,x,y)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
+  for(const[fx,fy]of[[.5,.5],[.9,.15],[.1,.9]]){
+    await finger('touchStart',b.x+b.width*fx,b.y+b.height*fy);await page.waitForSelector('#dbuy[open]');
+    await finger('touchEnd');await page.waitForTimeout(400);
+    assert.equal(await page.isVisible('#dbuy'),true);
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'bamt');
+    assert.equal(await page.getAttribute('#flip','aria-pressed'),'false','the card did not turn');
+    await page.click('#dbuy [data-x]')}
+  // The next tap turns it as usual; a finger that moves away neither turns it nor opens the window
+  await page.tap('#flip');assert.equal(await page.getAttribute('#flip','aria-pressed'),'true');
+  await finger('touchStart',b.x+50,b.y+60);await finger('touchMove',b.x+50,b.y+110);await page.waitForTimeout(700);await finger('touchEnd');
+  assert.equal(await page.isVisible('#dbuy'),false);
+  await page.mouse.move(b.x+90,b.y+90);await page.mouse.down();await page.waitForSelector('#dbuy[open]');await page.mouse.up();await page.waitForTimeout(200);
+  assert.equal(await page.isVisible('#dbuy'),true);
+  await page.context().close()});
+
+step('the back of the card fits on every phone, in both languages',async()=>{
+  await Promise.all(['en','de'].map(async lang=>{
+    const page=await open(phone,{lang});await settle(page);await page.tap('#flip');
+    for(const width of[320,360,390,430]){
+    await page.setViewportSize({width,height:700});await settle(page);
+    const over=await page.evaluate(()=>{const f=document.querySelector('.rear'),g=document.querySelector('#glance'),s=document.querySelector('#sign');
+      return[f.scrollHeight-f.clientHeight,f.scrollWidth-f.clientWidth,s.offsetTop+s.offsetHeight-g.offsetTop,g.scrollWidth-g.clientWidth,Math.max(...[...g.querySelectorAll('dt')].map(e=>e.offsetHeight))-20]});
+    assert.ok(over.every(n=>n<=0),`${width} ${lang}: ${over}`)}
+    await page.context().close()}))});
+
 let failed=0;
 for(const[name,fn]of steps){
   problems.length=0;
