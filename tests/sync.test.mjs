@@ -1,0 +1,86 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createDropbox,createStore,merge,parseFile,serialize,syncOnce} from '../sync.js';
+
+const memory=()=>{const m=new Map;return{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}};
+let clock=1000;
+const device=()=>createStore({storage:memory(),now:()=>++clock});
+// One file with versions, behaving like Dropbox's "update only if still at this rev"
+const cloud=()=>({text:null,n:0,async download(){return this.text===null?null:{text:this.text,rev:'r'+this.n}},
+  async upload(text,rev){if((this.text===null?undefined:'r'+this.n)!==rev)throw Object.assign(new Error,{kind:'conflict'});this.text=text;this.n++}});
+const env=(name,c=40000)=>({name,budgets:{'2027-01':c},order:1,tint:0});
+const buy=(cents,cat='food')=>({cat,cents,what:'Käse',date:'2027-01-01',month:'2027-01',at:1});
+const names=async s=>(await s.collection('envelopes').get()).docs.map(d=>d.data().name).sort();
+const cents=async s=>(await s.collection('purchases').get()).docs.map(d=>d.data().cents).sort((a,b)=>a-b);
+
+test('two devices with their own entries end up with all of them',async()=>{
+  const a=device(),b=device(),c=cloud();
+  await a.collection('envelopes').doc('food').set(env('Food'));await a.collection('purchases').doc('p1').set(buy(100));
+  await b.collection('purchases').doc('p2').set(buy(200));
+  await syncOnce(a,c);await syncOnce(b,c);await syncOnce(a,c);
+  assert.deepEqual(await cents(a),[100,200]);assert.deepEqual(await cents(b),[100,200]);assert.deepEqual(await names(b),['Food']);
+  const n=c.n;await syncOnce(a,c);await syncOnce(b,c);assert.equal(c.n,n,'nothing changed, nothing uploaded');
+});
+test('a deletion travels, and undo brings the entry back everywhere',async()=>{
+  const a=device(),b=device(),c=cloud(),p=a.collection('purchases').doc('p1');
+  await p.set(buy(100));await syncOnce(a,c);await syncOnce(b,c);
+  await p.delete();await syncOnce(a,c);await syncOnce(b,c);assert.deepEqual(await cents(b),[]);
+  await p.set(buy(100));await syncOnce(a,c);await syncOnce(b,c);assert.deepEqual(await cents(b),[100]);
+});
+test('the later edit wins on both devices, whoever syncs first',async()=>{
+  const a=device(),b=device(),c=cloud();
+  await a.collection('purchases').doc('p').set(buy(100));await syncOnce(a,c);await syncOnce(b,c);
+  await a.collection('purchases').doc('p').set(buy(300));await b.collection('purchases').doc('p').set(buy(500));
+  await syncOnce(b,c);await syncOnce(a,c);await syncOnce(b,c);
+  assert.deepEqual(await cents(a),[500]);assert.deepEqual(await cents(b),[500]);
+});
+test('a wiped device gets everything back and deletes nothing',async()=>{
+  const a=device(),c=cloud();await a.collection('purchases').doc('p').set(buy(100));await syncOnce(a,c);
+  const wiped=device();await syncOnce(wiped,c);assert.deepEqual(await cents(wiped),[100]);
+});
+test('another device writing in between is merged, not overwritten',async()=>{
+  const a=device(),b=device(),c=cloud();
+  await a.collection('purchases').doc('p1').set(buy(100));await b.collection('purchases').doc('p2').set(buy(200));
+  const real=c.upload;let first=true;
+  c.upload=async function(t,r){if(first){first=false;await syncOnce(b,this)}return real.call(this,t,r)};
+  await syncOnce(a,c);assert.equal(Object.keys(parseFile(c.text).purchases).length,2);assert.deepEqual(await cents(a),[100,200]);
+});
+test('an entry made while the file downloads is kept',async()=>{
+  const a=device(),c=cloud();await a.collection('purchases').doc('p1').set(buy(100));await syncOnce(a,c);
+  const real=c.download;c.download=async function(){const f=await real.call(this);await a.collection('purchases').doc('p2').set(buy(200));this.download=real;return f};
+  await syncOnce(a,c);assert.deepEqual(await cents(a),[100,200]);assert.equal(Object.keys(parseFile(c.text).purchases).length,2);
+});
+test('a file that is not a Cashwise budget is left alone',async()=>{
+  for(const text of['','{}','[]','{"v":2,"envelopes":{},"purchases":{},"settings":{}}','{"v":1,"envelopes":{},"purchases":{"p":{"t":1,"cents":"5"}},"settings":{}}']){
+    const a=device(),c=cloud();c.text=text;await a.collection('purchases').doc('p').set(buy(1));
+    await assert.rejects(syncOnce(a,c),{kind:'unreadable'});assert.equal(c.text,text);assert.deepEqual(await cents(a),[1]);
+  }
+});
+test('merging gives the same result in either direction, also at the same time',()=>{
+  const d=(c,t)=>({v:1,envelopes:{},purchases:{p:{...buy(c),t}},settings:{}});
+  for(const[x,y]of[[d(1,5),d(2,5)],[d(1,5),d(2,6)]])assert.equal(serialize(merge(x,y)),serialize(merge(y,x)));
+});
+test('a full browser reports it and keeps the old data',async()=>{
+  const storage=memory(),s=createStore({storage});await s.collection('purchases').doc('p').set(buy(1));
+  storage.setItem=()=>{throw new Error('full')};
+  await assert.rejects(s.collection('purchases').doc('q').set(buy(2)),{code:'quota_exceeded'});assert.deepEqual(await cents(s),[1]);
+});
+
+const answer=(status,body,headers)=>new Response(typeof body==='string'?body:JSON.stringify(body),{status,headers});
+function client(replies,tokens={refreshToken:'R',accessToken:'old',expiresAt:1e15}){
+  const calls=[];
+  return{calls,get tokens(){return tokens},api:createDropbox({loadTokens:()=>tokens,saveTokens:t=>{tokens=t},fetchImpl:async(url,o)=>{calls.push([url,o]);const r=replies.shift();if(r instanceof Error)throw r;return r}})};
+}
+test('an expired token is renewed once and the sign-in kept',async()=>{
+  const c=client([answer(401,{error_summary:'expired_access_token/'}),answer(200,{access_token:'new',expires_in:14400}),answer(200,'hi',{'dropbox-api-result':'{"rev":"r1"}'})]);
+  assert.deepEqual(await c.api.download(),{text:'hi',rev:'r1'});
+  assert.equal(c.calls[2][1].headers.Authorization,'Bearer new');assert.equal(c.tokens.refreshToken,'R');
+});
+test('Dropbox answers turn into the right kind of problem',async()=>{
+  assert.equal(await client([answer(409,{error_summary:'path/not_found/..'})]).api.download(),null);
+  const kind=async r=>client([r]).api.upload('x','r1').then(()=>'',e=>e.kind);
+  assert.equal(await kind(answer(409,{error_summary:'path/conflict/file/'})),'conflict');
+  assert.equal(await kind(answer(409,{error_summary:'path/insufficient_space/'})),'full');
+  assert.equal(await kind(answer(401,{error_summary:'missing_scope/'})),'scope');
+  assert.equal(await kind(answer(503,'down')),'busy');assert.equal(await kind(new TypeError('failed')),'offline');
+});

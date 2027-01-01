@@ -3,6 +3,10 @@
 <title>Cashwise</title>
 <meta name="claude:search" content="Cashwise, a personal budget tracker built on the envelope method. Set a monthly budget for each category, log each purchase, and the amount is subtracted from what is left. Each category is a white envelope on a white page, holding a liquid chrome card that sinks as money is spent, with small quiet grey and black text. Also known as an expense tracker, spending log or envelope budget.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ink:#161615;--soft:#72726d;--fill:#efefeb;--line:#0000001a;--hi:#9b4bdb;--over:#bd2b2b;--chrome:linear-gradient(120deg,#eee,#8d8d92 40%,#fafafa 55%,#a9a9b0)}
@@ -69,7 +73,7 @@ input::placeholder{color:#8a8a85}
 .none{color:var(--soft);padding:16px 0}
 label{display:block;font-size:13px;color:var(--soft);margin-top:14px}
 label input,label select{margin-top:5px;color:var(--ink)}
-footer{display:flex;align-items:center;justify-content:space-between;max-width:640px;margin:72px auto 0}.cur{display:flex;align-items:center;gap:10px;margin:0}.cur select{width:auto;margin:0;border-radius:99px;font-size:16px}
+footer{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;max-width:640px;margin:72px auto 0}.cur{display:flex;align-items:center;gap:10px;margin:0}.cur select{width:auto;margin:0;border-radius:99px;font-size:16px}
 dialog{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--line);border-radius:24px;padding:24px;background:#fff;color:var(--ink);box-shadow:0 24px 60px #0000002b}
 dialog::backdrop{background:#ffffffc9}
 @media(prefers-reduced-motion:no-preference){dialog[open]{transition:opacity .15s ease-out,scale .15s ease-out}#toast{transition:opacity .15s ease-out,translate .15s ease-out}@starting-style{dialog[open]{opacity:0;scale:.98}#toast{opacity:0;translate:-50% 8px}}}
@@ -86,7 +90,7 @@ dialog::backdrop{background:#ffffffc9}
 #setup{max-width:560px;margin:0 auto}
 .row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;margin-top:10px}
 #toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;display:flex;align-items:center;gap:12px;width:max-content;background:var(--ink);color:#fff;border-radius:24px;padding:2px 8px 2px 20px;max-width:calc(100vw - 24px);z-index:5}
-#toast span{overflow-wrap:anywhere}#toast button{flex:none;min-height:44px;padding:0 12px;color:#d9b3f7}
+#toast span{overflow-wrap:anywhere;padding:10px 0}#toast:has([hidden]){padding-right:20px}#toast button{flex:none;min-height:44px;padding:0 12px;color:#d9b3f7}
 @media(hover:hover){.pill button:hover,button.pill:hover,.buy:hover{background:var(--fill)}.main:hover{background-position:80% 75%}.ghost:hover,.edit:hover{color:var(--ink)}}
 @media(max-width:520px){nav{grid-template-columns:auto 1fr}nav .pill:first-child{grid-column:1}.foot .main{flex-basis:100%}}
 @media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr);padding:36px 0 48px;gap:36px}.acts .main{flex:1 1 100%}#envs{grid-template-columns:1fr 1fr;gap:28px 12px}.front{padding-inline:14px}.left{font-size:20px}.tap{height:244px}.find{flex:1 1 100%}}
@@ -106,13 +110,14 @@ dialog::backdrop{background:#ffffffc9}
   <div id="rows"></div>
   <p class="err" id="serr" role="alert" hidden></p>
   <div class="foot"><button class="main" id="sgo"><span>Create envelopes</span></button><button type="button" class="ghost" id="more">Add a category</button></div>
+  <button type="button" class="ghost" id="have" hidden>Get my budget from Dropbox</button>
 </form>
 <ul id="envs"></ul>
 <section id="log-area" hidden>
   <div class="bar"><h2><span id="n"></span>Purchases</h2><div class="find"><input id="q" type="search" placeholder="Search" aria-label="Search purchases"><select id="fcat" aria-label="Show envelope"></select></div></div>
   <ul id="buys"></ul>
 </section>
-<footer><span>Cashwise</span><label class="cur">Currency <select id="cur"></select></label></footer>
+<footer><span>Cashwise</span><button class="ghost" id="drop" hidden></button><label class="cur">Currency <select id="cur"></select></label></footer>
 </main>
 
 <dialog id="dbuy" aria-labelledby="bt"><form id="fbuy" novalidate>
@@ -133,6 +138,12 @@ dialog::backdrop{background:#ffffffc9}
   <p class="err" id="eerr" role="alert" hidden></p>
   <div class="foot"><button class="main" id="ego"><span>Save envelope</span></button><button type="button" class="ghost" data-x>Cancel</button><button type="button" class="ghost del" id="edel"><span>Delete</span><span>Yes, delete it</span></button></div>
 </form></dialog>
+<dialog id="ddrop" aria-labelledby="dt">
+  <h2 id="dt">Dropbox</h2>
+  <p class="sub" id="dabout">Keeps your budget the same on every device. It is saved as one file in the app's own folder in your Dropbox.</p>
+  <p class="hint" id="dstate" role="status"></p>
+  <div class="foot"><button class="main" id="dgo"><span></span></button><button type="button" class="ghost" data-x>Close</button><button type="button" class="ghost del" id="doff"><span>Disconnect</span></button></div>
+</dialog>
 <div id="toast" role="status" hidden><span id="ttext"></span><button id="tundo">Undo</button></div>
 
 <script>/*! NumberFlow 0.6.2, https://github.com/barvian/number-flow, bundled and minified with esm-env
@@ -269,7 +280,7 @@ function sum(){
   const row=(t,v,cls)=>[el('dt',cls,t),el('dd',cls,v)];
   $('bsum').replaceChildren(...row('In the envelope',money(l)),...row('This purchase','− '+money(a)),...row(r<0?'Over budget':'Left after',money(Math.abs(r)),'r'+(r<0?' bad':'')))}
 function fail(id,t){$(id).hidden=!t;$(id).textContent=t||''}
-const why=e=>e?.code==='quota_exceeded'?'Storage is full. Delete old purchases, then save again.':'That was not saved. Check your connection and try again.';
+const why=e=>e?.kind==='unreadable'?'The budget saved in this browser cannot be read.':e?.code==='quota_exceeded'?'Storage is full. Delete old purchases, then save again.':'That was not saved. Check your connection and try again.';
 // While a save runs the page behind stays as it is, then redraws once the dialog has closed, so the change is seen
 let saving=false;
 async function save(btn,err,fn){
@@ -362,13 +373,34 @@ function watchBuys(){
   offBuys?.();const m=month;
   offBuys=base.buys.where('month','==',m).onSnapshot(s=>{if(m!==month||s.metadata.fromCache&&s.empty)return;fresh(s);buys=rows(s);buysReady=true;draw()},dead)}
 async function connect(){
+  if(!window.claude?.use)return openHere();
   const user=await window.claude?.use?.('user'),db=await window.claude?.use?.('db'),id=await user?.id();
   if(!db||!id){clearTimeout(slow);$('sub').textContent='';say('Your budget can only be saved when you are signed in to Claude. Sign in, then reopen this page.');return}
   const p='data/users/'+id;
-  base={cats:db.collection(p+'/lists/envelopes'),buys:db.collection(p+'/lists/purchases'),set:db.doc(p+'/settings')};
+  watch({cats:db.collection(p+'/lists/envelopes'),buys:db.collection(p+'/lists/purchases'),set:db.doc(p+'/settings')})}
+function watch(b){
+  base=b;
   base.set.onSnapshot(s=>{const c=s.data()?.currency;if(CURS.includes(c)&&c!==cur){cur=c;$('cur').value=c;draw()}},()=>{});
   base.cats.onSnapshot(s=>{if(s.metadata.fromCache&&s.empty)return;fresh(s);cats=rows(s).sort((a,b)=>a.order-b.order);catsReady=true;draw();restore()},dead);
   watchBuys()}
+
+// ---- outside Claude: saved in this browser, and the same on every device through Dropbox (sync.js)
+async function openHere(){
+  const{open}=await import('./sync.js');
+  const time=t=>new Date(t).toLocaleString('en',{...(new Date(t).toDateString()===new Date().toDateString()?{}:{day:'numeric',month:'short'}),hour:'2-digit',minute:'2-digit'});
+  const sync=open({onNotice:t=>toast(t),onState(s){
+    const last=s.syncedAt?'Last synced '+time(s.syncedAt)+'.':'Not synced yet.';
+    $('drop').hidden=false;$('have').hidden=s.connected;
+    $('drop').textContent=!s.connected?'Sync with Dropbox':s.syncing?'Syncing…':s.error?'Dropbox: not synced':'Synced with Dropbox';
+    $('drop').classList.toggle('bad',s.connected&&!!s.error);
+    $('dstate').textContent=!s.connected?'You sign in on dropbox.com once and come straight back. Budgets from both sides are combined.':s.syncing?'Syncing…':s.error?s.message+' '+last:last;
+    const again=!s.connected||s.error==='auth';
+    $('dgo').firstChild.textContent=again?'Connect Dropbox':'Sync now';$('dgo').disabled=s.connected&&s.syncing;$('doff').hidden=!s.connected;
+    $('dgo').onclick=again?()=>sync.connect().catch(e=>toast(why(e))):()=>sync.sync()}});
+  $('drop').onclick=()=>$('ddrop').showModal();$('have').onclick=()=>sync.connect().catch(e=>toast(why(e)));
+  $('doff').onclick=async()=>{$('ddrop').close();await sync.disconnect();toast('Dropbox disconnected. Your budget stays here and in Dropbox.')};
+  const db=sync.store;watch({cats:db.collection('envelopes'),buys:db.collection('purchases'),set:db.collection('settings').doc('main')});
+  navigator.serviceWorker?.register('sw.js').catch(()=>{})}
 
 // ---- keep what is being typed when the page updates itself
 let held=null;
