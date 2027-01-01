@@ -171,7 +171,7 @@ form:has(.err:not([hidden])) .sum{display:none}
   <div class="bar"><h2><span id="n"></span>Purchases</h2><div class="find"><input id="q" type="search" placeholder="Search all months" aria-label="Search purchases in all months"><select id="fcat" aria-label="Show envelope"></select></div></div>
   <ul id="buys"></ul>
 </section>
-<footer><span>Cashwise</span><button class="ghost" id="backup" hidden>Backup</button><button class="ghost" id="drop" hidden></button><label class="cur">Currency <select id="cur"></select></label></footer>
+<footer><span>Cashwise</span><button class="ghost" id="backup" hidden>Backup</button><button class="ghost" id="drop" hidden></button><label class="cur">Currency <select id="cur"></select></label><label class="cur">Language <select id="lng"></select></label></footer>
 </main>
 
 <dialog id="dbuy" aria-labelledby="bt"><form id="fbuy" novalidate>
@@ -272,15 +272,33 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 (()=>{var u=!0;var I=globalThis.process?.env?.NODE_ENV,Q=I&&!I.toLowerCase().startsWith("prod");var gt=String.raw,V=String.raw,X=u&&(()=>{try{document.createElement("div").animate({opacity:0},{easing:"linear(0, 1)"})}catch{return!1}return!0})(),H=u&&typeof CSS<"u"&&CSS.supports&&CSS.supports("line-height","mod(1,1)"),A=u&&typeof matchMedia<"u"?matchMedia("(prefers-reduced-motion: reduce)"):null,b="--_number-flow-d-opacity",R="--_number-flow-d-width",w="--_number-flow-dx",T="--_number-flow-d",z=(()=>{try{return CSS.registerProperty({name:b,syntax:"<number>",inherits:!1,initialValue:"0"}),CSS.registerProperty({name:w,syntax:"<length>",inherits:!0,initialValue:"0px"}),CSS.registerProperty({name:R,syntax:"<number>",inherits:!1,initialValue:"0"}),CSS.registerProperty({name:T,syntax:"<number>",inherits:!0,initialValue:"0"}),!0}catch{return!1}})(),k="round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px)",m=`calc(${k} * 2)`,D="var(--number-flow-mask-width, 0.5em)",g=`calc(${D} / var(--scale-x))`,C="#000 0, transparent 71%",U=V`:host{display:inline-block;direction:ltr;white-space:nowrap;isolation:isolate;line-height:1}.number,.number__inner{display:inline-block;transform-origin:left top}:host([data-will-change]) :is(.number,.number__inner,.section,.digit,.digit__num,.symbol){will-change:transform}.number{--scale-x:calc(1 + var(${R}) / var(--width));transform:translateX(var(${w})) scaleX(var(--scale-x));margin:0 calc(-1 * ${D});position:relative;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 ${g},#000 calc(100% - ${g}),transparent ),linear-gradient(to bottom,transparent 0,#000 ${m},#000 calc(100% - ${m}),transparent 100% ),radial-gradient(at bottom right,${C}),radial-gradient(at bottom left,${C}),radial-gradient(at top left,${C}),radial-gradient(at top right,${C});-webkit-mask-size:100% calc(100% - ${m} * 2),calc(100% - ${g} * 2) 100%,${g} ${m},${g} ${m},${g} ${m},${g} ${m};-webkit-mask-position:center,center,top left,top right,bottom right,bottom left;-webkit-mask-repeat:no-repeat}.number__inner{padding:${k} ${D};transform:scaleX(calc(1 / var(--scale-x))) translateX(calc(-1 * var(${w})))}:host > :not(.number){z-index:5}.section,.symbol{display:inline-block;position:relative;isolation:isolate}.section::after{content:'\200b';display:inline-block}.section--justify-left{transform-origin:center left}.section--justify-right{transform-origin:center right}.section > [inert],.symbol > [inert]{margin:0 !important;position:absolute !important;z-index:-1}.digit{display:inline-block;position:relative;--c:var(--current) + var(${T})}.digit__num,.number .section::after{padding:${k} 0}.digit__num{display:inline-block;--offset-raw:mod(var(--length) + var(--n) - mod(var(--c),var(--length)),var(--length));--offset:calc( var(--offset-raw) - var(--length) * round(down,var(--offset-raw) / (var(--length) / 2),1) );--y:clamp(-100%,var(--offset) * 100%,100%);transform:translateY(var(--y))}.digit__num[inert]{position:absolute;top:0;left:50%;transform:translateX(-50%) translateY(var(--y))}.digit:not(.is-spinning) .digit__num[inert]{display:none}.symbol__value{display:inline-block;mix-blend-mode:plus-lighter;white-space:pre}.section--justify-left .symbol > [inert]{left:0}.section--justify-right .symbol > [inert]{right:0}.animate-presence{opacity:calc(1 + var(${b}))}`,Y=u&&typeof HTMLElement<"u"?HTMLElement:class{},Z=V`:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:${k} 0}.symbol{white-space:pre}`;var q=(n="")=>V`:where(number-flow${n}){line-height:1}number-flow${n} > span{font-kerning:none;display:inline-block;padding:${m} 0}`;var f=(n,t,e)=>{let i=document.createElement(n),[s,r]=Array.isArray(t)?[void 0,t]:[t,e];return s&&Object.assign(i,s),r?.forEach(a=>i.appendChild(a)),i},it=(n,t)=>{var e;return t==="left"?n.offsetLeft:(((e=n.offsetParent instanceof HTMLElement?n.offsetParent:null)==null?void 0:e.offsetWidth)??0)-n.offsetWidth-n.offsetLeft},st=n=>n.offsetWidth>0&&n.offsetHeight>0,J=(n,t)=>{u&&typeof HTMLElement<"u"&&typeof customElements<"u"&&!customElements.get(n)&&customElements.define(n,t)};function nt(n,t,{reverse:e=!1}={}){let i=n.length;for(let s=e?i-1:0;e?s>=0:s<i;e?s--:s++)t(n[s],s)}function G(n,t,e,i){let s=t.formatToParts(n);e&&s.unshift({type:"prefix",value:e}),i&&s.push({type:"suffix",value:i});let r=[],a=[],o=[],c=[],p={},d=h=>`${h}:${p[h]=(p[h]??-1)+1}`,v="",y=!1,_=!1;for(let h of s){v+=h.value;let l=h.type==="minusSign"||h.type==="plusSign"?"sign":h.type;l==="integer"?(y=!0,a.push(...h.value.split("").map(L=>({type:l,value:parseInt(L)})))):l==="group"?a.push({type:l,value:h.value}):l==="decimal"?(_=!0,o.push({type:l,value:h.value,key:d(l)})):l==="fraction"?o.push(...h.value.split("").map(L=>({type:l,value:parseInt(L),key:d(l),pos:-1-p[l]}))):(y||_?c:r).push({type:l,value:h.value,key:d(l)})}let B=[];for(let h=a.length-1;h>=0;h--){let l=a[h];B.unshift(l.type==="integer"?{...l,key:d(l.type),pos:p[l.type]}:{...l,key:d(l.type)})}return{pre:r,integer:B,fraction:o,post:c,valueAsString:v,value:typeof n=="string"?parseFloat(n):n}}var W=H&&X&&z,$=class extends Y{constructor(){super(),this.created=!1,this.batched=!1,this._preUpdated=!1;let{animated:t,...e}=this.constructor.defaultProps;this._animated=this.computedAnimated=t,Object.assign(this,e)}get animated(){return this._animated}set animated(t){var e;this.animated!==t&&(this._animated=t,(e=this.shadowRoot)==null||e.getAnimations().forEach(i=>i.finish()))}set data(t){var e,i;if(t==null||t===this._data)return;let{pre:s,integer:r,fraction:a,post:o,value:c}=t;if(this.created){let p=this._data;this._data=t,this.computedTrend=typeof this.trend=="function"?this.trend(p.value,c):this.trend,this.computedAnimated=W&&this._animated&&(!this.respectMotionPreference||!((e=A)!=null&&e.matches))&&st(this)&&this.ownerDocument.visibilityState==="visible",(i=this.plugins)==null||i.forEach(d=>{var v;return(v=d.onUpdate)==null?void 0:v.call(d,t,p,this)}),this.batched||this.willUpdate(),this._pre.update(s),this._num.update({integer:r,fraction:a}),this._post.update(o),this.batched||this.didUpdate()}else{this._data=t,this.attachShadow({mode:"open"});try{this._internals??(this._internals=this.attachInternals()),this._internals.role="img"}catch{}let p=document.createElement("style");this.nonce&&(p.nonce=this.nonce),p.textContent=U,this.shadowRoot.appendChild(p),this._pre=new M(this,s,{justify:"right",part:"left"}),this.shadowRoot.appendChild(this._pre.el),this._num=new F(this,r,a),this.shadowRoot.appendChild(this._num.el),this._post=new M(this,o,{justify:"left",part:"right"}),this.shadowRoot.appendChild(this._post.el),this.created=!0}try{this._internals.ariaLabel=t.valueAsString}catch{}}willUpdate(){var t;this._preUpdated=W&&this._animated&&(!this.respectMotionPreference||!((t=A)!=null&&t.matches))&&this.ownerDocument.visibilityState==="visible",this._preUpdated&&(this._pre.willUpdate(),this._num.willUpdate(),this._post.willUpdate())}didUpdate(){if(!this.computedAnimated||!this._preUpdated)return;this._abortAnimationsFinish?this._abortAnimationsFinish.abort():this.dispatchEvent(new Event("animationsstart")),this._pre.didUpdate(),this._num.didUpdate(),this._post.didUpdate();let t=new AbortController;Promise.all(this.shadowRoot.getAnimations().map(e=>e.finished)).then(()=>{t.signal.aborted||(this.dispatchEvent(new Event("animationsfinish")),this._abortAnimationsFinish=void 0)}),this._abortAnimationsFinish=t}};$.defaultProps={transformTiming:{duration:900,easing:"linear(0,.005,.019,.039,.066,.096,.129,.165,.202,.24,.278,.316,.354,.39,.426,.461,.494,.526,.557,.586,.614,.64,.665,.689,.711,.731,.751,.769,.786,.802,.817,.831,.844,.856,.867,.877,.887,.896,.904,.912,.919,.925,.931,.937,.942,.947,.951,.955,.959,.962,.965,.968,.971,.973,.976,.978,.98,.981,.983,.984,.986,.987,.988,.989,.99,.991,.992,.992,.993,.994,.994,.995,.995,.996,.996,.9963,.9967,.9969,.9972,.9975,.9977,.9979,.9981,.9982,.9984,.9985,.9987,.9988,.9989,1)"},spinTiming:void 0,opacityTiming:{duration:450,easing:"ease-out"},animated:!0,trend:(n,t)=>Math.sign(t-n),respectMotionPreference:!0,plugins:void 0,digits:void 0};var F=class{constructor(t,e,i,{className:s,...r}={}){this.flow=t,this._integer=new N(t,e,{justify:"right",part:"integer"}),this._fraction=new N(t,i,{justify:"left",part:"fraction"}),this._inner=f("span",{className:"number__inner"},[this._integer.el,this._fraction.el]),this.el=f("span",{...r,part:"number",className:`number ${s??""}`},[this._inner])}willUpdate(){this._prevWidth=this.el.offsetWidth,this._prevLeft=this.el.getBoundingClientRect().left,this._integer.willUpdate(),this._fraction.willUpdate()}update({integer:t,fraction:e}){this._integer.update(t),this._fraction.update(e)}didUpdate(){let t=this.el.getBoundingClientRect();this._integer.didUpdate(),this._fraction.didUpdate();let e=this._prevLeft-t.left,i=this.el.offsetWidth,s=this._prevWidth-i;this.el.style.setProperty("--width",String(i)),this.el.animate({[w]:[`${e}px`,"0px"],[R]:[s,0]},{...this.flow.transformTiming,composite:"accumulate"})}},j=class{constructor(t,e,{justify:i,className:s,...r},a){this.flow=t,this.children=new Map,this.onCharRemove=c=>()=>{this.children.delete(c)},this.justify=i;let o=e.map(c=>this.addChar(c).el);this.el=f("span",{...r,className:`section section--justify-${i} ${s??""}`},a?a(o):o)}addChar(t,{startDigitsAtZero:e=!1,...i}={}){let s=t.type==="integer"||t.type==="fraction"?new E(this,t.type,e?0:t.value,t.pos,{...i,onRemove:this.onCharRemove(t.key)}):new O(this,t.type,t.value,{...i,onRemove:this.onCharRemove(t.key)});return this.children.set(t.key,s),s}unpop(t){t.el.removeAttribute("inert"),t.el.style.top="",t.el.style[this.justify]=""}pop(t){t.forEach(e=>{e.el.style.top=`${e.el.offsetTop}px`,e.el.style[this.justify]=`${it(e.el,this.justify)}px`}),t.forEach(e=>{e.el.setAttribute("inert",""),e.present=!1})}addNewAndUpdateExisting(t){let e=new Map,i=new Map,s=this.justify==="left",r=s?"prepend":"append";if(nt(t,a=>{let o;this.children.has(a.key)?(o=this.children.get(a.key),i.set(a,o),this.unpop(o),o.present=!0):(o=this.addChar(a,{startDigitsAtZero:!0,animateIn:!0}),e.set(a,o)),this.el[r](o.el)},{reverse:s}),this.flow.computedAnimated){let a=this.el.getBoundingClientRect();e.forEach(o=>{o.willUpdate(a)})}e.forEach((a,o)=>{a.update(o.value)}),i.forEach((a,o)=>{a.update(o.value)})}willUpdate(){let t=this.el.getBoundingClientRect();this._prevOffset=t[this.justify],this.children.forEach(e=>e.willUpdate(t))}didUpdate(){let t=this.el.getBoundingClientRect();this.children.forEach(s=>s.didUpdate(t));let e=t[this.justify],i=this._prevOffset-e;i&&this.children.size&&this.el.animate({transform:[`translateX(${i}px)`,"none"]},{...this.flow.transformTiming,composite:"accumulate"})}},N=class extends j{update(t){let e=new Map;this.children.forEach((i,s)=>{t.find(r=>r.key===s)||e.set(s,i),this.unpop(i)}),this.addNewAndUpdateExisting(t),e.forEach(i=>{i instanceof E&&i.update(0)}),this.pop(e)}},M=class extends j{update(t){let e=new Map;this.children.forEach((i,s)=>{t.find(r=>r.key===s)||e.set(s,i)}),this.pop(e),this.addNewAndUpdateExisting(t)}},x=class{constructor(t,e,{onRemove:i,animateIn:s=!1}={}){this.flow=t,this.el=e,this._present=!0,this._remove=()=>{var r;this.el.remove(),(r=this._onRemove)==null||r.call(this)},this.el.classList.add("animate-presence"),this.flow.computedAnimated&&s&&this.el.animate({[b]:[-.9999,0]},{...this.flow.opacityTiming,composite:"accumulate"}),this._onRemove=i}get present(){return this._present}set present(t){if(this._present!==t){if(this._present=t,t?this.el.removeAttribute("inert"):this.el.setAttribute("inert",""),!this.flow.computedAnimated){t||this._remove();return}this.el.style.setProperty("--_number-flow-d-opacity",t?"0":"-.999"),this.el.animate({[b]:t?[-.9999,0]:[.999,0]},{...this.flow.opacityTiming,composite:"accumulate"}),t?this.flow.removeEventListener("animationsfinish",this._remove):this.flow.addEventListener("animationsfinish",this._remove,{once:!0})}}},P=class extends x{constructor(t,e,i,s){super(t.flow,i,s),this.section=t,this.value=e,this.el=i}},E=class extends P{constructor(t,e,i,s,r){var a,o;let c=(((o=(a=t.flow.digits)==null?void 0:a[s])==null?void 0:o.max)??9)+1,p=Array.from({length:c}).map((v,y)=>{let _=f("span",{className:"digit__num"},[document.createTextNode(String(y))]);return y!==i&&_.setAttribute("inert",""),_.style.setProperty("--n",String(y)),_}),d=f("span",{part:`digit ${e}-digit`,className:"digit"},p);d.style.setProperty("--current",String(i)),d.style.setProperty("--length",String(c)),super(t,i,d,r),this.pos=s,this._onAnimationsFinish=()=>{this.el.classList.remove("is-spinning")},this._numbers=p,this.length=c}willUpdate(t){let e=this.el.getBoundingClientRect();this._prevValue=this.value;let i=e[this.section.justify]-t[this.section.justify],s=e.width/2;this._prevCenter=this.section.justify==="left"?i+s:i-s}update(t){this.el.style.setProperty("--current",String(t)),this._numbers.forEach((e,i)=>i===t?e.removeAttribute("inert"):e.setAttribute("inert","")),this.value=t}didUpdate(t){let e=this.el.getBoundingClientRect(),i=e[this.section.justify]-t[this.section.justify],s=e.width/2,r=this.section.justify==="left"?i+s:i-s,a=this._prevCenter-r;a&&this.el.animate({transform:[`translateX(${a}px)`,"none"]},{...this.flow.transformTiming,composite:"accumulate"});let o=this.getDelta();o&&(this.el.classList.add("is-spinning"),this.el.animate({[T]:[-o,0]},{...this.flow.spinTiming??this.flow.transformTiming,composite:"accumulate"}),this.flow.addEventListener("animationsfinish",this._onAnimationsFinish,{once:!0}))}getDelta(){var t;if(this.flow.plugins)for(let s of this.flow.plugins){let r=(t=s.getDelta)==null?void 0:t.call(s,this.value,this._prevValue,this);if(r!=null)return r}let e=this.value-this._prevValue,i=this.flow.computedTrend||Math.sign(e);return i<0&&this.value>this._prevValue?this.value-this.length-this._prevValue:i>0&&this.value<this._prevValue?this.length-this._prevValue+this.value:e}},O=class extends P{constructor(t,e,i,s){let r=f("span",{className:"symbol__value",textContent:i});super(t,i,f("span",{part:`symbol ${e}`,className:"symbol"},[r]),s),this.type=e,this._children=new Map,this._onChildRemove=a=>()=>{this._children.delete(a)},this._children.set(i,new x(this.flow,r,{onRemove:this._onChildRemove(i)}))}willUpdate(t){if(this.type==="decimal")return;let e=this.el.getBoundingClientRect();this._prevOffset=e[this.section.justify]-t[this.section.justify]}update(t){if(this.value!==t){let e=this._children.get(this.value);e&&(e.present=!1);let i=this._children.get(t);if(i)i.present=!0;else{let s=f("span",{className:"symbol__value",textContent:t});this.el.appendChild(s),this._children.set(t,new x(this.flow,s,{animateIn:!0,onRemove:this._onChildRemove(t)}))}}this.value=t}didUpdate(t){if(this.type==="decimal")return;let e=this.el.getBoundingClientRect()[this.section.justify]-t[this.section.justify],i=this._prevOffset-e;i&&this.el.animate({transform:[`translateX(${i}px)`,"none"]},{...this.flow.transformTiming,composite:"accumulate"})}};var K=n=>[Z,q(n),U];var Nt=K(),at="number-flow-connect",rt="number-flow-update";var S=class extends ${constructor(){super(...arguments),this.connected=!1}connectedCallback(){this.connected=!0,this.dispatchEvent(new Event(at,{bubbles:!0}))}disconnectedCallback(){this.connected=!1}get value(){return this._value}update(t){(!this._formatter||this._prevFormat!==this.format||this._prevLocales!==this.locales)&&(this._formatter=new Intl.NumberFormat(this.locales,this.format),this._prevFormat=this.format,this._prevLocales=this.locales),t!=null&&(this._value=t),this.dispatchEvent(new Event(rt,{bubbles:!0})),this.data=G(this._value,this._formatter,this.numberPrefix,this.numberSuffix)}};J("number-flow",S);window.NumberFlow=S;})();</script>
+<script src="lang.js"></script>
 <script>{
 const $=id=>document.getElementById(id);
 const CURS=['EUR','USD','GBP','CHF','SEK','NOK','DKK','PLN','CZK','HUF','CAD','AUD','NZD','JPY','INR','BRL','MXN','ZAR','TRY','SGD'];
 const START=['Groceries','Eating out','Transport','Home','Clothes','Fun'];
 const pad=n=>String(n).padStart(2,'0');
+// ---- language: English in the code, German from the list in lang.js. The phone's language decides until one is chosen.
+const LANGS={en:'English',de:'Deutsch'};
+let DE=window.CASHWISE_DE||{},lang='en';
+try{lang=localStorage.getItem('cashwise:lang')||''}catch{}
+if(!LANGS[lang])lang=(navigator.language||'').toLowerCase().startsWith('de')?'de':'en';
+// T('Edit') and T`Edit ${name}`: a sentence with values is looked up with {} in their places, and the German
+// one says where each value goes, in order with {} or by number with {0}, {1}
+function T(text,...values){
+  const fixed=typeof text==='string',key=fixed?text:text.join('{}'),to=lang==='de'&&DE[key];let i=0;
+  if(fixed)return to||text;
+  return to?to.replace(/\{(\d*)\}/g,(m,n)=>values[n===''?i++:+n]):text.reduce((s,x,k)=>s+x+(k<values.length?values[k]:''),'')}
+// The page itself: every text, placeholder and label that the list knows
+function speak(root=document.body){
+  document.documentElement.lang=lang;if(lang!=='de')return;
+  const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  for(let n;n=walk.nextNode();){const t=n.data.trim();if(t&&DE[t]&&!n.parentNode.closest('script,style'))n.data=n.data.replace(t,DE[t])}
+  for(const e of root.querySelectorAll('[placeholder],[aria-label]'))for(const a of['placeholder','aria-label']){const t=e.getAttribute(a);if(t&&DE[t])e.setAttribute(a,DE[t])}}
 const today=()=>{const d=new Date;return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const thisMonth=()=>today().slice(0,7);
 const asDate=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d||1)};
-const monName=(m,o={month:'long',year:'numeric'})=>asDate(m).toLocaleDateString('en',o);
+const monName=(m,o={month:'long',year:'numeric'})=>asDate(m).toLocaleDateString(lang,o);
 const guessCur=()=>{
   const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
   const c={London:'GBP',Zurich:'CHF',Stockholm:'SEK',Oslo:'NOK',Copenhagen:'DKK',Warsaw:'PLN',Prague:'CZK',Budapest:'HUF',Istanbul:'TRY'}[tz.split('/')[1]];
@@ -335,7 +353,7 @@ const spentOf=(id,not)=>all.filter(b=>b.cat===id&&b.id!==not);
 const held=(c,not,m=month)=>mv.saved(flow(),spentOf(c.id,not),c.id,m);
 const jars=()=>cats.filter(c=>c.goal&&(c.goal.since<=month&&!shut(c,month)||held(c)));
 const has=(c,not)=>c.goal?held(c,not):given(c)-spent(c.id,not);
-const nth=d=>d+(['th','st','nd','rd'][d%100>10&&d%100<14?0:d%10]||'th');
+const nth=d=>lang==='de'?d+'.':d+(['th','st','nd','rd'][d%100>10&&d%100<14?0:d%10]||'th');
 // Rounded down, and without cents from 10 up: a pace is a guide, not a balance
 const daily=c=>money(c>=1000?Math.floor(c/100)*100:c,true);
 const el=(t,cls,txt)=>{const e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
@@ -358,7 +376,7 @@ function drawEnvs(){
   const each=(c,i,box)=>{
     let n=nodes.get(c.id);
     if(!n){
-      const li=el('li','env'),tap=el('button','tap'),note=el('span','note'),money=el('span','money'),fw=el('span','fw'),front=el('span','front'),name=el('span','name'),left=el('span','left'),num=el('number-flow'),of=el('span','of'),edit=el('button','edit','Edit'),move=el('button','edit move'),pace=el('span','of'),bar=el('span','bar2');
+      const li=el('li','env'),tap=el('button','tap'),note=el('span','note'),money=el('span','money'),fw=el('span','fw'),front=el('span','front'),name=el('span','name'),left=el('span',T('left')),num=el('number-flow'),of=el('span','of'),edit=el('button','edit',T('Edit')),move=el('button','edit move'),pace=el('span','of'),bar=el('span','bar2');
       left.append(num);front.append(name,left,of,bar,pace);fw.append(front);tap.append(el('span','back'),note,money,fw);li.append(tap,move,edit);
       tap.onclick=()=>c.goal?openMove(c.id):openBuy(null,c.id);edit.onclick=()=>openEnv(c.id);move.onclick=()=>openMove(c.id,!!c.goal);
       nodes.set(c.id,n={li,tap,note,money,name,num,of,pace,edit,move,bar})}
@@ -366,17 +384,17 @@ function drawEnvs(){
     const level=b>0?Math.max(0,Math.min(1,l/b)):0;n.li.style.setProperty('--l',level);
     n.li.classList.toggle('out',l<0);n.li.classList.toggle('goal',!!g);
     n.name.textContent=c.name;
-    roll(n.num,Math.abs(l));n.of.textContent=(l<0?'over ':'left of ')+money(b,true);n.of.className=l<0?'of over':'of';
-    const until=p&&`${p.perDay?daily(p.perDay)+' a day':'Nothing'} until the ${nth(p.last)}`;
-    n.pace.textContent=!p?(l===0&&f?'Recurring costs only':''):p.fast&&p.perDay?`Too fast: ${daily(p.perDay)} a day`:until;n.pace.className=p?.fast?'of fast':'of';n.pace.hidden=!n.pace.textContent;
-    n.tap.setAttribute('aria-label',`${c.name}: ${money(Math.abs(l))} ${l<0?'over':'left of'} ${money(b,true)}. ${p?(p.fast?'Spending too fast. ':'')+until+'. ':''}Log a purchase`);
-    n.bar.hidden=!g;n.move.textContent=g?'Take out':l<0?'Cover it':'Move';n.move.hidden=g?l<=0:cats.length<2;
-    n.move.setAttribute('aria-label',g?'Take money out of '+c.name:(l<0?'Cover ':'Move money into or out of ')+c.name);
+    roll(n.num,Math.abs(l));n.of.textContent=l<0?T`over ${money(b,true)}`:T`left of ${money(b,true)}`;n.of.className=l<0?'of over':'of';
+    const until=p&&(p.perDay?T`${daily(p.perDay)} a day until the ${nth(p.last)}`:T`Nothing until the ${nth(p.last)}`);
+    n.pace.textContent=!p?(l===0&&f?T('Recurring costs only'):''):p.fast&&p.perDay?T`Too fast: ${daily(p.perDay)} a day`:until;n.pace.className=p?.fast?'of fast':'of';n.pace.hidden=!n.pace.textContent;
+    n.tap.setAttribute('aria-label',T`${c.name}: ${money(Math.abs(l))} ${l<0?T('over'):T('left of')} ${money(b,true)}. ${p?(p.fast?T('Spending too fast. '):'')+until+'. ':''}Log a purchase`);
+    n.bar.hidden=!g;n.move.textContent=g?T('Take out'):l<0?T('Cover it'):T('Move');n.move.hidden=g?l<=0:cats.length<2;
+    n.move.setAttribute('aria-label',g?T`Take money out of ${c.name}`:l<0?T`Cover ${c.name}`:T`Move money into or out of ${c.name}`);
     if(g){
-      n.of.textContent=(l<0?'over, goal ':`${Math.floor(level*100)}% of `)+money(b,true);const m=month>=thisMonth()?mv.monthly(g,l,month):null,when=g.by&&monName(g.by,{month:'long',...(g.by.slice(0,4)===month.slice(0,4)?{}:{year:'numeric'})});
-      n.pace.textContent=l>=b?'Goal reached':m?m.late?`${money(m.cents,true)} missing, planned for ${when}`:`${money(Math.ceil(m.cents/100)*100,true)} a month until ${when}`:'';n.pace.className=l>=b?'of done':m?.late?'of fast':'of';n.pace.hidden=!n.pace.textContent;
-      n.tap.setAttribute('aria-label',`${c.name}: ${money(Math.abs(l))} ${l<0?'over':'saved'}, goal ${money(b,true)}. ${n.pace.textContent&&l<b?n.pace.textContent+'. ':''}Put money in`)}
-    n.edit.setAttribute('aria-label','Edit '+c.name);
+      n.of.textContent=l<0?T`over, goal ${money(b,true)}`:T`${Math.floor(level*100)}% of ${money(b,true)}`;const m=month>=thisMonth()?mv.monthly(g,l,month):null,when=g.by&&monName(g.by,{month:'long',...(g.by.slice(0,4)===month.slice(0,4)?{}:{year:'numeric'})});
+      n.pace.textContent=l>=b?T('Goal reached'):m?m.late?T`${money(m.cents,true)} missing, planned for ${when}`:T`${money(Math.ceil(m.cents/100)*100,true)} a month until ${when}`:'';n.pace.className=l>=b?'of done':m?.late?'of fast':'of';n.pace.hidden=!n.pace.textContent;
+      n.tap.setAttribute('aria-label',T`${c.name}: ${money(Math.abs(l))} ${l<0?T('over'):T('saved')}, goal ${money(b,true)}. ${n.pace.textContent&&l<b?n.pace.textContent+'. ':''}Put money in`)}
+    n.edit.setAttribute('aria-label',T`Edit ${c.name}`);
     if(box.children[i]!==n.li)box.insertBefore(n.li,box.children[i]||null);
     // Euros are drawn as what is left in notes and coins, other currencies as the chrome card
     n.note.hidden=!!cash&&cur==='EUR';if(cash)cash.fill(n.money,cur==='EUR'?Math.max(0,l):0,level,drawn===month)};
@@ -388,12 +406,12 @@ function drawBuys(){
   const list=(q?all:buys).filter(b=>(!f||b.cat===f)&&(!q||(b.what+' '+(by.get(b.cat)?.name||'')).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
   const out=[];let day;
   for(const b of list){
-    if(b.date!==day){day=b.date;out.push(el('li','day',day===today()?'Today':asDate(day).toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long',...(day.slice(0,4)===today().slice(0,4)?{}:{year:'numeric'})})))}
+    if(b.date!==day){day=b.date;out.push(el('li','day',day===today()?T('Today'):asDate(day).toLocaleDateString(lang,{weekday:'long',day:'numeric',month:'long',...(day.slice(0,4)===today().slice(0,4)?{}:{year:'numeric'})})))}
     const c=by.get(b.cat),li=el('li'),btn=el('button','buy'),t=el('span');
-    const back=b.cents<0,name=(c?.name||'Deleted envelope')+(back?', refund':'');
+    const back=b.cents<0,name=back?T`${c?.name||T('Deleted envelope')}, refund`:c?.name||T('Deleted envelope');
     t.append(el('span','',b.what||name));if(b.what)t.append(' ',el('small','',name));
     btn.append(t,el('span','amt',back?'+'+money(-b.cents):'−'+money(b.cents)));btn.onclick=()=>openBuy(b);li.append(btn);out.push(li)}
-  if(!list.length)out.push(el('li','none',q||buys.length?'No purchases match.':`Nothing bought in ${monName(month,{month:'long'})} yet. Tap an envelope to log the first one.`));
+  if(!list.length)out.push(el('li','none',q||buys.length?T('No purchases match.'):T`Nothing bought in ${monName(month,{month:'long'})} yet. Tap an envelope to log the first one.`));
   $('buys').replaceChildren(...out)}
 
 function drawCosts(){
@@ -401,18 +419,18 @@ function drawCosts(){
   $('fixed').hidden=!list.length;$('fn').textContent=list.length;
   $('costs').replaceChildren(...list.map(r=>{
     const li=el('li'),btn=el('button','buy'),t=el('span');
-    t.append(el('span','',r.what),' ',el('small','',(cats.find(c=>c.id===r.cat)?.name||'Deleted envelope')+(r.every>1?`, ${money(r.total,true)} ${r.every===12?'a year':'every 3 months'}`:'')));
+    t.append(el('span','',r.what),' ',el('small','',(cats.find(c=>c.id===r.cat)?.name||T('Deleted envelope'))+(r.every>1?(r.every===12?T`, ${money(r.total,true)} a year`:T`, ${money(r.total,true)} every 3 months`):'')));
     btn.append(t,el('span','amt','−'+money(r.cents)));btn.onclick=()=>openCost(r.id);li.append(btn);return li}))}
 
-const nameOf=id=>cats.find(c=>c.id===id)?.name||'Deleted envelope';
+const nameOf=id=>cats.find(c=>c.id===id)?.name||T('Deleted envelope');
 function drawMoves(){
   const list=[...moves,...book().carried].filter(v=>v.month===month).sort((a,b)=>(b.choice||b).at-(a.choice||a).at);
   $('moved').hidden=!list.length;$('mn').textContent=list.length;
   $('moves').replaceChildren(...list.map(v=>{
     const li=el('li'),btn=el('button','buy'),t=el('span');
     const h=v.choice,was=h&&monName(h.month,{month:'long'});
-    if(h&&h.to===h.cat)t.append(el('span','',nameOf(h.cat)),' ',el('small','','kept from '+was));
-    else t.append(el('span','',nameOf(h?h.cat:v.from)),' ',el('small','',h?`left from ${was}, to`:'to'),' ',el('span','',nameOf(v.to)));
+    if(h&&h.to===h.cat)t.append(el('span','',nameOf(h.cat)),' ',el('small','',T`kept from ${was}`));
+    else t.append(el('span','',nameOf(h?h.cat:v.from)),' ',el('small','',h?T`left from ${was}, to`:T('to')),' ',el('span','',nameOf(v.to)));
     btn.append(t,el('span','amt',money(v.cents)));btn.onclick=()=>h?openCarry(h):openMove(v.to,false,v);btn.disabled=!!h&&!cats.some(c=>c.id===h.cat);li.append(btn);return li}))}
 
 function options(sel,first,list=cats){
@@ -422,25 +440,25 @@ function options(sel,first,list=cats){
 // The title names the envelope instead of asking, when it is already known or there is only one
 function picker(sel,title,known){
   const ask=!known&&$(sel).options.length>1,c=cats.find(c=>c.id===$(sel).value);$(sel).parentNode.hidden=!ask;
-  if(!ask&&c)$(title).textContent+=' in '+c.name;else if(sel==='bcat')$(title).textContent=(editBuy?'Edit ':'')+(refund?'refund in':'purchase in').replace(/^./,x=>editBuy?x:x.toUpperCase())}
+  if(!ask&&c)$(title).textContent=sel==='bcat'&&!editBuy&&!refund?T`Log a purchase in ${c.name}`:$(title).textContent+T(' in ')+c.name;else if(sel==='bcat')$(title).textContent=editBuy?(refund?T('Edit refund in'):T('Edit purchase in')):refund?T('Refund in'):T('Purchase in')}
 
 function draw(){
   $('mon').textContent=monName(month);$('today').hidden=month===thisMonth();$('thru').textContent=month.slice(5)+'/'+month.slice(2,4);
   booked=null;if(!catsReady||saving)return;
   const any=cats.length>0;drawReview(any);
   $('setup').hidden=any;$('facts').hidden=!any;$('acts').hidden=!any;$('log-area').hidden=!any;
-  if(!any){$('goals').hidden=$('rest').hidden=true;for(const[,n]of nodes)n.li.remove();nodes.clear();$('total').textContent='Cashwise';$('sub').textContent='Every purchase comes out of its envelope, so you always see what is left.';if(!rowsN)START.forEach(addRow);return}
-  options($('fcat'),'All envelopes');
-  if(!buysReady||!costsReady||!movesReady||!choicesReady){$('sub').textContent='Opening your envelopes…';return}
+  if(!any){$('goals').hidden=$('rest').hidden=true;for(const[,n]of nodes)n.li.remove();nodes.clear();$('total').textContent='Cashwise';$('sub').textContent=T('Every purchase comes out of its envelope, so you always see what is left.');if(!rowsN)START.forEach(n=>addRow(T(n)));return}
+  options($('fcat'),T('All envelopes'));
+  if(!buysReady||!costsReady||!movesReady||!choicesReady){$('sub').textContent=T('Opening your envelopes…');return}
   const list=shown(),b=list.reduce((s,c)=>s+budget(c,month),0),sp=list.reduce((s,c)=>s+bought(c.id),0),fx=list.reduce((s,c)=>s+fixed(c.id),0),to=list.reduce((s,c)=>s+given(c)-budget(c,month),0),l=b+to-fx-sp,over=list.reduce((s,c)=>s+mv.movedIn(book().carried,c.id,month),0),net=to-over;
   const p=month===thisMonth()?plan.pace({budget:b+to,fixed:fx,spent:sp},today()):null;
   if(totalNum.parentNode!==$('total'))$('total').replaceChildren(totalNum,totalWord);
   if(drawn===month&&l!==lastLeft)stir();lastLeft=l;
-  roll(totalNum,Math.abs(l));totalWord.textContent=l<0?' over':' left';
-  $('sub').textContent=list.length?`${l<0?'budget':'to spend'} in ${monName(month,{month:'long'})}`:`No envelopes in ${monName(month)}`;
-  if(p?.perDay)$('sub').append(el('span','phone',`, ${daily(p.perDay)} a day`));
+  roll(totalNum,Math.abs(l));totalWord.textContent=l<0?T(' over'):T(' left');
+  $('sub').textContent=list.length?`${l<0?T('budget'):T('to spend')} in ${monName(month,{month:'long'})}`:T`No envelopes in ${monName(month)}`;
+  if(p?.perDay)$('sub').append(el('span','phone',T`, ${daily(p.perDay)} a day`));
   const inc=incomeIn(month);
-  $('facts').replaceChildren(...[...(inc?[['Income',money(inc,true)]]:[]),['Budget',money(b,true)],...(inc&&inc!==b?[inc>b?['Not in an envelope',money(inc-b,true)]:['Budgets over income',money(b-inc,true),'bad']]:[]),...(fx?[['Recurring costs',money(fx)]]:[]),...(over?[['Carried over',money(over)]]:[]),...(net?[[net<0?'Set aside':'Moved in',money(Math.abs(net))]]:[]),[fx||to?'Purchases':'Spent',money(sp)],...(p?[[`A day until the ${nth(p.last)}`,daily(p.perDay)]]:[]),['Envelopes',list.length]].flatMap(([t,v,cls])=>[el('dt',cls,t),el('dd',cls,v)]));
+  $('facts').replaceChildren(...[...(inc?[[T('Income'),money(inc,true)]]:[]),[T('Budget'),money(b,true)],...(inc&&inc!==b?[inc>b?[T('Not in an envelope'),money(inc-b,true)]:[T('Budgets over income'),money(b-inc,true),'bad']]:[]),...(fx?[[T('Recurring costs'),money(fx)]]:[]),...(over?[[T('Carried over'),money(over)]]:[]),...(net?[[net<0?T('Set aside'):T('Moved in'),money(Math.abs(net))]]:[]),[fx||to?T('Purchases'):T('Spent'),money(sp)],...(p?[[T`A day until the ${nth(p.last)}`,daily(p.perDay)]]:[]),[T('Envelopes'),list.length]].flatMap(([t,v,cls])=>[el('dt',cls,t),el('dd',cls,v)]));
   $('n').textContent=buys.length;
   drawRest();drawEnvs();drawCosts();drawMoves();drawBuys();drawn=month;drawSort();if($('dbuy').open)sum();if($('dmove').open)moveSum();if($('dcarry').open)carrySum();if($('dcost').open)costSum()}
 
@@ -450,27 +468,27 @@ function drawReview(has){
   const on=!!rev&&has&&location.hash==='#review';
   $('look').hidden=!rev;$('review').hidden=!on;document.body.classList.toggle('reviewing',on);if(!on)return;
   const name=monName(month,{month:'long'}),running=month===thisMonth(),ahead=month>thisMonth(),ready=buysReady&&costsReady,before=inMonth(rev.monthBefore(month));
-  $('rt').textContent=`${monName(month)} in review`;
+  $('rt').textContent=T`${monName(month)} in review`;
   const r=ready&&!ahead?rev.review({cats,costs,buys,before,month,today:today()}):null,cmp=r&&r.was!==null&&r.rows.length>0;
   $('rtotal').textContent=r?money(r.total):'';$('rkey').hidden=!cmp;$('rhint').textContent='';
-  if(!r){$('rsay').textContent=ahead?`${name} has not started yet.`:'Adding up…';$('rrows').replaceChildren();return}
-  const last=monName(rev.monthBefore(month),{month:'long'}),then=r.upto?`by the ${nth(r.upto)} of ${last}`:`in ${last}`,d=r.total-r.was;
-  const so=running?'spent so far':'spent';
-  $('rsay').textContent=!cats.some(c=>exists(c,month))&&!r.rows.length?`You had no envelopes in ${name} yet.`:
-    r.was===null?`${so} in your first month with Cashwise.`:
-    !r.rows.length?`${so}, and nothing ${then} either.`:
-    d?`${so}, ${money(Math.abs(d))} ${d<0?'less':'more'} than ${then}.`:`${so}, the same as ${then}.`;
-  if(cmp)$('rkey').replaceChildren(el('span','',running?name+' so far':name),el('span','',r.upto?`${last}, up to the ${nth(r.upto)}`:last));
+  if(!r){$('rsay').textContent=ahead?T`${name} has not started yet.`:T('Adding up…');$('rrows').replaceChildren();return}
+  const last=monName(rev.monthBefore(month),{month:'long'}),then=r.upto?T`by the ${nth(r.upto)} of ${last}`:`in ${last}`,d=r.total-r.was;
+  const so=running?T('spent so far'):T('spent');
+  $('rsay').textContent=!cats.some(c=>exists(c,month))&&!r.rows.length?T`You had no envelopes in ${name} yet.`:
+    r.was===null?T`${so} in your first month with Cashwise.`:
+    !r.rows.length?T`${so}, and nothing ${then} either.`:
+    d?T`${so}, ${money(Math.abs(d))} ${d<0?T('less'):T('more')} than ${then}.`:T`${so}, the same as ${then}.`;
+  if(cmp)$('rkey').replaceChildren(el('span','',running?T`${name} so far`:name),el('span','',r.upto?T`${last}, up to the ${nth(r.upto)}`:last));
   const most=Math.max(1,...r.rows.flatMap(x=>[x.cents,x.was||0]));
   const len=(c,cls)=>{const e=el('span',cls);e.hidden=!c;e.style.width=c?`max(3px,${c/most*100}%)`:0;e.setAttribute('aria-hidden','true');return e};
   $('rrows').replaceChildren(...r.rows.map(x=>{
     const li=el('li'),d=x.cents-x.was,share=x.cents/r.total*100;
     li.append(el('span','',x.name),el('span','amt',money(x.cents)),len(x.cents,'len'));
     if(x.was!==null)li.append(len(x.was,'len was'));
-    li.append(el('small','',x.was===null?`${share<1?'Less than 1':Math.round(share)}% of your spending`:!x.was?'Nothing '+then:!x.cents?'Down from '+money(x.was):d?`${money(Math.abs(d))} ${d<0?'less':'more'} than ${money(x.was)}`:'No change'));
+    li.append(el('small','',x.was===null?share<1?T('Less than 1% of your spending'):T`${Math.round(share)}% of your spending`:!x.was?T`Nothing ${then}`:!x.cents?T`Down from ${money(x.was)}`:d?T`${money(Math.abs(d))} ${d<0?T('less'):T('more')} than ${money(x.was)}`:T('No change')));
     return li}));
-  if(r.was===null&&cats.some(c=>exists(c,month)))$('rhint').textContent=`From ${monName(nextMonth(month),{month:'long'})}, every envelope here is compared with the month before.`;
-  else if(r.upto&&costs.some(c=>plan.termIn(c,month)))$('rhint').textContent='Recurring costs count in full from the first day of a month.'}
+  if(r.was===null&&cats.some(c=>exists(c,month)))$('rhint').textContent=T`From ${monName(nextMonth(month),{month:'long'})}, every envelope here is compared with the month before.`;
+  else if(r.upto&&costs.some(c=>plan.termIn(c,month)))$('rhint').textContent=T('Recurring costs count in full from the first day of a month.')}
 addEventListener('hashchange',()=>{if(location.hash!=='#review')cameIn=false;draw();scrollTo(0,0)});
 $('look').onclick=()=>{cameIn=true;location.hash='review'};
 $('rback').onclick=()=>{if(cameIn)history.back();else{history.replaceState(null,'',location.pathname+location.search);draw();scrollTo(0,0)}};
@@ -494,8 +512,8 @@ $('bwhat').addEventListener('input',()=>{
   const k=norm($('bwhat').value),cat=$('bcat').value,last=k&&all.filter(b=>b.cat===cat&&norm(b.what)===k&&b.cents>0===!refund).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at)[0];
   if(last){$('bamt').value=plain(Math.abs(last.cents));sum();showCash()}});
 function buyWords(){
-  const b=editBuy;$('bt').textContent=refund?(b?'Edit refund':'Refund'):b?'Edit purchase':'Log a purchase';
-  $('bgo').firstChild.textContent=b?'Save changes':refund?'Put it back':'Subtract it';$('bback').textContent=refund?'Purchase instead':'Refund instead';picker('bcat','bt',buyKnown)}
+  const b=editBuy;$('bt').textContent=refund?(b?T('Edit refund'):T('Refund')):b?T('Edit purchase'):T('Log a purchase');
+  $('bgo').firstChild.textContent=b?T('Save changes'):refund?T('Put it back'):T('Subtract it');$('bback').textContent=refund?T('Purchase instead'):T('Refund instead');picker('bcat','bt',buyKnown)}
 // The typed amount as notes and coins, as large as fits above the keyboard. Only euros are drawn.
 function showCash(){
   const[d,box,amt]=[['dmove','vcash','vamt'],['dcarry','kcash'],['dbuy','cash','bamt']].map(x=>x.map($)).find(([d])=>d.open)||[];if(!cash||!d)return;
@@ -504,15 +522,15 @@ function showCash(){
 function sum(){
   const c=cats.find(c=>c.id===$('bcat').value),d=$('bdate').value||today(),same=!!c?.goal||d.slice(0,7)===month;
   $('bsum').hidden=!same||!c;$('bhint').hidden=same;
-  if(!same)$('bhint').textContent=`This comes out of the ${monName(d.slice(0,7))} envelope.`;
+  if(!same)$('bhint').textContent=T`This comes out of the ${monName(d.slice(0,7))} envelope.`;
   if(!c||!same)return;
   const l=c.goal?held(c,editBuy?.id,d.slice(0,7)):has(c,editBuy?.id),a=parse($('bamt').value)||0;
-  $('bsum').replaceChildren(...sumRows(l,refund?'This refund':'This purchase',refund?-a:a,c.goal&&'More than saved'))}
+  $('bsum').replaceChildren(...sumRows(l,refund?T('This refund'):T('This purchase'),refund?-a:a,c.goal&&T('More than saved')))}
 function sumRows(l,what,a,over){
   const r=l-a,row=(t,v,cls)=>{const d=el('div',cls);d.append(el('dt','',t),el('dd','',v));return d};
-  return[row('In envelope',money(l)),row(what,(a<0?'+ ':'− ')+money(Math.abs(a))),row(r<0?over||'Over budget':'Left after',money(Math.abs(r)),'r'+(r<0?' bad':''))]}
-function fail(id,t){$(id).hidden=!t;$(id).textContent=t||''}
-const why=e=>e?.kind==='unreadable'?'The budget saved in this browser cannot be read.':e?.code==='quota_exceeded'?'Storage is full. Delete old purchases, then save again.':'That was not saved. Check your connection and try again.';
+  return[row(T('In envelope'),money(l)),row(what,(a<0?'+ ':'− ')+money(Math.abs(a))),row(r<0?over||T('Over budget'):T('Left after'),money(Math.abs(r)),'r'+(r<0?' bad':''))]}
+function fail(id,t){$(id).hidden=!t;$(id).textContent=t?T(t):''}
+const why=e=>e?.kind==='unreadable'?T('The budget saved in this browser cannot be read.'):e?.code==='quota_exceeded'?T('Storage is full. Delete old purchases, then save again.'):T('That was not saved. Check your connection and try again.');
 // While a save runs the page behind stays as it is, then redraws once the dialog has closed, so the change is seen
 let saving=false;
 async function save(btn,err,fn){
@@ -524,31 +542,31 @@ const body=({id,...r})=>r;
 $('fbuy').onsubmit=async e=>{
   e.preventDefault();
   const cents=parse($('bamt').value),cat=$('bcat').value,date=dateTouched&&$('bdate').value||today();
-  if(!cents){fail('berr',`Enter an amount, such as ${plain(1250)}.`);$('bamt').focus();return}
+  if(!cents){fail('berr',T`Enter an amount, such as ${plain(1250)}.`);$('bamt').focus();return}
   const back=refund,d={cat,cents:back?-cents:cents,what:$('bwhat').value.trim(),date,month:date.slice(0,7),at:editBuy?.at||Date.now()};
   const id=editBuy?.id||base.buys.doc().id,isNew=!editBuy;
   if(await save($('bgo'),'berr',()=>buyDoc(id).set(d))){
     $('dbuy').close();if(d.month!==month)go(d.month);
-    if(isNew)toast(`${money(cents)} ${back?'put back into':'taken out of'} ${cats.find(c=>c.id===cat)?.name}`,()=>buyDoc(id).delete())}};
+    if(isNew)toast(back?T`${money(cents)} put back into ${nameOf(cat)}`:T`${money(cents)} taken out of ${nameOf(cat)}`,()=>buyDoc(id).delete())}};
 $('bback').onclick=()=>{refund=!refund;buyWords();sum();$('bamt').focus()};
-$('bdel').onclick=async()=>{const b=editBuy;if(await save($('bdel'),'berr',()=>buyDoc(b.id).delete())){$('dbuy').close();toast(b.cents<0?'Refund deleted':'Purchase deleted',()=>buyDoc(b.id).set(body(b)))}};
+$('bdel').onclick=async()=>{const b=editBuy;if(await save($('bdel'),'berr',()=>buyDoc(b.id).delete())){$('dbuy').close();toast(b.cents<0?T('Refund deleted'):T('Purchase deleted'),()=>buyDoc(b.id).set(body(b)))}};
 for(const i of['bamt','bcat','bdate'])$(i).addEventListener('input',()=>{fail('berr');if(i==='bdate')dateTouched=true;if(i==='bcat')whats();sum();showCash()});
 
 // ---- envelopes
 function openEnv(id,goal){
   const c=cats.find(c=>c.id===id);editEnv=c||null;armed(false);asGoal=goal=c?!!c.goal:!!goal;
-  $('et').textContent=(c?'Edit ':'New ')+(goal?'savings goal':'envelope');$('enl').textContent=goal?'What are you saving for?':'Category';$('eal').textContent=goal?'How much does it take?':'Monthly budget';
-  $('ename').placeholder=goal?'Holiday':'Groceries';$('ego').firstChild.textContent=c?'Save':goal?'Save goal':'Save envelope';$('edel').hidden=!c;
+  $('et').textContent=c?(goal?T('Edit savings goal'):T('Edit envelope')):goal?T('New savings goal'):T('New envelope');$('enl').textContent=goal?T('What are you saving for?'):T('Category');$('eal').textContent=goal?T('How much does it take?'):T('Monthly budget');
+  $('ename').placeholder=goal?T('Holiday'):T('Groceries');$('ego').firstChild.textContent=c?T('Save'):goal?T('Save goal'):T('Save envelope');$('edel').hidden=!c;
   // A goal that still holds money stays on the page, so there is nothing to close yet
-  $('eshut').hidden=!c||!c.closed&&goal&&held(c,null,'9999-12')>0;$('eshut').textContent=c?.closed?'Reopen':'Close it';
+  $('eshut').hidden=!c||!c.closed&&goal&&held(c,null,'9999-12')>0;$('eshut').textContent=c?.closed?T('Reopen'):T('Close it');
   $('ebyl').hidden=!goal;$('eby').value=c?.goal?.by||'';$('eby').min=thisMonth();
   $('ename').value=c?c.name:'';$('eamt').value=c?plain(goal?c.goal.cents:budget(c,month)):'';
-  $('ehint').textContent=c?.closed?`Closed from ${monName(c.closed)}. The months before keep everything.`:goal?'Keeps its money from month to month. Tap the envelope to put money in from another one. With a date it shows what to put in each month.':`Filled again every month, and you choose where the rest goes. Counts from ${monName(month)}${c?'; earlier months keep their old budget':''}.`;
+  $('ehint').textContent=c?.closed?T`Closed from ${monName(c.closed)}. The months before keep everything.`:goal?T('Keeps its money from month to month. Tap the envelope to put money in from another one. With a date it shows what to put in each month.'):T`Filled again every month, and you choose where the rest goes. Counts from ${monName(month)}${c?T('; earlier months keep their old budget'):''}.`;
   fail('eerr');envOver();$('denv').showModal();$(c?'eamt':'ename').focus()}
 // Says so while typing when the budgets together would be more than what comes in
 function envOver(){
   const inc=incomeIn(month),a=parse($('eamt').value)||0,all=shown().reduce((s,c)=>s+(c.id===editEnv?.id?0:budget(c,month)),a),on=!asGoal&&inc>0&&a>0&&all>inc;
-  $('eover').hidden=!on;$('eover').textContent=on?`Your budgets then add up to ${money(all,true)}, ${money(all-inc,true)} more than your income.`:''}
+  $('eover').hidden=!on;$('eover').textContent=on?T`Your budgets then add up to ${money(all,true)}, ${money(all-inc,true)} more than your income.`:''}
 $('eamt').addEventListener('input',envOver);
 let asGoal=false;
 const byOf=()=>/^\d{4}-\d\d$/.test($('eby').value)?{by:$('eby').value}:{};
@@ -556,8 +574,8 @@ const newCat=(name,cents,i,goal)=>({name,...(goal?{budgets:{},goal:{cents,since:
 $('fenv').onsubmit=async e=>{
   e.preventDefault();
   const name=$('ename').value.trim(),cents=parse($('eamt').value);
-  if(!name){fail('eerr',asGoal?'Name what you are saving for.':'Name the category.');$('ename').focus();return}
-  if(!cents){fail('eerr',asGoal?'Enter the amount to reach, such as 800.':'Enter a monthly budget, such as 400.');$('eamt').focus();return}
+  if(!name){fail('eerr',asGoal?T('Name what you are saving for.'):T('Name the category.'));$('ename').focus();return}
+  if(!cents){fail('eerr',asGoal?T('Enter the amount to reach, such as 800.'):T('Enter a monthly budget, such as 400.'));$('eamt').focus();return}
   const c=editEnv;
   const{by,...kept}=c?.goal||{};
   const d=c?.goal?{...body(c),name,goal:{...kept,cents,...byOf()}}:c?{...body(c),name,budgets:budget(c,month)===cents?c.budgets:{...c.budgets,[month]:cents}}:newCat(name,cents,0,asGoal);
@@ -565,30 +583,30 @@ $('fenv').onsubmit=async e=>{
 let arm=false;
 function armed(v){arm=v;$('edel').classList.toggle('bad',v)}
 $('edel').onclick=async()=>{
-  if(!arm){armed(true);const left=editEnv.goal?held(editEnv,null,'9999-12'):0;fail('eerr',left>0?`The ${money(left,true)} in it goes too. To keep using it, take it out first. Purchases made from it are deleted as well.`:editEnv.goal?'This deletes the goal with the purchases made from it. To keep them, close it instead.':'This deletes the envelope with its purchases and recurring costs, in every month. To keep them, close it instead.');return}
+  if(!arm){armed(true);const left=editEnv.goal?held(editEnv,null,'9999-12'):0;fail('eerr',left>0?T`The ${money(left,true)} in it goes too. To keep using it, take it out first. Purchases made from it are deleted as well.`:editEnv.goal?T('This deletes the goal with the purchases made from it. To keep them, close it instead.'):T('This deletes the envelope with its purchases and recurring costs, in every month. To keep them, close it instead.'));return}
   const c=editEnv,cut=costs.filter(r=>plan.withoutEnvelope(r,c.id)!==r);
   // What this envelope left to a savings goal stays there, so its amount is written down before the envelope goes
   const gave=book().carried.filter(v=>v.choice.cat===c.id&&v.to!==c.id);let gone=[];
   if(await save($('edel'),'eerr',async()=>{
     gone=(await base.buys.where('cat','==',c.id).get()).docs.map(d=>[d.id,d.data()]);
     await Promise.all(gone.map(([id])=>buyDoc(id).delete()));await Promise.all(cut.map(r=>putCost(r.id,plan.withoutEnvelope(r,c.id))));await Promise.all(gave.map(v=>putChoice({...v.choice,cents:v.cents})));await envDoc(c.id).delete()})){
-    $('denv').close();toast(c.name+' deleted',async()=>{await envDoc(c.id).set(body(c));await Promise.all(gone.map(([id,d])=>buyDoc(id).set(d)));await Promise.all(cut.map(r=>putCost(r.id,r)));await Promise.all(gave.map(v=>putChoice(v.choice)))})}};
+    $('denv').close();toast(T`${c.name} deleted`,async()=>{await envDoc(c.id).set(body(c));await Promise.all(gone.map(([id,d])=>buyDoc(id).set(d)));await Promise.all(cut.map(r=>putCost(r.id,r)));await Promise.all(gave.map(v=>putChoice(v.choice)))})}};
 
 // Closing keeps every month before the one on screen as it was. Its recurring costs stop with it.
 $('eshut').onclick=async()=>{
   const c=editEnv,{closed,...open}=body(c),stops=closed?[]:costs.filter(r=>plan.termIn(r,month)?.cat===c.id);
   if(!await save($('eshut'),'eerr',async()=>{await Promise.all(stops.map(r=>putCost(r.id,plan.stop(r,month))));await envDoc(c.id).set(closed?open:{...open,closed:month})}))return;
-  $('denv').close();toast(closed?c.name+' is open again':`${c.name} closed from ${long(month)}`,async()=>{await envDoc(c.id).set(body(c));await Promise.all(stops.map(r=>putCost(r.id,r)))})};
+  $('denv').close();toast(closed?T`${c.name} is open again`:T`${c.name} closed from ${long(month)}`,async()=>{await envDoc(c.id).set(body(c));await Promise.all(stops.map(r=>putCost(r.id,r)))})};
 
 // ---- the order of the envelopes: one step up or down swaps two neighbours. Savings goals keep their own row.
 function drawSort(){
   if(!$('dsort').open)return;
   const groups=[shown(),jars()],out=[];
   groups.forEach((list,g)=>{
-    if(g&&list.length)out.push(el('li','sep','Savings'));
+    if(g&&list.length)out.push(el('li','sep',T('Savings')));
     list.forEach((c,i)=>{
       const li=el('li'),up=el('button','','↑'),down=el('button','','↓');
-      up.setAttribute('aria-label',`Move ${c.name} up`);down.setAttribute('aria-label',`Move ${c.name} down`);
+      up.setAttribute('aria-label',T`Move ${c.name} up`);down.setAttribute('aria-label',T`Move ${c.name} down`);
       up.disabled=!i;down.disabled=i===list.length-1;up.onclick=()=>swap(c,list[i-1]);down.onclick=()=>swap(c,list[i+1]);
       li.append(el('span','',c.name),up,down);out.push(li)})});
   $('olist').replaceChildren(...out)}
@@ -602,42 +620,42 @@ $('sort').onclick=()=>{fail('oerr');$('dsort').showModal();drawSort()};
 function openInc(){
   const now=incomeIn(month);$('iamt').value=now?plain(now):'';$('idel').hidden=!now;
   const b=shown().reduce((s,c)=>s+budget(c,month),0);
-  $('ihint').textContent=`Counts from ${monName(month)}. Your budgets add up to ${money(b,true)}, and Cashwise tells you when that is more than comes in.`;
+  $('ihint').textContent=T`Counts from ${monName(month)}. Your budgets add up to ${money(b,true)}, and Cashwise tells you when that is more than comes in.`;
   fail('ierr');$('dinc').showModal();$('iamt').focus();$('iamt').select()}
 const putIncome=months=>base.income.set({months});
 $('finc').onsubmit=async e=>{
   e.preventDefault();const cents=parse($('iamt').value),was=income;
-  if(!cents){fail('ierr','Enter what comes in each month, such as 2400.');$('iamt').focus();return}
+  if(!cents){fail('ierr',T('Enter what comes in each month, such as 2400.'));$('iamt').focus();return}
   if(await save($('igo'),'ierr',()=>putIncome({...was,[month]:cents})))$('dinc').close()};
-$('idel').onclick=async()=>{const was=income;if(await save($('idel'),'ierr',()=>putIncome({...was,[month]:0}))){$('dinc').close();toast(`No income from ${long(month)}`,()=>putIncome(was))}};
+$('idel').onclick=async()=>{const was=income;if(await save($('idel'),'ierr',()=>putIncome({...was,[month]:0}))){$('dinc').close();toast(T`No income from ${long(month)}`,()=>putIncome(was))}};
 
 // ---- recurring costs: changes count from the month on screen, like budgets
 const putCost=(id,r)=>r?base.costs.doc(id).set(body(r)):base.costs.doc(id).delete();
 function openCost(id){
   const r=costs.find(r=>r.id===id),t=r&&plan.termIn(r,month);editCost=r||null;options($('ccat'),'',cats.filter(c=>!c.goal&&(!shut(c,month)||c.id===t?.cat)));
-  $('ct').textContent=r?'Edit recurring cost':'New recurring cost';$('cgo').firstChild.textContent=r?'Save changes':'Save recurring cost';$('cstop').hidden=!r;
+  $('ct').textContent=r?T('Edit recurring cost'):T('New recurring cost');$('cgo').firstChild.textContent=r?T('Save changes'):T('Save recurring cost');$('cstop').hidden=!r;
   $('camt').value=t?plain(t.total||t.cents):'';$('cwhat').value=r?r.what:'';$('cevery').value=t?.every||1;
   const cat=t?t.cat:shown()[0]?.id||$('ccat').value;if(cat)$('ccat').value=cat;picker('ccat','ct');
   fail('cerr');costSum();$('dcost').showModal();$('camt').focus()}
 function costSum(){
   const c=cats.find(c=>c.id===$('ccat').value),n=+$('cevery').value,all=parse($('camt').value)||0,a=n>1?plan.part(all,n):all,r=editCost;
-  $('cal').textContent=n>1?n===12?'Amount per year':'Amount per 3 months':'Amount per month';
+  $('cal').textContent=n>1?n===12?T('Amount per year'):T('Amount per 3 months'):T('Amount per month');
   // A cost that comes less often is set aside in monthly parts, so no month has to carry it alone
-  $('chint').textContent=(n>1?`${all?money(a)+' is':'A part is'} set aside every month, so the money is there when the bill comes. Do not log the bill as a purchase`:`Comes out every month, from ${monName(month)}${r?'; earlier months keep the old amount':''}`)+'.';
-  $('csum').hidden=!c;if(c)$('csum').replaceChildren(...sumRows(has(c,editCost?.id),n>1?'Each month':'This cost',a));
+  $('chint').textContent=(n>1?(all?T`${money(a)} is set aside every month, so the money is there when the bill comes. Do not log the bill as a purchase`:T('A part is set aside every month, so the money is there when the bill comes. Do not log the bill as a purchase')):T`Comes out every month, from ${monName(month)}${r?T('; earlier months keep the old amount'):''}`)+'.';
+  $('csum').hidden=!c;if(c)$('csum').replaceChildren(...sumRows(has(c,editCost?.id),n>1?T('Each month'):T('This cost'),a));
   const twice=!editCost&&buys.some(b=>b.cat===c?.id&&b.cents===a);
-  $('ctwice').hidden=!twice;$('ctwice').textContent=twice?`A purchase of ${money(a)} is already logged in this envelope this month. If it is the same cost, delete that purchase, or it counts twice.`:''}
+  $('ctwice').hidden=!twice;$('ctwice').textContent=twice?T`A purchase of ${money(a)} is already logged in this envelope this month. If it is the same cost, delete that purchase, or it counts twice.`:''}
 for(const i of['camt','cwhat','ccat','cevery'])$(i).addEventListener('input',()=>{fail('cerr');costSum()});
 $('fcost').onsubmit=async e=>{
   e.preventDefault();
   const cents=parse($('camt').value),what=$('cwhat').value.trim(),cat=$('ccat').value,r=editCost;
-  if(!cents){fail('cerr','Enter a monthly amount, such as 850.');$('camt').focus();return}
-  if(!what){fail('cerr','Name the cost, such as Rent.');$('cwhat').focus();return}
+  if(!cents){fail('cerr',T('Enter a monthly amount, such as 850.'));$('camt').focus();return}
+  if(!what){fail('cerr',T('Name the cost, such as Rent.'));$('cwhat').focus();return}
   const term=plan.spread(cat,cents,+$('cevery').value),d=r?{...plan.change(r,month,term),what}:{what,at:Date.now(),terms:{[month]:term}};
   if(await save($('cgo'),'cerr',()=>putCost(r?.id||base.costs.doc().id,d)))$('dcost').close()};
 $('cstop').onclick=async()=>{
   const r=editCost,next=plan.stop(r,month);
-  if(await save($('cstop'),'cerr',()=>putCost(r.id,next))){$('dcost').close();toast(next?`${r.what} stops from ${monName(month)}`:r.what+' deleted',()=>putCost(r.id,r))}};
+  if(await save($('cstop'),'cerr',()=>putCost(r.id,next))){$('dcost').close();toast(next?T`${r.what} stops from ${monName(month)}`:T`${r.what} deleted`,()=>putCost(r.id,r))}};
 
 // ---- moving money. The window opens from one envelope, so it only asks for the other one
 let move=null;
@@ -653,20 +671,20 @@ function openMove(id,out=false,edit=null){
   const lack=c&&!c.goal&&!out&&!edit?-free(c):0;
   turn(out);if(edit)$('vcat').value=edit.from;
   const from=ends()[0];$('vamt').value=edit?plain(edit.cents):lack>0&&from?plain(Math.min(lack,free(from))):'';
-  $('vdel').hidden=!edit;$('vgo').firstChild.textContent=edit?'Save changes':'Move it';$('vgo').hidden=$('vpick').hidden=move.lone;$('vamt').disabled=move.lone;
+  $('vdel').hidden=!edit;$('vgo').firstChild.textContent=edit?T('Save changes'):T('Move it');$('vgo').hidden=$('vpick').hidden=move.lone;$('vamt').disabled=move.lone;
   moveSum();$('dmove').showModal();showCash();if(!move.lone){$('vamt').focus();$('vamt').select()}}
 function turn(out){
   move.out=out;const c=cats.find(c=>c.id===move.id),from=move.edit?.from;
   const list=others(move.id).filter(o=>out||o.id===from||free(o)>0);
   if(!out)list.sort((a,b)=>!!a.goal-!!b.goal||free(b)-free(a));else list.sort((a,b)=>Math.min(0,has(a))-Math.min(0,has(b)));
-  $('vt').textContent=(out?'Take out of ':'Put into ')+(c?.name||'deleted envelope');
-  $('vcat').replaceChildren(...list.map(o=>new Option(`${out?'Into':'From'} ${o.name}, ${money(Math.abs(has(o)),true)} ${has(o)<0?'over':o.goal?'saved':'left'}`,o.id)));
-  $('vturn').textContent=out?'Put in instead':'Take out instead';$('vturn').hidden=!!move.edit||!c||(out?!others(move.id).some(o=>free(o)>0):free(c)<=0||!others(move.id).length);
-  fail('verr',list.length||move.lone?'':out?'There is no other envelope to put it in.':'No other envelope has money left.');$('vpick').hidden=$('vgo').disabled=!list.length}
+  const known=c?.name||T('deleted envelope');$('vt').textContent=out?T`Take out of ${known}`:T`Put into ${known}`;
+  $('vcat').replaceChildren(...list.map(o=>new Option(`${out?T('Into'):T('From')} ${o.name}, ${money(Math.abs(has(o)),true)} ${has(o)<0?T('over'):o.goal?T('saved'):T('left')}`,o.id)));
+  $('vturn').textContent=out?T('Put in instead'):T('Take out instead');$('vturn').hidden=!!move.edit||!c||(out?!others(move.id).some(o=>free(o)>0):free(c)<=0||!others(move.id).length);
+  fail('verr',list.length||move.lone?'':out?T('There is no other envelope to put it in.'):T('No other envelope has money left.'));$('vpick').hidden=$('vgo').disabled=!list.length}
 function moveSum(){
   const[from,to]=ends(),a=parse($('vamt').value)||0;
   $('vsum').hidden=!from||!to||move.lone;$('vhint').hidden=!move.lone;
-  if(move.lone){$('vhint').textContent='One of these envelopes was deleted. Deleting the move undoes it in the other one.';return}
+  if(move.lone){$('vhint').textContent=T('One of these envelopes was deleted. Deleting the move undoes it in the other one.');return}
   if(!from||!to)return;
   // As if not moved yet, so that editing a move shows both envelopes before and after it
   const e=move.edit,was=c=>has(c)+(e?(c.id===e.from?e.cents:0)-(c.id===e.to?e.cents:0):0);
@@ -675,18 +693,18 @@ function moveSum(){
   // What it costs: the daily amount of the envelope the money comes out of
   const pace=n=>month===thisMonth()&&!from.goal?plan.pace({budget:n+spent(from.id),fixed:fixed(from.id),spent:bought(from.id)},today()):null;
   const p=a&&a<=free(from)?pace(left):null,q=p&&pace(was(from));
-  if(p&&q){$('vhint').hidden=false;$('vhint').textContent=`${from.name}: ${daily(p.perDay)} a day instead of ${daily(q.perDay)}`}}
+  if(p&&q){$('vhint').hidden=false;$('vhint').textContent=T`${from.name}: ${daily(p.perDay)} a day instead of ${daily(q.perDay)}`}}
 for(const i of['vamt','vcat'])$(i).addEventListener('input',()=>{fail('verr');moveSum();showCash()});
 $('vturn').onclick=()=>{turn(!move.out);moveSum();showCash();$('vamt').focus()};
 $('fmove').onsubmit=async e=>{
   e.preventDefault();if(move.lone)return;
   const cents=parse($('vamt').value),[from,to]=ends(),old=move.edit;if(!from||!to)return;
-  if(!cents){fail('verr',`Enter an amount, such as ${plain(2000)}.`);$('vamt').focus();return}
-  if(cents>free(from)){fail('verr',`There is only ${money(Math.max(0,free(from)),true)} to take out of ${from.name}.`);$('vamt').focus();return}
+  if(!cents){fail('verr',T`Enter an amount, such as ${plain(2000)}.`);$('vamt').focus();return}
+  if(cents>free(from)){fail('verr',T`There is only ${money(Math.max(0,free(from)),true)} to take out of ${from.name}.`);$('vamt').focus();return}
   const id=old?.id||base.moves.doc().id,v={from:from.id,to:to.id,cents,month:old?.month||month,at:old?.at||Date.now()};
   if(await save($('vgo'),'verr',()=>putMove(id,v))){
-    $('dmove').close();toast(`${money(cents,true)} moved from ${from.name} to ${to.name}`,()=>old?putMove(id,old):base.moves.doc(id).delete())}};
-$('vdel').onclick=async()=>{const v=move.edit;if(await save($('vdel'),'verr',()=>base.moves.doc(v.id).delete())){$('dmove').close();toast('Move deleted',()=>putMove(v.id,v))}};
+    $('dmove').close();toast(T`${money(cents,true)} moved from ${from.name} to ${to.name}`,()=>old?putMove(id,old):base.moves.doc(id).delete())}};
+$('vdel').onclick=async()=>{const v=move.edit;if(await save($('vdel'),'verr',()=>base.moves.doc(v.id).delete())){$('dmove').close();toast(T('Move deleted'),()=>putMove(v.id,v))}};
 
 // ---- a new month: what was left in each envelope stays in it or goes to a savings goal
 let carry=null;
@@ -696,7 +714,8 @@ function drawRest(){
   const list=month===thisMonth()?book().waiting(month):[];$('rest').hidden=!list.length;if(!list.length)return;
   const same=list.every(w=>w.month===list[0].month),names=[...new Set(list.map(w=>w.cat))].map(nameOf);
   $('left0').textContent=money(list.reduce((s,w)=>s+w.cents,0));
-  $('lsay').textContent=`left over from ${same?long(list[0].month):'earlier months'} in ${names.length>2?names.length+' envelopes':names.join(' and ')}`}
+  const where=names.length>2?T`${names.length} envelopes`:names.join(T(' and '));
+  $('lsay').textContent=same?T`left over from ${long(list[0].month)} in ${where}`:T`left over from earlier months in ${where}`}
 // One envelope after the other, or only the one whose choice is being changed
 function openCarry(edit){carry={edit:edit||null,done:[],cents:0};nextCarry()}
 function nextCarry(){
@@ -704,16 +723,16 @@ function nextCarry(){
   if(!w||e&&carry.done.length){$('dcarry').close();return}
   Object.assign(carry,{at:Date.now(),cat:w.cat,month:w.month,cents:w.cents,more:e?0:list.length-1});
   const goals=cats.filter(c=>c.goal),v=$('kgoal').value;
-  $('kgoal').replaceChildren(...goals.map(g=>new Option(`${g.name}, ${money(held(g),true)} saved`,g.id)));
+  $('kgoal').replaceChildren(...goals.map(g=>new Option(T`${g.name}, ${money(held(g),true)} saved`,g.id)));
   $('kgoal').value=goals.some(g=>g.id===e?.to)?e.to:goals.some(g=>g.id===v)?v:goals[0]?.id||'';$('kpick').hidden=goals.length<2;
-  $('klater').textContent=e?'Cancel':'Later';fail('kerr');carrySum();if(!$('dcarry').open)$('dcarry').showModal();showCash()}
+  $('klater').textContent=e?T('Cancel'):T('Later');fail('kerr');carrySum();if(!$('dcarry').open)$('dcarry').showModal();showCash()}
 function carrySum(){
   const c=cats.find(c=>c.id===carry.cat),g=cats.find(c=>c.id===$('kgoal').value),e=carry.edit,a=carry.cents;if(!c)return;
-  const then=cr.monthAfter(carry.month),row=(t,n)=>{const d=el('div'),v=el('dd','',n===null?'None yet':money(n,true)+' → ');if(n!==null)v.append(el('span','r',money(n+a,true)));d.append(el('dt','',t),v);return d};
-  $('kt').textContent='Left in '+c.name;$('kamt').textContent=money(a,true);
-  $('kwhen').textContent=`From ${long(carry.month)}.`+(e?e.to===c.id?' It stays in this envelope now.':` It is in ${nameOf(e.to)} now.`:carry.more?` ${carry.more} more after this.`:'');
-  $('ksum').replaceChildren(row(c.name,book().left(c,then)-(e?.to===c.id?a:0)),row(g?g.name:'Savings goal',g?held(g)-(e?.to===g.id?a:0):null));
-  $('ksave').firstChild.textContent=g?'Save it':'New goal';
+  const then=cr.monthAfter(carry.month),row=(t,n)=>{const d=el('div'),v=el('dd','',n===null?T('None yet'):money(n,true)+' → ');if(n!==null)v.append(el('span','r',money(n+a,true)));d.append(el('dt','',t),v);return d};
+  $('kt').textContent=T`Left in ${c.name}`;$('kamt').textContent=money(a,true);
+  $('kwhen').textContent=T`From ${long(carry.month)}.`+(e?e.to===c.id?T(' It stays in this envelope now.'):T` It is in ${nameOf(e.to)} now.`:carry.more?T` ${carry.more} more after this.`:'');
+  $('ksum').replaceChildren(row(c.name,book().left(c,then)-(e?.to===c.id?a:0)),row(g?g.name:T('Savings goal'),g?held(g)-(e?.to===g.id?a:0):null));
+  $('ksave').firstChild.textContent=g?T('Save it'):T('New goal');
   $('kkeep').disabled=e?.to===c.id;$('ksave').disabled=!!g&&e?.to===g.id}
 async function decide(btn,to){
   // A double tap must not decide about the next envelope as well
@@ -732,19 +751,19 @@ $('fcarry').onsubmit=e=>e.preventDefault();
 $('dcarry').addEventListener('close',()=>{
   const done=carry.done;if(carry.back||!done.length)return;
   const sumOf=kept=>done.reduce((s,d)=>s+(d.kept===kept?d.cents:0),0),kept=sumOf(true),put=sumOf(false);
-  toast([kept&&money(kept,true)+' kept',put&&money(put,true)+' saved'].filter(Boolean).join(', '),()=>Promise.all(done.map(d=>d.old?putChoice(d.old):base.choices.doc(d.id).delete())))});
+  toast([kept&&T`${money(kept,true)} kept`,put&&T`${money(put,true)} saved`].filter(Boolean).join(', '),()=>Promise.all(done.map(d=>d.old?putChoice(d.old):base.choices.doc(d.id).delete())))});
 
 // ---- first visit
 function addRow(name=''){
   const r=el('div','row'),n=el('input'),a=el('input'),i=rowsN++;
-  n.id='sn'+i;a.id='sa'+i;n.value=name;n.maxLength=40;n.placeholder='Category';a.placeholder='Per month';a.inputMode='decimal';a.autocomplete=n.autocomplete='off';
-  n.setAttribute('aria-label','Category '+(i+1));a.setAttribute('aria-label','Monthly budget '+(i+1));r.append(n,a);$('rows').append(r);return n}
+  n.id='sn'+i;a.id='sa'+i;n.value=name;n.maxLength=40;n.placeholder=T('Category');a.placeholder=T('Per month');a.inputMode='decimal';a.autocomplete=n.autocomplete='off';
+  n.setAttribute('aria-label',T`Category ${i+1}`);a.setAttribute('aria-label',T`Monthly budget ${i+1}`);r.append(n,a);$('rows').append(r);return n}
 $('more').onclick=()=>addRow().focus();
 $('setup').onsubmit=async e=>{
   e.preventDefault();const list=[];
   for(let i=0;i<rowsN;i++){const n=$('sn'+i).value.trim(),t=$('sa'+i).value.trim(),c=parse(t);if(!t)continue;
-    if(!n||!c){fail('serr',n?`Check the amount for ${n}.`:'Name the category for '+t+'.');return}list.push([n,c])}
-  if(!list.length){fail('serr','Enter a monthly amount for at least one category.');$('sa0').focus();return}
+    if(!n||!c){fail('serr',n?T`Check the amount for ${n}.`:T`Name the category for ${t}.`);return}list.push([n,c])}
+  if(!list.length){fail('serr',T('Enter a monthly amount for at least one category.'));$('sa0').focus();return}
   const ids=list.map(()=>base.cats.doc().id),docs=list.map(([n,c],i)=>newCat(n,c,i));
   if(await save($('sgo'),'serr',()=>Promise.all(docs.map((d,i)=>envDoc(ids[i]).set(d)))))rowsN=0,$('rows').replaceChildren()};
 
@@ -806,17 +825,19 @@ let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide){wide=in
 // The part of the page the keyboard leaves visible; not followed while zoomed in
 const vv=window.visualViewport,seen=()=>{if(vv.scale>1.01)return;const s=document.documentElement.style;s.setProperty('--top',vv.offsetTop+'px');s.setProperty('--seen',vv.height+'px');showCash()};
 if(vv){vv.addEventListener('resize',seen);vv.addEventListener('scroll',seen);seen()}
-function toast(t,fn,word='Undo'){clearTimeout(toastT);undo=fn;$('ttext').textContent=t;$('tundo').textContent=word;$('tundo').hidden=!fn;$('toast').hidden=false;toastT=setTimeout(()=>$('toast').hidden=true,8000)}
+function toast(t,fn,word='Undo'){clearTimeout(toastT);undo=fn;$('ttext').textContent=T(t);$('tundo').textContent=T(word);$('tundo').hidden=!fn;$('toast').hidden=false;toastT=setTimeout(()=>$('toast').hidden=true,8000)}
 $('tundo').onclick=async()=>{const f=undo;undo=null;$('toast').hidden=true;if(f)try{await f()}catch(e){toast(why(e))}};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.querySelectorAll('dialog').forEach(d=>d.onmousedown=e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
-$('more').onclick=()=>{const on=$('facts').parentNode.classList.toggle('open');$('more').textContent=on?'Less':'More';$('more').setAttribute('aria-expanded',on)};
+$('more').onclick=()=>{const on=$('facts').parentNode.classList.toggle('open');$('more').textContent=on?T('Less'):T('More');$('more').setAttribute('aria-expanded',on)};
 $('log').onclick=()=>openBuy();$('new').onclick=()=>openEnv();$('newcost').onclick=()=>openCost();$('newgoal').onclick=()=>openEnv(null,true);$('newinc').onclick=()=>openInc();
 $('q').oninput=$('fcat').onchange=drawBuys;
 const moved=(m,n)=>{const d=asDate(m);d.setMonth(d.getMonth()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)},nextMonth=m=>moved(m,1);
 const shift=n=>go(moved(month,n));
 $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('today').onclick=()=>go(thisMonth());
 function go(m){month=m;buys=inMonth(m);draw()}
+$('lng').replaceChildren(...Object.entries(LANGS).map(([k,n])=>new Option(n,k)));$('lng').value=lang;
+$('lng').onchange=()=>{try{localStorage.setItem('cashwise:lang',$('lng').value)}catch{}location.reload()};
 $('cur').replaceChildren(...CURS.map(c=>new Option(c,c)));$('cur').value=cur;
 $('cur').onchange=async()=>{cur=$('cur').value;draw();if(base)try{await base.set.set({currency:cur})}catch(e){toast(why(e))}};
 
@@ -826,16 +847,16 @@ document.addEventListener('visibilitychange',()=>{
   const was=day.slice(0,7);day=d;if(month===was&&was!==thisMonth()&&!document.querySelector('dialog[open]'))go(thisMonth());else draw()});
 
 // ---- saved data, private to the viewer
-const say=t=>{$('msg').hidden=!t;$('msg').textContent=t||''};
-const dead=()=>{clearTimeout(slow);say('The connection to your saved budget was lost. Reopen this page to carry on.')};
-let slow=setTimeout(()=>say('Your saved budget is taking a while to load. Still trying.'),10000);
+const say=t=>{$('msg').hidden=!t;$('msg').textContent=t?T(t):''};
+const dead=()=>{clearTimeout(slow);say(T('The connection to your saved budget was lost. Reopen this page to carry on.'))};
+let slow=setTimeout(()=>say(T('Your saved budget is taking a while to load. Still trying.')),10000);
 const fresh=s=>{if(!s.metadata.fromCache){clearTimeout(slow);say('')}};
 const rows=s=>s.docs.map(d=>({...d.data(),id:d.id}));
 async function connect(){
   [plan,mv,cr,cash,rev]=await Promise.all([import('./plan.js'),import('./moves.js'),import('./carry.js'),import('./cash.js').catch(()=>null),import('./review.js').catch(()=>null)]);
   if(!window.claude?.use)return openHere();
   const user=await window.claude?.use?.('user'),db=await window.claude?.use?.('db'),id=await user?.id();
-  if(!db||!id){clearTimeout(slow);$('sub').textContent='';say('Your budget can only be saved when you are signed in to Claude. Sign in, then reopen this page.');return}
+  if(!db||!id){clearTimeout(slow);$('sub').textContent='';say(T('Your budget can only be saved when you are signed in to Claude. Sign in, then reopen this page.'));return}
   const p='data/users/'+id;
   watch({cats:db.collection(p+'/lists/envelopes'),buys:db.collection(p+'/lists/purchases'),costs:db.collection(p+'/lists/recurring'),moves:db.collection(p+'/lists/moves'),choices:db.collection(p+'/lists/carry'),set:db.doc(p+'/settings'),income:db.doc(p+'/income')})}
 function watch(b){
@@ -851,21 +872,21 @@ function watch(b){
 // ---- outside Claude: saved in this browser, and the same on every device through Dropbox (sync.js)
 async function openHere(){
   const{open,parseFile}=await import('./sync.js');
-  const time=t=>new Date(t).toLocaleString('en',{...(new Date(t).toDateString()===new Date().toDateString()?{}:{day:'numeric',month:'short'}),hour:'2-digit',minute:'2-digit'});
+  const time=t=>new Date(t).toLocaleString(lang,{...(new Date(t).toDateString()===new Date().toDateString()?{}:{day:'numeric',month:'short'}),hour:'2-digit',minute:'2-digit'});
   const sync=open({onNotice:t=>toast(t),onState(s){
-    const last=s.syncedAt?'Last synced '+time(s.syncedAt)+'.':'Not synced yet.';
+    const last=s.syncedAt?T`Last synced ${time(s.syncedAt)}.`:T('Not synced yet.');
     $('drop').hidden=false;$('have').hidden=s.connected;
-    $('drop').textContent=!s.connected?'Sync with Dropbox':s.syncing?'Syncing…':s.error?'Dropbox: not synced':'Synced with Dropbox';
+    $('drop').textContent=!s.connected?T('Sync with Dropbox'):s.syncing?T('Syncing…'):s.error?T('Dropbox: not synced'):T('Synced with Dropbox');
     $('drop').classList.toggle('bad',s.connected&&!!s.error);
-    $('dstate').textContent=!s.connected?'You sign in on dropbox.com once and come straight back. Budgets from both sides are combined.':s.syncing?'Syncing…':s.error?s.message+' '+last:last;
+    $('dstate').textContent=!s.connected?T('You sign in on dropbox.com once and come straight back. Budgets from both sides are combined.'):s.syncing?T('Syncing…'):s.error?T(s.message)+' '+last:last;
     const again=!s.connected||s.error==='auth';
-    $('dgo').firstChild.textContent=again?'Connect Dropbox':'Sync now';$('dgo').disabled=s.connected&&s.syncing;$('doff').hidden=!s.connected;
+    $('dgo').firstChild.textContent=again?T('Connect Dropbox'):T('Sync now');$('dgo').disabled=s.connected&&s.syncing;$('doff').hidden=!s.connected;
     $('dgo').onclick=again?()=>sync.connect().catch(e=>toast(why(e))):()=>sync.sync()}});
   $('drop').onclick=()=>$('ddrop').showModal();$('have').onclick=()=>sync.connect().catch(e=>toast(why(e)));
-  $('doff').onclick=async()=>{$('ddrop').close();await sync.disconnect();toast('Dropbox disconnected. Your budget stays here and in Dropbox.')};
+  $('doff').onclick=async()=>{$('ddrop').close();await sync.disconnect();toast(T('Dropbox disconnected. Your budget stays here and in Dropbox.'))};
   const db=sync.store;watch({cats:db.collection('envelopes'),buys:db.collection('purchases'),costs:db.collection('recurring'),moves:db.collection('moves'),choices:db.collection('carry'),set:db.collection('settings').doc('main'),income:db.collection('settings').doc('income')});
   // ---- backup: the whole budget as one file, and the purchases as a table for a spreadsheet
-  const stamp=()=>today(),note=t=>{$('kbsay').hidden=!t;$('kbsay').textContent=t||''};
+  const stamp=()=>today(),note=t=>{$('kbsay').hidden=!t;$('kbsay').textContent=t?T(t):''};
   // A phone gets its share sheet ("Save to Files"), a computer a download
   async function give(name,text,type){
     const file=new File([text],name,{type});
@@ -877,14 +898,14 @@ async function openHere(){
   $('kbcsv').onclick=()=>{
     const sep=comma?';':',',cell=v=>v.includes(sep)||/["\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
     const lines=[...all].sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at).map(b=>[b.date,nameOf(b.cat),b.what,plain(b.cents)].map(cell).join(sep));
-    give(`cashwise-purchases-${stamp()}.csv`,'\ufeff'+['Date','Envelope','What','Amount'].join(sep)+'\r\n'+lines.join('\r\n')+'\r\n','text/csv').catch(e=>note(why(e)))};
+    give(`cashwise-purchases-${stamp()}.csv`,'\ufeff'+['Date','Envelope','What','Amount'].map(T).join(sep)+'\r\n'+lines.join('\r\n')+'\r\n','text/csv').catch(e=>note(why(e)))};
   $('kbload').onclick=()=>$('kbfile').click();
   $('kbfile').onchange=async()=>{
     const f=$('kbfile').files[0];$('kbfile').value='';if(!f)return;
-    try{const had=count();db.adopt(parseFile(await f.text()));const n=count()-had;sync.sync();note(n>0?`Restored. ${n} ${n===1?'entry was':'entries were'} missing here.`:'Everything in that file is already here.')}
-    catch(e){note(e?.kind==='unreadable'?'That file is not a Cashwise backup.':why(e))}};
+    try{const had=count();db.adopt(parseFile(await f.text()));const n=count()-had;sync.sync();note(n>0?T`Restored. ${n} ${n===1?T('entry was'):T('entries were')} missing here.`:T('Everything in that file is already here.'))}
+    catch(e){note(e?.kind==='unreadable'?T('That file is not a Cashwise backup.'):why(e))}};
   navigator.serviceWorker?.register('sw.js').catch(()=>{});
-  navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='cashwise-updated')toast('A new version of Cashwise is ready.',()=>location.reload(),'Reload')})}
+  navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='cashwise-updated')toast(T('A new version of Cashwise is ready.'),()=>location.reload(),T('Reload'))})}
 
 // ---- opened at …#purchase, the app starts in the purchase window (the shortcut in the manifest)
 function straight(){
@@ -900,6 +921,7 @@ function restore(){
   if(!cats.length){(h.setup||[]).forEach(([n,a],i)=>{if(i>=rowsN)addRow();$('sn'+i).value=n;$('sa'+i).value=a});return}
   if(h.dlg==='buy')openBuy(h.buy);else if(h.dlg==='env')openEnv(h.env,h.goal);else return;
   FIELDS.forEach((i,k)=>$(i).value=h.f[k]);dateTouched=h.touched;if(h.dlg==='buy')sum()}
+speak();
 const start=d=>{if(d?.month){typed=d;month=d.month}draw();connect().catch(dead)};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }</script>

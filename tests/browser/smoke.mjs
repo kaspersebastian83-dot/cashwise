@@ -18,12 +18,13 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const URL_=`http://127.0.0.1:${server.address().port}/`;
 const browser=await chromium.launch();
 const problems=[];
-async function open(device,{data=sample(),locale='de-DE',hash=''}={}){
+async function open(device,{data=sample(),locale='de-DE',hash='',lang='en'}={}){
   const context=await browser.newContext({...device,locale,timezoneId:'Europe/Berlin',serviceWorkers:'block',acceptDownloads:true});
   const page=await context.newPage();
   await page.clock.install({time:new Date(NOW)});
   page.on('pageerror',e=>problems.push('Error on the page: '+e.message));
   page.on('console',m=>{if(m.type()==='error')problems.push('Console: '+m.text())});
+  await page.addInitScript(l=>{if(!localStorage.getItem('cashwise:lang'))localStorage.setItem('cashwise:lang',l)},lang);
   if(data)await page.addInitScript(d=>{if(!localStorage.getItem('cashwise:data:v1'))localStorage.setItem('cashwise:data:v1',d)},JSON.stringify(data));
   await page.goto(URL_+hash);await page.waitForSelector(data?'#envs .env':'#rows input');
   return page}
@@ -180,6 +181,19 @@ step('the first visit offers the starting categories',async()=>{
   assert.equal(await page.locator('#rows .row').count(),6);
   await page.fill('#sa0','400');await page.click('#sgo');await page.waitForSelector('#envs .env');
   assert.equal(await page.locator('#envs .env').count(),1);
+  await page.context().close()});
+
+step('German shows German texts, and the language can be switched',async()=>{
+  const page=await open('iPhone 13',{lang:'de'});
+  assert.equal(await page.locator('#log').innerText(),'Ausgabe eintragen');
+  assert.match(await page.locator('#sub').innerText(),/zum Ausgeben in Februar/);
+  await page.locator('#envs .tap').first().click();
+  assert.equal(await page.locator('#bt').innerText(),'Ausgabe in Groceries');
+  assert.ok((await page.locator('#dbuy').boundingBox()).height<=460);
+  await page.fill('#bamt','12,50');await page.click('#bgo');
+  assert.match(await page.locator('#toast').innerText(),/Rückgängig/);
+  assert.equal(await page.evaluate(()=>document.body.innerText.match(/\b(Cancel|Undo|Edit|left of|purchase|envelope)\b/i)),null);
+  await page.selectOption('#lng','en');await page.waitForFunction(()=>document.querySelector('#log')?.innerText==='Log a purchase');
   await page.context().close()});
 
 let failed=0;
