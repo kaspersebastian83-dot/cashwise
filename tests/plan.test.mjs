@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {termIn,change,stop,withoutEnvelope,pace} from '../plan.js';
+import {termIn,change,stop,withoutEnvelope,pace,part,spread} from '../plan.js';
 
 const rent={what:'Rent',at:1,terms:{'2027-01':{cat:'home',cents:90000}}};
 
@@ -48,4 +48,27 @@ test('spending well ahead of the month warns, with the smaller amount per day',(
 });
 test('no pace when over budget or when only recurring costs come out',()=>{
   assert.equal(at('2027-01-12',31001),null);assert.equal(at('2027-01-12',0,{fixed:31000}),null);
+});
+
+test('a yearly cost is set aside in twelve parts that add up exactly, round after round',()=>{
+  const cost={what:'Insurance',terms:{'2027-03':spread('home',25000,12)}};
+  assert.equal(termIn(cost,'2027-02'),null);
+  const months=['2027-03','2027-04','2027-05','2027-06','2027-07','2027-08','2027-09','2027-10','2027-11','2027-12','2028-01','2028-02'];
+  const parts=months.map(m=>termIn(cost,m).cents);
+  assert.equal(parts.reduce((a,b)=>a+b),25000);
+  assert.ok(parts.every(p=>p===2083||p===2084));
+  assert.equal(termIn(cost,'2028-03').cents,parts[0],'the next round starts the same way');
+  assert.equal(cost.terms['2027-03'].cents,2083,'an older version takes the rounded-down part');
+});
+test('a quarterly cost comes in three parts, and a monthly one stays as it was',()=>{
+  assert.deepEqual([0,1,2].map(i=>part(1000,3,i)),[333,333,334]);
+  assert.deepEqual(spread('home',8500,1),{cat:'home',cents:8500});
+});
+test('changing only how often a cost comes starts a new term, and saving it unchanged does not',()=>{
+  const cost={what:'Fee',terms:{'2027-01':{cat:'home',cents:1200}}};
+  assert.equal(change(cost,'2027-02',{cat:'home',cents:1200}),cost);
+  const yearly=change(cost,'2027-02',spread('home',1200,12));
+  assert.equal(termIn(yearly,'2027-01').cents,1200);assert.equal(termIn(yearly,'2027-02').cents,100);
+  assert.equal(change(yearly,'2027-05',spread('home',1200,12)),yearly);
+  assert.equal(termIn(stop(yearly,'2027-06'),'2027-06'),null);
 });
