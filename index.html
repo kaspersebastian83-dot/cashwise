@@ -27,12 +27,12 @@ nav .pill:first-child{grid-column:2}#today{justify-self:start}
 .pill b{font-weight:400;min-width:7.6em;text-align:center}
 main{max-width:1120px;margin:auto;padding:0 max(4vw,16px) 64px}
 .hero{display:grid;grid-template:"card facts" 1fr "card acts" auto/minmax(0,440px) minmax(0,290px);justify-content:space-between;gap:0 48px;padding:56px 0 64px}
-.card{grid-area:card;position:relative;isolation:isolate;aspect-ratio:1.586;display:grid;grid-template:auto auto 1fr/1fr auto;padding:20px 24px}
-.card::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:26px;background:linear-gradient(#e4e4ebe6 20%,#e4e4eb00 60%),var(--chrome) 30% 40%/640px}
+.card{grid-area:card;position:relative;isolation:isolate;aspect-ratio:1.586;display:grid;grid-template:auto auto 1fr/1fr auto;padding:20px 24px;border-radius:18px;box-shadow:0 1px 2px #0000001f,0 8px 22px #0000001f}
+.card::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:linear-gradient(#e4e4ebe6 20%,#e4e4eb00 60%),var(--chrome) 30% 40%/640px}
 .card.live::before{content:none}
-.card canvas{position:absolute;z-index:-1;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);pointer-events:none}
+.card canvas{position:absolute;z-index:-1;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none}
 .chip{width:44px;height:33px;margin-top:16px;grid-column:1/-1}
-.say{grid-column:1/-1;align-self:end;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 14px;margin:0 -8px -4px;padding:9px 16px 10px;border-radius:14px;background:#ffffffe0}
+.say{grid-column:1/-1;align-self:end;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 14px;margin:0 -8px -4px;padding:9px 16px 10px;border-radius:10px;background:#ffffffe0}
 .say .sub{color:#5c5c58}
 #total{font-size:24px;line-height:1.25}
 .sub{margin:0;color:var(--soft);text-wrap:pretty}
@@ -423,7 +423,7 @@ $('setup').onsubmit=async e=>{
   x.putImageData(im,0,0);document.documentElement.style.setProperty('--chrome',`url(${c.toDataURL('image/jpeg',.9)})`)}
 
 // ---- the card: slow liquid chrome in WebGL. Without WebGL it keeps the still texture above
-{const card=$('card'),cv=$('metal'),gl=cv.getContext('webgl',{premultipliedAlpha:true,antialias:false});
+{const card=$('card'),cv=$('metal'),gl=cv.getContext('webgl',{alpha:false,antialias:false});
 const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FS=`precision highp float;uniform vec2 size;uniform float px,t;
 // One sweep of the metal: dark swells to white, a thin dark line, white again, then falls to dark
@@ -431,10 +431,9 @@ float band(float x){x=fract(x);
   float v=smoothstep(-.12,.5,x);v*=1.-.8*smoothstep(.755,.775,x)*(1.-smoothstep(.79,.835,x));
   return v*(1.-smoothstep(.86,.98,x));}
 void main(){
-  vec2 half_=size*.5-14.,p=gl_FragCoord.xy/px-size*.5,q=p/half_.y;
-  p+=vec2(sin(q.y*2.1+t*.9)+.6*sin(q.y*3.7-t*.6),sin(q.x*1.9-t*.8)+.6*sin(q.x*3.1+t*.7))*3.4;
-  vec2 c=abs(p)-half_+26.;
-  float d=length(max(c,0.))+min(max(c.x,c.y),0.)-26.,rim=exp(d*.11);
+  vec2 half_=size*.5,p=gl_FragCoord.xy/px-size*.5,q=p/half_.y;
+  vec2 c=abs(p)-half_+18.;
+  float d=length(max(c,0.))+min(max(c.x,c.y),0.)-18.,rim=exp(d*.11);
   float f=.17*q.x-.25*q.y+.2*sin(q.x*1.5+q.y*1.1+t*.5)+.17*sin(q.y*2.2-q.x*1.1-t*.37)+.09*sin(q.x*2.7+t*.29)+t*.05+.16*rim;
   // Each color bends a little differently, which leaves the thin rainbow edges
   vec3 v=vec3(band(f-.014),band(f),band(f+.016));
@@ -443,7 +442,7 @@ void main(){
   col=mix(col,vec3(.75,.77,.84),.45*rim*rim);
   // The top stays pale silver, so the lettering is always readable
   col=mix(col,vec3(.64,.645,.68)+col*.34,smoothstep(.1,.68,q.y));
-  float a=clamp(.5-d*px,0.,1.);gl_FragColor=vec4(col*a,a);}`;
+  gl_FragColor=vec4(col,1.);}`;
 const make=()=>{const g=gl.createProgram();
   for(const[k,src]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(k);gl.shaderSource(h,src);gl.compileShader(h);gl.attachShader(g,h)}
   gl.linkProgram(g);if(!gl.getProgramParameter(g,gl.LINK_STATUS))return null;
@@ -455,7 +454,7 @@ if(u){
   const calm=matchMedia('(prefers-reduced-motion: reduce)');
   let t=2.5,last=0,push=0,seen=true,raf=0,w=0,h=0,px=1;
   const paint=()=>{if(!w||!u)return;gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(u.size,w,h);gl.uniform1f(u.px,px);gl.uniform1f(u.t,t);gl.drawArrays(gl.TRIANGLES,0,3)};
-  const size=()=>{w=card.offsetWidth+28;h=card.offsetHeight+28;px=Math.min(devicePixelRatio||1,2);cv.width=Math.round(w*px);cv.height=Math.round(h*px);paint()};
+  const size=()=>{w=card.offsetWidth;h=card.offsetHeight;px=Math.min(devicePixelRatio||1,2);cv.width=Math.round(w*px);cv.height=Math.round(h*px);paint()};
   // 30 frames a second, and none at all while the card is out of view
   const tick=n=>{raf=requestAnimationFrame(tick);const dt=n-last;if(dt<31)return;last=n;const s=Math.min(dt,100)/1000;t+=s*(.55+push);push*=Math.exp(-s*1.9);paint()};
   const run=()=>{const on=u&&seen&&!document.hidden&&!calm.matches;if(on&&!raf){last=performance.now();raf=requestAnimationFrame(tick)}else if(!on&&raf){cancelAnimationFrame(raf);raf=0}};
