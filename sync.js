@@ -86,7 +86,19 @@ export function createStore({storage=globalThis.localStorage,now=()=>Date.now(),
   }
   return{collection,read,emit,
     // Takes in another copy. Returns the result, merged from what is stored at this very moment.
-    adopt(other){const mine=read(),both=merge(mine,other);if(serialize(both)!==serialize(mine))write(both);return both}};
+    adopt(other){const mine=read(),both=merge(mine,other);if(serialize(both)!==serialize(mine))write(both);return both},
+    // Takes in a backup: as adopt(), but what was deleted since comes back. It counts as changed now, so that the
+    // deletion, here and on other devices, is the older change. A waiting purchase that was decided since stays away:
+    // what was decided is a purchase or a move with its id.
+    restore(file){
+      const mine=read(),both=merge(mine,file),at=now();
+      for(const kind of KINDS)for(const[id,r]of Object.entries(file[kind])){
+        if(r.gone||!both[kind][id].gone)continue;
+        const own=id.startsWith(WAIT)&&id.slice(WAIT.length);
+        if(own&&[both.purchases[own],both.settings[MOVE+own]].some(x=>x&&!x.gone))continue;
+        both[kind][id]={...r,t:Math.max(at,both[kind][id].t+1)}}
+      if(serialize(both)!==serialize(mine)){write(both);onChange()}
+      return both}};
 }
 
 // ---- the small part of the Dropbox API this needs: sign-in without a server (PKCE) and one file

@@ -161,7 +161,7 @@ form:has(.err:not([hidden])) .sum{display:none}
 .sum .bad,.bad,.hint.bad,.err{color:var(--over)}
 .err{margin:12px 0 0}
 .hint{font-size:13px;color:var(--soft);margin:8px 0 0}
-.foot{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:22px}dialog .foot{margin-top:10px}#ddrop,#dback{padding-top:18px}.foot .main{flex:1 1 170px}
+.foot{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:22px}dialog .foot{margin-top:10px}#ddrop,#dback{padding-top:18px}.foot .main{flex:1 1 170px;min-width:min-content}
 .del{display:grid;align-items:center;margin-left:auto;text-align:right}.del span{grid-area:1/1}.del:not(.bad) span+span,.del.bad span:first-child{visibility:hidden}
 #olist{list-style:none;margin:4px 0 0;padding:0}#olist li{display:flex;align-items:center;gap:4px;min-height:48px}#olist li>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#olist .sep{min-height:36px;font-size:13px;color:var(--soft);align-items:end}#olist button{width:44px;height:44px;border-radius:99px}#olist button:active{background:var(--fill)}#olist button:disabled{opacity:.25;cursor:default}
 #setup{max-width:560px;margin:0 auto}
@@ -841,11 +841,13 @@ const stow=()=>{if(!purse)return;purse.box.remove();purse.n?.money.classList.rem
 const spot=n=>{const r=n?.li.isConnected&&n.li.getBoundingClientRect();return r&&r.width&&r.top+OPENING[0]>0&&r.top+OPENING[0]<innerHeight?r:null};
 // Everything below the envelope's opening is behind its front. x and y: where the envelope is, seen from `box`
 const behind=(box,x,y,w)=>{const[a,b]=OPENING.map(o=>y+o+'px');box.style.clipPath=`polygon(-3000px -3000px,3000px -3000px,3000px ${a},${x+w}px ${a},${x+w/2}px ${b},${x}px ${a},-3000px ${a})`};
-// How far the money stands out: less when the keyboard leaves little room, as the window must not scroll
+// How far the money stands out: less when the keyboard leaves little room, as the window must not scroll. With too
+// little for this money and the typed notes together (60), the typed ones shrink (37 is their least) and then give way
+const stand=room=>room-60>=28?Math.min(PEEK,room-60):room>=65?28:room>=14?Math.min(PEEK,room):0;
 function peekRoom(){
   const key=[viewH(),innerWidth,wasIn>0||inside>0,!!purse]+'';if(key===peekFor)return;peekFor=key;
   const rest=$('fbuy').scrollHeight-$('cash').offsetHeight+($('bfut').hidden?33:0);
-  peekH=purse&&(wasIn>0||inside>0)?Math.round(Math.max(0,Math.min(PEEK,viewH()-20-rest-60))):0;
+  peekH=purse&&(wasIn>0||inside>0)?Math.round(stand(viewH()-20-rest)):0;
   $('dbuy').style.setProperty('--peek',peekH+'px');drawPurse()}
 function drawPurse(){
   if(!purse||purse.back)return;
@@ -1361,9 +1363,15 @@ $('cur').replaceChildren(...CURS.map(c=>new Option(c,c)));$('cur').value=cur;
 $('cur').onchange=async()=>{cur=$('cur').value;draw();if(base)try{await base.set.set({currency:cur})}catch(e){toast(why(e))}};
 
 // An app left open overnight: the pace changes every day, and a new month starts fresh
+// An open window is left alone: its date follows unless it was chosen, and the new month comes when it closes
+let late='';
+const catchUp=()=>{if(!late||document.querySelector('dialog[open]'))return;const m=late;late='';if(month===m)go(thisMonth())};
 document.addEventListener('visibilitychange',()=>{
   const d=today();if(document.visibilityState!=='visible'||d===day)return;
-  const was=day.slice(0,7);day=d;if(month===was&&was!==thisMonth()&&!document.querySelector('dialog[open]'))go(thisMonth());else draw()});
+  const was=day.slice(0,7);day=d;if(was!==thisMonth()&&month===was)late=was;
+  if($('dbuy').open&&!dateTouched)$('bdate').value=d;
+  draw();catchUp()});
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',catchUp));
 
 // ---- saved data, private to the viewer
 const say=t=>{$('msg').hidden=!t;$('msg').textContent=t?T(t):''};
@@ -1423,9 +1431,11 @@ async function openHere(){
   $('kbload').onclick=()=>$('kbfile').click();
   $('kbfile').onchange=async()=>{
     const f=$('kbfile').files[0];$('kbfile').value='';if(!f)return;
-    try{const had=count();db.adopt(parseFile(await f.text()));const n=count()-had;sync.sync();note(n>0?T`Restored. ${n} ${n===1?T('entry was'):T('entries were')} missing here.`:T('Everything in that file is already here.'))}
+    try{const had=count();db.restore(parseFile(await f.text()));const n=count()-had;sync.sync();note(n>0?T`Restored. ${n} ${n===1?T('entry was'):T('entries were')} missing here.`:T('Everything in that file is already here.'))}
     catch(e){note(e?.kind==='unreadable'?T('That file is not a Cashwise backup.'):why(e))}};
   navigator.serviceWorker?.register('sw.js').catch(()=>{});
+  // On a phone the app is mostly brought back and not opened anew, so it also looks for a new version then
+  let looked=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-looked>6e5){looked=Date.now();navigator.serviceWorker?.controller?.postMessage('look')}});
   navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='cashwise-updated')toast(T('A new version of Cashwise is ready.'),()=>location.reload(),T('Reload'))})}
 
 // ---- opened at …#purchase, the app starts in the purchase window (the shortcut in the manifest)
