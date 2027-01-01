@@ -390,7 +390,7 @@ function sum(){
   $('bsum').hidden=!same||!c;$('bhint').hidden=same;
   if(!same)$('bhint').textContent=`This comes out of the ${monName(d.slice(0,7))} envelope.`;
   if(!c||!same)return;
-  const l=has(c,editBuy?.id),a=parse($('bamt').value)||0;
+  const l=c.goal?held(c,editBuy?.id,d.slice(0,7)):has(c,editBuy?.id),a=parse($('bamt').value)||0;
   $('bsum').replaceChildren(...sumRows(l,'This purchase',a,c.goal&&'More than saved'))}
 function sumRows(l,what,a,over){
   const r=l-a,row=(t,v,cls)=>{const d=el('div',cls);d.append(el('dt','',t),el('dd','',v));return d};
