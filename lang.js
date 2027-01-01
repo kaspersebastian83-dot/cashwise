@@ -45,14 +45,15 @@ window.CASHWISE_DE={
 'Nothing bought in {} yet. Tap an envelope to log the first one.':'Im {} noch nichts ausgegeben. Tippe auf einen Umschlag für die erste Ausgabe.',
 ', {} a year':', {} im Jahr',', {} every 3 months':', {} alle 3 Monate','kept from {}':'behalten aus dem {}','left from {}, to':'übrig aus dem {}, nach','to':'nach',
 // ---- month in review
-'{} in review':'Rückblick {}','{} has not started yet.':'Der {} hat noch nicht begonnen.','Adding up…':'Wird zusammengezählt …',
+'{} has not started yet.':'Der {} hat noch nicht begonnen.','Adding up…':'Wird zusammengezählt …',
 'by the {} of {}':'bis zum {} {}','in {}':'im {}','spent so far':'bisher ausgegeben','spent':'ausgegeben','less':'weniger','more':'mehr',
 'You had no envelopes in {} yet.':'Im {} hattest du noch keine Umschläge.','{} in your first month with Cashwise.':'{} in deinem ersten Monat mit Cashwise.',
 '{}, and nothing {} either.':'{}, und {} auch nichts.','{}, {} {} than {}.':'{}, {} {} als {}.','{}, the same as {}.':'{}, genauso viel wie {}.',
-'{} so far':'{} bisher','{}, up to the {}':'{}, bis zum {}','Less than 1% of your spending':'Weniger als 1 % deiner Ausgaben','{}% of your spending':'{} % deiner Ausgaben',
-'Nothing {}':'Nichts {}','Down from {}':'Vorher {}','{} {} than {}':'{} {} als {}','No change':'Unverändert',
+'Account statement':'Kontoauszug','No. {}':'Nr. {}','No. {}, page 1':'Nr. {}, Blatt 1','No. {}, page 2':'Nr. {}, Blatt 2','{} to {}':'{} bis {}','Share':'Anteil','Total':'Summe',
+'Entry':'Buchung','Entries':'Buchungen','Carried over from {}':'Übertrag aus {}','Closing balance':'Neuer Kontostand','Budgets':'Budgets','Moved in from {}':'Umbuchung von {}','Moved to {}':'Umbuchung an {}','refund':'Erstattung',
+'Dated ahead':'Vorgemerkt','Left after that':'Danach übrig','Paid from savings':'Aus Erspartem bezahlt',
 'From {}, every envelope here is compared with the month before.':'Ab {} wird hier jeder Umschlag mit dem Vormonat verglichen.',
-'Recurring costs count in full from the first day of a month.':'Fixkosten zählen vom ersten Tag eines Monats an ganz.',
+'{} counts up to the {}, recurring costs in full.':'{} zählt bis zum {}, Fixkosten ganz.',
 // ---- purchases and refunds
 'Edit purchase':'Ausgabe ändern','Edit refund':'Erstattung ändern','Refund':'Erstattung','Purchase in':'Ausgabe in','Choose an envelope.':'Wähle einen Umschlag.','Log a purchase in {}':'Ausgabe in {}','Edit purchase in':'Ausgabe ändern in','Refund in':'Erstattung in','Edit refund in':'Erstattung ändern in',' in ':' in ',
 'Save changes':'Änderungen speichern','Put it back':'Zurücklegen','Purchase instead':'Doch eine Ausgabe','Refund instead':'Als Erstattung',
@@ -107,7 +108,7 @@ window.CASHWISE_DE={
 'Everything in that file is already here.':'Alles aus dieser Datei ist schon hier.','That file is not a Cashwise backup.':'Diese Datei ist keine Cashwise-Sicherung.','A new version of Cashwise is ready.':'Eine neue Version von Cashwise ist da.','Reload':'Neu laden',
 // ---- investing
 'Investing':'Investieren','Sent':'Überwiesen','Invest it':'Investieren','Growth a year, in %':'Wachstum pro Jahr in %','Years ahead':'Jahre voraus','Not sent yet':'Doch nicht überwiesen',
-'invested so far, {} months in a row':'bisher investiert, {} Monate in Folge','invested so far. {} is sent.':'bisher investiert. {} ist überwiesen.',
+
 'more to invest in {}':'kommen im {} noch dazu','to invest in {}: {} and {} on top':'investieren im {}: {} und {} obendrauf','on top, to invest in {}':'obendrauf investieren im {}','to invest in {}':'investieren im {}',
 '{} marked as sent':'{} als überwiesen markiert','{} is not marked as sent any more':'{} ist nicht mehr als überwiesen markiert','{} to invest':'{} zum Investieren',
 'Invested so far':'Bisher investiert','In a row':'In Folge','1 month':'1 Monat','{} months':'{} Monate','On top in {}':'Obendrauf im {}','Could be worth in {} years':'Möglicher Wert in {} Jahren',
@@ -130,4 +131,13 @@ window.CASHWISE_DE={
 // ---- the years ahead
 'About {} in {} years':'Etwa {} in {} Jahren','Growth {}':'Wachstum {}','Paid in {}':'Eingezahlt {}',
 'About {} in {} years: {} paid in and {} growth, at {}% a year with {} a month':'Etwa {} in {} Jahren: {} eingezahlt und {} Wachstum, bei {} % pro Jahr mit {} im Monat',
+// ---- the three cards
+'Spending card':'Karte zum Ausgeben','Savings card':'Karte zum Sparen','Investing card':'Karte zum Investieren','Print statement':'Kontoauszug drucken','The years ahead':'Die nächsten Jahre',
+'Drag it onto an envelope to pay':'Zum Zahlen auf Umschlag ziehen','Swipe it for savings and investing':'Wischen zum Sparen und Investieren','Drag it onto an envelope':'Zieh sie auf einen Umschlag',
+'Let go to log a purchase, or drag it onto an envelope':'Loslassen für eine neue Ausgabe oder auf einen Umschlag ziehen','Let go, or drag it onto a goal':'Loslassen oder auf ein Sparziel ziehen','Let go to open your plan':'Loslassen öffnet deinen Plan','Pay from {}':'Aus {} bezahlen',
+', only {} a day':', nur {} am Tag',' saved':' gespart','Saved':'Gespart','for {}':'für {}','for {} goals':'für {} Sparziele','No savings goal yet':'Noch kein Sparziel','From {}':'Aus {}','To {}':'An {}',
+'Nothing put aside in {} yet.':'Im {} noch nichts zurückgelegt.','put aside in {}':'im {} zurückgelegt','Put aside in {}':'Im {} zurückgelegt','still to save':'noch zu sparen','Still to save':'Noch zu sparen',
+' invested':' investiert','{} to send in {}':'{} im {} zu überweisen','{} months in a row':'{} Monate in Folge','{} is sent':'{} ist überwiesen','so far':'bis jetzt','No plan yet':'Noch kein Plan','Nothing sent yet.':'Noch nichts überwiesen.','possible in {} years':'möglich in {} Jahren',
+'Mark as sent':'Überwiesen','Put the statement away':'Auszug einziehen','Investing plan':'Investitionsplan','Set what you invest each month, and see here what it could grow to.':'Leg fest, was du jeden Monat investierst, und sieh hier, was daraus werden kann.',
+'With {} a month and {}% growth a year. That is an assumption, not a promise.':'Mit {} im Monat und {} % Wachstum pro Jahr. Das ist eine Annahme, kein Versprechen.',
 };

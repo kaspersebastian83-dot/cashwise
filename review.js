@@ -30,3 +30,24 @@ export function review({cats,costs,buys,before,month,today}){
 export function quiet(buys,month,today){
   const[y,m]=month.split('-').map(Number),now=today.slice(0,7),of=month<now?new Date(y,m,0).getDate():month===now?+today.slice(8):0;
   return{of,days:of-new Set(buys.filter(b=>b.cents>0&&b.date<=today).map(b=>b.date)).size}}
+
+// The month as an account statement: dated entries with a sign, from the opening to the closing balance.
+// `own` are the envelopes of the month on screen, `opening` what was carried into them and `budget` what they
+// got. `due` are the month's recurring costs, `flows` all moves. Moves between two of these envelopes change no
+// balance and are left out. Purchases dated ahead are `pending`. `available` is what the card shows.
+// What was paid from a savings goal never was in this balance, so it stands apart.
+export function statement({own,goals,opening,budget,due,flows,buys,month,today}){
+  const mine=new Set(own),saved=new Set(goals),first=month+'-01',running=month===today.slice(0,7),out=[];
+  const dayOf=at=>{const d=new Date(at),p=n=>String(n).padStart(2,'0'),s=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;return s.startsWith(month)?s:first};
+  if(budget)out.push({kind:'budget',date:first,cents:budget});
+  for(const r of due)if(mine.has(r.cat))out.push({kind:'cost',date:first,cents:-r.cents,what:r.what,cat:r.cat});
+  for(const v of flows){
+    if(v.month!==month||v.choice)continue;
+    const to=mine.has(v.to),from=mine.has(v.from);if(to===from)continue;
+    out.push({kind:to?'in':'out',date:dayOf(v.at),cents:to?v.cents:-v.cents,cat:to?v.to:v.from,other:to?v.from:v.to,at:v.at})}
+  const line=b=>({kind:'buy',date:b.date,cents:-b.cents,what:b.what,cat:b.cat,at:b.at});
+  const ordered=l=>l.sort((a,b)=>a.date.localeCompare(b.date)||(a.at||0)-(b.at||0)),late=b=>running&&b.date>today;
+  const entries=ordered([...out,...buys.filter(b=>mine.has(b.cat)&&!late(b)).map(line)]);
+  const pending=ordered(buys.filter(b=>mine.has(b.cat)&&late(b)).map(line));
+  const sum=l=>l.reduce((s,x)=>s+x.cents,0),closing=opening+sum(entries);
+  return{opening,entries,closing,pending,available:closing+sum(pending),savings:ordered(buys.filter(b=>saved.has(b.cat)).map(line))}}

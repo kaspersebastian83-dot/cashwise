@@ -109,6 +109,18 @@ step('the month in review opens and adds up',async()=>{
   const page=await open(phone);
   await page.click('#more');await page.click('#look');await settle(page);
   assert.match(await page.textContent('#rtotal'),/1\.666,56/);
+  // The statement ends with what the card shows
+  assert.match(await page.locator('#rposts .twice').last().textContent(),/Closing balance473,44\+$/);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.evaluate(()=>document.fonts.ready);
+  assert.equal(await page.evaluate(()=>document.fonts.check('13px "Courier Prime"')),true,'the typewriter face is there');
+  await page.context().close()});
+
+step('the statement keeps the sign when more was refunded than bought',async()=>{
+  const data=sample();data.purchases.back={cat:'clothes',cents:-8000,what:'Shoes returned',date:'2027-02-14',month:'2027-02',at:1,t:1};
+  const page=await open(phone,{data});await page.click('#more');await page.click('#look');await settle(page);
+  const clothes=page.locator('#rrows li').filter({hasText:'Clothes'});
+  assert.match(await clothes.locator('.env3').textContent(),/Clothes30,01-/);
   await page.context().close()});
 
 step('a backup can be saved, and restoring it brings back what is missing',async()=>{
@@ -161,7 +173,7 @@ step('a yearly cost is set aside in monthly parts',async()=>{
 
 step('a savings goal with a date says what to put in each month',async()=>{
   const page=await open(phone);
-  const goal=page.locator('#jars .env');
+  const goal=page.locator('#jars .env');await page.click('#deck .save');
   await goal.locator('.edit:not(.move)').click();await page.fill('#eby','2027-08');await page.click('#ego');await settle(page);
   assert.match(await goal.textContent(),/239\s€ a month until August/);
   assert.equal((await stored(page)).envelopes.holiday.goal.by,'2027-08');
@@ -246,7 +258,8 @@ step('the monthly investing is ticked off once it is sent',async()=>{
   const box=await page.locator('#envs .env .left').first().boundingBox();
   assert.ok(box.y+box.height<page.viewportSize().height,'the first envelope still shows what is left without scrolling');
   await page.click('#ivgo');await settle(page);
-  assert.match(await page.locator('#inv').innerText(),/800\s€\s+invested so far, 2 months in a row/);assert.equal(await page.isVisible('#ivgo'),false);
+  // Once it is sent the strip is gone, and the black card says so
+  assert.equal(await page.isVisible('#inv'),false);assert.equal(await page.textContent('#sub3'),'2 months in a row');assert.equal(await page.locator('#total3 number-flow').evaluate(e=>e.value),800);
   assert.deepEqual((await stored(page)).settings.invest.sent,{'2027-01':40000,'2027-02':40000});
   await page.click('#tundo');await settle(page);
   assert.match(await page.locator('#inv').innerText(),/400\s€\s+to invest in February/);
@@ -260,9 +273,9 @@ step('the monthly investing is ticked off once it is sent',async()=>{
   const plan=(await stored(page)).settings.invest;
   assert.deepEqual(plan.months,{'2027-01':40000,'2027-02':50000});assert.equal(plan.rate,6.5);
   assert.match(await page.locator('#inv').innerText(),/500\s€\s+to invest in February/);
-  await page.click('#prev');await settle(page);assert.match(await page.locator('#inv').innerText(),/400\s€\s+invested so far\. January is sent\./);
+  await page.click('#prev');await settle(page);assert.equal(await page.isVisible('#inv'),false);assert.equal(await page.textContent('#sub3'),'January is sent');
   // Undo of a tick leaves a change made to the plan in between, and 0 ends the plan
-  await page.click('#next');await settle(page);await page.click('#ivgo');await settle(page);await page.click('#more');await page.click('#newinv');await page.fill('#nbase','0');await page.click('#ngo');await settle(page);await page.click('#tundo');await settle(page);
+  await page.click('#next');await settle(page);await page.click('#ivgo');await settle(page);await page.click('#deck .inv');await page.click('#newinv');await page.fill('#nbase','0');await page.click('#ngo');await settle(page);await page.click('#tundo');await settle(page);
   const after=(await stored(page)).settings.invest;assert.equal(after.months['2027-02'],0);assert.deepEqual(after.sent,{'2027-01':40000});
   await page.context().close()});
 
@@ -277,7 +290,7 @@ step('money left over at the end of a month can go to investing',async()=>{
   assert.match(await page.textContent('#moves'),/left from January, to Investing/);
   assert.match(await page.locator('#envs .tap').first().getAttribute('aria-label'),/178,43/,'the envelope starts the month with its own budget only');
   await page.click('#ivgo');await settle(page);
-  assert.match(await page.locator('#inv').innerText(),/1\.125,67\s€\s+invested so far, 2 months in a row/);
+  assert.equal(await page.locator('#total3 number-flow').evaluate(e=>e.value),1125.67);assert.equal(await page.textContent('#sub3'),'2 months in a row');
   await page.context().close()});
 
 step('the purchase window says what the amount could become',async()=>{
@@ -368,28 +381,101 @@ step('a tap turns the card over to the month at a glance, and back',async()=>{
   // Another month keeps the card turned and shows that month
   await page.click('#prev');await settle(page);
   assert.match(await page.textContent('#glance'),/spent in January1\.812,33\s€invested in January400\s€/);
-  await page.tap('#flip');await settle(page);
+  // Beside the purchases, which open when they are tapped
+  await page.tap('#flip',{position:{x:180,y:200}});await settle(page);
   await facing('.obverse','.rear');
   await page.context().close()});
 
-step('press and hold on the card opens the purchase window, and letting go leaves it open',async()=>{
-  const page=await open(phone);await settle(page);
-  const touch=await page.context().newCDPSession(page),b=await page.locator('#card').boundingBox();
-  const finger=(type,x,y)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
+// A finger on the card, in real time: from a place on it to a place on the screen
+async function hand(page){
+  const touch=await page.context().newCDPSession(page),send=(type,x,y)=>touch.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:type==='End'||type==='Cancel'?[]:[{x,y}]});
+  const card=()=>page.locator('#card').boundingBox();
+  const drag=async(x,y,X,Y,{hold=0,stay=250,n=10}={})=>{
+    await send('Start',x,y);if(hold)await page.waitForSelector('.slide.held');
+    for(let i=1;i<=n;i++){await send('Move',x+(X-x)*i/n,y+(Y-y)*i/n);await page.waitForTimeout(16)}
+    await page.waitForTimeout(stay)};
+  return{send,card,drag}}
+
+step('press and hold on the card opens the purchase window when it is let go',async()=>{
+  const page=await open(phone);await settle(page);const{send,card,drag}=await hand(page),b=await card();
   for(const[fx,fy]of[[.5,.5],[.9,.15],[.1,.9]]){
-    await finger('touchStart',b.x+b.width*fx,b.y+b.height*fy);await page.waitForSelector('#dbuy[open]');
-    await finger('touchEnd');await page.waitForTimeout(400);
+    await send('Start',b.x+b.width*fx,b.y+b.height*fy);await page.waitForSelector('.slide.held');
+    assert.match(await page.textContent('#tip'),/Let go to log a purchase/);
+    await send('End');await page.waitForTimeout(400);
     assert.equal(await page.isVisible('#dbuy'),true);
     assert.equal(await page.evaluate(()=>document.activeElement.id),'bamt');
     assert.equal(await page.getAttribute('#flip','aria-pressed'),'false','the card did not turn');
     await page.click('#dbuy [data-x]')}
-  // The next tap turns it as usual; a finger that moves away neither turns it nor opens the window
+  // The next tap turns it as usual; let go of beside the envelopes, the card goes home and nothing happens
   await page.tap('#flip');assert.equal(await page.getAttribute('#flip','aria-pressed'),'true');
-  await finger('touchStart',b.x+50,b.y+60);await finger('touchMove',b.x+50,b.y+110);await page.waitForTimeout(700);await finger('touchEnd');
-  assert.equal(await page.isVisible('#dbuy'),false);
-  await page.mouse.move(b.x+90,b.y+90);await page.mouse.down();await page.waitForSelector('#dbuy[open]');await page.mouse.up();await page.waitForTimeout(200);
-  assert.equal(await page.isVisible('#dbuy'),true);
+  await drag(b.x+50,b.y+60,b.x+50,b.y+130);await send('End');await page.waitForTimeout(500);
+  assert.equal(await page.isVisible('#dbuy'),false);assert.equal(await page.getAttribute('#flip','aria-pressed'),'true');
+  assert.equal(await page.locator('.card.out').count(),0);assert.equal(await page.locator('#card .turn').first().evaluate(e=>e.style.translate),'');
+  await page.mouse.move(b.x+90,b.y+190);await page.mouse.down();await page.waitForSelector('.slide.held');await page.mouse.up();await page.waitForTimeout(200);
+  assert.equal(await page.isVisible('#dbuy'),true);assert.equal(await page.getAttribute('#flip','aria-pressed'),'true');
   await page.context().close()});
+
+step('the card is dragged onto an envelope to pay from it',async()=>{
+  const page=await open(phone);await settle(page);const{send,card,drag}=await hand(page),b=await card();
+  const env=i=>page.locator('#envs .env').nth(i).boundingBox();
+  let e=await env(1);await drag(b.x+180,b.y+120,e.x+80,e.y+80);
+  assert.equal(await page.locator('.env.near .name').textContent(),'Eating out');assert.equal(await page.textContent('#tip'),'Pay from Eating out');
+  e=await env(0);await send('Move',e.x+80,e.y+80);await page.waitForTimeout(100);
+  await send('End');
+  assert.equal(await page.textContent('#bt'),'Log a purchase in Groceries');assert.equal(await page.evaluate(()=>document.activeElement.id),'bamt','the keyboard opens');
+  assert.equal(await page.locator('#dbuy .purse').count(),1,'its money comes out');assert.equal(await page.locator('.env.near').count(),0);
+  await page.fill('#bamt','37,80');await page.click('#bgo');await settle(page);
+  assert.match(await page.locator('#envs .tap').first().getAttribute('aria-label'),/140,63/);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390,'nothing widens the page');
+  // Staying at the lower edge brings the envelopes further down
+  await drag(b.x+180,b.y+120,b.x+180,650,{stay:900});assert.ok(await page.evaluate(()=>scrollY)>60);
+  await send('Move',b.x+80,300);await page.waitForTimeout(150);const at=await page.evaluate(()=>scrollY);await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>scrollY),at);
+  await send('Cancel');await page.waitForTimeout(400);assert.equal(await page.isVisible('#dbuy'),false);
+  // Upwards the page scrolls as ever. Scrolled down, the card is picked up by holding it
+  await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(200);
+  await drag(b.x+180,b.y+200,b.x+180,b.y+100);await send('End');await page.waitForTimeout(500);
+  const y=await page.evaluate(()=>scrollY);assert.ok(y>40,'the page scrolled: '+y);assert.equal(await page.isVisible('#dbuy'),false);
+  const c=await card();e=await env(1);await drag(c.x+180,c.y+c.height-30,e.x+80,e.y+110,{hold:1});await send('End');
+  assert.equal(await page.textContent('#bt'),'Log a purchase in Eating out');
+  await page.context().close()});
+
+step('a swipe changes between the cards for spending, savings and investing',async()=>{
+  const page=await open(phone);await settle(page);const{send,card,drag}=await hand(page),b=await card(),y=b.y+110;
+  const kind=()=>page.evaluate(()=>document.body.dataset.kind||'spend'),swipe=async d=>{await drag(b.x+180-d/2,y,b.x+180+d/2,y+8,{stay:0});await send('End');await settle(page)};
+  await swipe(100);assert.equal(await kind(),'spend','there is nothing before the first');
+  await swipe(-160);assert.equal(await kind(),'save');
+  assert.match(await page.locator('.slide.save .say').innerText(),/saved\s+for Holiday in Portugal/);assert.equal(await page.isVisible('#jars .env'),true);assert.equal(await page.isVisible('#envs'),false);assert.equal(await page.isVisible('#log'),false);
+  // The gold card puts money into a goal
+  const g=await page.locator('#jars .env').boundingBox();await drag(b.x+180,y,g.x+80,g.y+90);await send('End');
+  assert.match(await page.textContent('#vt'),/Put into Holiday in Portugal/);await page.click('#dmove [data-x]');await page.waitForTimeout(450);
+  await swipe(-160);assert.equal(await kind(),'inv');
+  assert.match(await page.locator('.slide.inv .say').innerText(),/invested\s+400\s€ to send in February/);
+  assert.match(await page.textContent('#gworth'),/About 163\.\d{3}\s€ in 20 years/);assert.equal(await page.isVisible('#envs'),false);
+  await page.click('#ivgo2');await settle(page);assert.match(await page.textContent('#sub3'),/2 months in a row/);assert.equal(await page.isVisible('#ivgo2'),false);
+  await swipe(-160);assert.equal(await kind(),'inv','and nothing after the last');
+  // A turned card is put away face up, and the small cards under it lead there too
+  await page.tap('#flip');assert.equal(await page.getAttribute('#flip','aria-pressed'),'true');await swipe(160);assert.equal(await kind(),'save');assert.equal(await page.getAttribute('#flip','aria-pressed'),'false');
+  await page.click('#deck button');assert.equal(await kind(),'spend');assert.equal(await page.isVisible('#envs'),true);await page.waitForTimeout(450);assert.equal(await page.locator('.slide.turned').count(),0);
+  await page.context().close()});
+
+step('the back of the card opens purchases and prints the statement',async()=>{
+  const page=await open(phone);await settle(page);await page.tap('#flip');await page.waitForTimeout(800);
+  await page.locator('#sign button',{hasText:'Shoes'}).tap();
+  assert.equal(await page.inputValue('#bamt'),'49,99');assert.equal(await page.inputValue('#bwhat'),'Shoes');
+  await page.fill('#bamt','59,99');await page.click('#bgo');await settle(page);
+  assert.match(await page.locator('#sign button',{hasText:'Shoes'}).innerText(),/59,99/);assert.equal(await page.getAttribute('#flip','aria-pressed'),'true');
+  await page.locator('.slide.on .stripe').tap();await settle(page);
+  assert.match(await page.textContent('#rtotal'),/1\.676,56/);
+  const c=await page.locator('#card').boundingBox(),s=await page.locator('.feed').boundingBox();assert.ok(s.y<c.y+c.height&&s.y>c.y+c.height/2,'the paper comes from under the card');
+  await page.locator('.slide.on .stripe').tap();await settle(page);
+  assert.equal(await page.isVisible('#review'),false);assert.equal(await page.isVisible('#envs'),true);
+  await page.context().close()});
+
+step('the metal shows how the month is going',async()=>{
+  const mood=async cents=>{const data=sample();if(cents)data.purchases.x={cat:'home',cents,what:'',date:'2027-02-13',month:'2027-02',at:1,t:1};const page=await open(phone,{data});await settle(page);
+    const m=[await page.locator('.slide').first().getAttribute('data-mood'),await page.textContent('#sub')];await page.context().close();return m};
+  const[calm,fast,out]=await Promise.all([mood(0),mood(30000),mood(50000)]);
+  assert.equal(calm[0],'calm');assert.equal(fast[0],'restless');assert.match(fast[1],/only 11\s€ a day/);assert.equal(out[0],'dull')});
 
 step('the back of the card fits on every phone, in both languages',async()=>{
   await Promise.all(['en','de'].map(async lang=>{
@@ -401,8 +487,10 @@ step('the back of the card fits on every phone, in both languages',async()=>{
     assert.ok(over.every(n=>n<=0),`${width} ${lang}: ${over}`)}
     await page.context().close()}))});
 
+// `smoke.mjs 2/4` runs the second of four parts, so that the parts can run side by side; words run the steps whose name has them
+const pick=process.argv[2]||'',part=pick.match(/^(\d+)\/(\d+)$/);
 let failed=0;
-for(const[name,fn]of steps){
+for(const[name,fn]of steps.filter(([name],i)=>part?i%part[2]===part[1]-1:name.includes(pick))){
   problems.length=0;
   try{await fn();assert.deepEqual(problems,[]);console.log('ok   '+name)}
   catch(e){failed++;console.log('FAIL '+name+'\n     '+String(e.message).split('\n').join('\n     '))}}

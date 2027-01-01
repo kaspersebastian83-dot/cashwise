@@ -2,19 +2,24 @@
 
 A personal budget tracker. Give each category a monthly budget, log each purchase, and the amount is subtracted from what is left in that category.
 
-The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `plan.js` works out recurring costs and the daily pace, `moves.js` works out money moved between envelopes and savings goals, `carry.js` works out what is left at the end of a month and where it goes, `cash.js` draws typed amounts and what is left in each envelope as euro notes and coins, also while that money stands behind the purchase window, `review.js` adds up the month in review, `invest.js` works out the investing plan and what money could become, `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open at once and without internet.
+The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `plan.js` works out recurring costs and the daily pace, `moves.js` works out money moved between envelopes and savings goals, `carry.js` works out what is left at the end of a month and where it goes, `cash.js` draws typed amounts and what is left in each envelope as euro notes and coins, also while that money stands behind the purchase window, `review.js` adds up the month in review and its account statement, `invest.js` works out the investing plan and what money could become, `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open at once and without internet.
 
 The rolling amounts use [NumberFlow](https://github.com/barvian/number-flow) 0.6.2 (MIT). It is pasted in minified, in the first `<script>` of the page, so the app needs nothing else to load. To update it, bundle `import NumberFlow from 'number-flow'` with esbuild (`--bundle --minify --format=iife`) and replace that script.
 
-The card at the top shows what is left this month. Its moving metal is a small WebGL shader in `index.html`. It stops while the card is out of view, stays still when the device asks for reduced motion, and falls back to the still chrome texture without WebGL.
+## The cards
 
-A tap turns the card over, away from the side that was tapped, and sends a ring through the metal. The back (`drawRear`) shows the month on screen: its last three purchases, what is left per day (in other months what was spent), and what was marked as sent to the broker. Press and hold for about half a second opens "Log a purchase" from either side. iOS opens its keyboard only for a focus that comes from a touch, so the amount is focused a second time when the finger leaves. Both faces show the same shader: the back gets a copy of it, upside down, and only while it can be seen.
+Three cards lie side by side at the top, and the page below belongs to the one in view (`data-kind` on `body`, `deal()` in the page): silver for spending with the envelopes, gold for savings with the goals, black for investing with the years ahead. A swipe or the small cards under it change between them. The app always opens on silver.
+
+- **Pay:** dragged onto an envelope, the card opens its purchase window; the gold card puts money into a goal. Held for about half a second and let go, it opens "Log a purchase". The buttons stay as the other way to do all of this.
+- **Scrolling:** sideways is the card's. Down is the card's only while the page is at its top; anywhere else the page scrolls, and the card is picked up by holding it first. Touches are read as touch events, as only those can keep the page from scrolling, and whether a touch is the card's is answered from its first movement on, because iOS decides then. Windows open within `touchend`, because iOS opens its keyboard only for a focus that comes from a touch.
+- **The metal** is one small WebGL shader on a canvas that is never shown; each card gets a copy of its picture, the back upside down, and only while it can be seen. `rush` makes the silver one restless when what is left gives clearly less than an even pace, `dull` takes its shine when the month is used up. It stops while the card is out of view, stays still when the device asks for reduced motion, and falls back to the still chrome texture without WebGL.
+- **The back** (`rear()`) has three lines that open what they name (a purchase, a move, the investing plan), two figures, and the stripe, which prints the account statement out from under the card. A tap anywhere else turns the card over.
 
 ## Where it runs
 
 **On the web:** https://kaspersebastian83-dot.github.io/cashwise/. GitHub Pages publishes `main`, so a merge updates the site. The budget is saved in the browser. After connecting Dropbox, every device shows the same one.
 
-**In Claude:** the same `index.html` also runs as a private Claude artifact and then saves in the artifact's own database, without `sync.js` and without Dropbox. The two do not share entries. A push does not update the artifact; it has to be republished, with `plan.js`, `moves.js`, `carry.js`, `invest.js`, `cash.js`, `review.js` and `lang.js` next to `index.html`.
+**In Claude:** the same `index.html` also runs as a private Claude artifact and then saves in the artifact's own database, without `sync.js` and without Dropbox. The two do not share entries. A push does not update the artifact; it has to be republished, with `plan.js`, `moves.js`, `carry.js`, `invest.js`, `cash.js`, `review.js`, `lang.js` and `fonts/courier-prime.woff2` next to `index.html`.
 
 ## Dropbox sync
 
@@ -79,7 +84,7 @@ The app moves no money and knows no broker. It holds a plan and counts what was 
 - A purchase that is not made can be invested instead: a move from its envelope to `invest`, with `what` when a description was typed. Such a move can only be deleted.
 - From the amount in `waitFrom` (100 unless changed) the purchase window offers to wait a day. A waiting purchase takes nothing out of its envelope. It is then bought, invested instead or dropped.
 - After a month with money left, the leftover window offers to lower that budget by half of what was left, in whole fives, and to raise the monthly amount by the same. Stopping a recurring cost with "Invest it instead" does the same with its monthly part, and a rise in income offers half of the rise.
-- The Investing window draws the years ahead: what is paid in and what it could grow to, from what was invested so far, the monthly amount and the average of what went in on top. It uses the same `rate` and `years`, and follows what is typed before it is saved.
+- The Investing window and the page under the black card draw the years ahead (`years()`): what is paid in and what it could grow to, from what was invested so far, the monthly amount and the average of what went in on top. It uses the same `rate` and `years`, and follows what is typed before it is saved.
 - The purchase window says what the typed amount could become: it grows by `rate` percent a year for `years` years (5 and 20 unless changed). That is an assumption, and the app says so.
 
 ## Daily pace
@@ -88,4 +93,9 @@ In the current month every envelope shows what is left divided by the days left,
 
 ## Month in review
 
-`#review` shows what each envelope took in the month on screen, next to the month before. It only reads saved data. While a month is running, it is compared with the same number of days of the month before. Recurring costs count in full on both sides, as they do in the envelopes. The first month is shown without a comparison. It also counts the days without a purchase, up to today while the month is running; a refund is not a purchase.
+`#review` is an account statement, as the printers at German banks type it. It only reads saved data.
+
+- **Page 1** shows what each envelope took in the month on screen, next to the month before. While a month is running, it is compared with the same number of days of the month before. Recurring costs count in full on both sides, as they do in the envelopes. The first month is shown without a comparison. It also counts the days without a purchase, up to today while the month is running; a refund is not a purchase.
+- **Page 2** lists every entry (`statement` in `review.js`). Its closing balance is what the card shows as left. Purchases dated ahead come after it, with what is left after them, and then that is what the card shows. Moves between two envelopes of the month change no balance and are left out. Purchases from a savings goal are listed apart, because that money was not in the balance.
+
+The typewriter face is [Courier Prime](https://github.com/quoteunquoteapps/CourierPrime) (SIL Open Font License, `fonts/LICENSE.txt`), cut down to Latin letters. The page asks for it only when the statement is opened, so the first screen does not wait for it.
