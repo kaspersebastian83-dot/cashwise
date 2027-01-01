@@ -8,6 +8,8 @@ The rolling amounts use [NumberFlow](https://github.com/barvian/number-flow) 0.6
 
 The card at the top shows what is left this month. Its moving metal is a small WebGL shader in `index.html`. It stops while the card is out of view, stays still when the device asks for reduced motion, and falls back to the still chrome texture without WebGL.
 
+A tap turns the card over, away from the side that was tapped, and sends a ring through the metal. The back (`drawRear`) shows the month on screen: its last three purchases, what is left per day (in other months what was spent), and what was marked as sent to the broker. Press and hold for about half a second opens "Log a purchase" from either side. iOS opens its keyboard only for a focus that comes from a touch, so the amount is focused a second time when the finger leaves. Both faces show the same shader: the back gets a copy of it, upside down, and only while it can be seen.
+
 ## Where it runs
 
 **On the web:** https://kaspersebastian83-dot.github.io/cashwise/. GitHub Pages publishes `main`, so a merge updates the site. The budget is saved in the browser. After connecting Dropbox, every device shows the same one.
