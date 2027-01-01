@@ -2,7 +2,7 @@
 
 A personal budget tracker. Give each category a monthly budget, log each purchase, and the amount is subtracted from what is left in that category.
 
-The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `plan.js` works out recurring costs and the daily pace, `moves.js` works out money moved between envelopes and savings goals, `carry.js` works out what is left at the end of a month and where it goes, `cash.js` draws typed amounts and what is left in each envelope as euro notes and coins, `review.js` adds up the month in review, `invest.js` works out the investing plan and what money could become, `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open at once and without internet.
+The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `plan.js` works out recurring costs and the daily pace, `moves.js` works out money moved between envelopes and savings goals, `carry.js` works out what is left at the end of a month and where it goes, `cash.js` draws typed amounts and what is left in each envelope as euro notes and coins, `review.js` adds up the month in review and its account statement, `invest.js` works out the investing plan and what money could become, `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open at once and without internet.
 
 The rolling amounts use [NumberFlow](https://github.com/barvian/number-flow) 0.6.2 (MIT). It is pasted in minified, in the first `<script>` of the page, so the app needs nothing else to load. To update it, bundle `import NumberFlow from 'number-flow'` with esbuild (`--bundle --minify --format=iife`) and replace that script.
 
@@ -14,7 +14,7 @@ A tap turns the card over, away from the side that was tapped, and sends a ring 
 
 **On the web:** https://kaspersebastian83-dot.github.io/cashwise/. GitHub Pages publishes `main`, so a merge updates the site. The budget is saved in the browser. After connecting Dropbox, every device shows the same one.
 
-**In Claude:** the same `index.html` also runs as a private Claude artifact and then saves in the artifact's own database, without `sync.js` and without Dropbox. The two do not share entries. A push does not update the artifact; it has to be republished, with `plan.js`, `moves.js`, `carry.js`, `invest.js`, `cash.js`, `review.js` and `lang.js` next to `index.html`.
+**In Claude:** the same `index.html` also runs as a private Claude artifact and then saves in the artifact's own database, without `sync.js` and without Dropbox. The two do not share entries. A push does not update the artifact; it has to be republished, with `plan.js`, `moves.js`, `carry.js`, `invest.js`, `cash.js`, `review.js`, `lang.js` and `fonts/courier-prime.woff2` next to `index.html`.
 
 ## Dropbox sync
 
@@ -87,4 +87,9 @@ In the current month every envelope shows what is left divided by the days left,
 
 ## Month in review
 
-`#review` shows what each envelope took in the month on screen, next to the month before. It only reads saved data. While a month is running, it is compared with the same number of days of the month before. Recurring costs count in full on both sides, as they do in the envelopes. The first month is shown without a comparison. It also counts the days without a purchase, up to today while the month is running; a refund is not a purchase.
+`#review` is an account statement, as the printers at German banks type it. It only reads saved data.
+
+- **Page 1** shows what each envelope took in the month on screen, next to the month before. While a month is running, it is compared with the same number of days of the month before. Recurring costs count in full on both sides, as they do in the envelopes. The first month is shown without a comparison. It also counts the days without a purchase, up to today while the month is running; a refund is not a purchase.
+- **Page 2** lists every entry (`statement` in `review.js`). Its closing balance is what the card shows as left. Purchases dated ahead come after it, with what is left after them, and then that is what the card shows. Moves between two envelopes of the month change no balance and are left out. Purchases from a savings goal are listed apart, because that money was not in the balance.
+
+The typewriter face is [Courier Prime](https://github.com/quoteunquoteapps/CourierPrime) (SIL Open Font License, `fonts/LICENSE.txt`), cut down to Latin letters. The page asks for it only when the statement is opened, so the first screen does not wait for it.

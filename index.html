@@ -141,19 +141,32 @@ form:has(.err:not([hidden])) .sum{display:none}
 .row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;margin-top:10px}
 #toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;display:flex;align-items:center;gap:12px;width:max-content;background:var(--ink);color:#fff;border-radius:24px;padding:2px 8px 2px 20px;max-width:calc(100vw - 24px);z-index:5}
 #toast span{overflow-wrap:anywhere;padding:10px 0}#toast:has([hidden]){padding-right:20px}#toast button{flex:none;min-height:44px;padding:0 12px;color:#d9b3f7}
-/* Month in review: this month in ink, the month before in grey */
+/* Month in review: an account statement that comes out of a chrome slot, like from the printer at the bank.
+   The typewriter face is fetched only when the statement is opened. Bold is typed twice, as a typewriter does it */
+@font-face{font-family:"Courier Prime";src:url(fonts/courier-prime.woff2) format("woff2");font-display:swap}
 .reviewing :is(.hero,#rest,#inv,#envs,#goals,#log-area){display:none}
-#review{max-width:640px;margin:0 auto;padding:36px 0 24px}#rback{margin:0 0 20px}
-#rtotal{font-size:40px;line-height:1.15;letter-spacing:-.03em;margin:2px 0 4px;font-variant-numeric:tabular-nums}
-.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin:36px 0 0;font-size:13px;color:var(--soft)}.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;background:var(--ink)}.key span+span::before{background:#b4b4ae}
-#rrows{list-style:none;margin:0;padding:0}#rrows li{display:grid;grid-template-columns:1fr auto;gap:0 16px;padding:20px 0 0;font-variant-numeric:tabular-nums}
-#rhint{margin-top:28px}
-#rrows li>*{overflow-wrap:anywhere}#rrows small{grid-column:1/-1;font-size:13px;color:var(--soft);margin-top:4px}
-.len{grid-column:1/-1;height:8px;margin-top:6px;border-radius:0 4px 4px 0;background:var(--ink)}.len.was{margin-top:2px;background:#b4b4ae}
+#review{max-width:560px;margin:0 auto;padding:24px 0 24px}#rback{margin:0 0 12px}
+.slot{position:relative;z-index:1;height:20px;border-radius:99px;background:var(--chrome) 20% 30%/340px;box-shadow:0 3px 10px #00000026,inset 0 0 0 1px #0000001f}
+.slot::after{content:"";position:absolute;inset:8px 9px;border-radius:9px;background:#161615}
+.feed{margin:-10px 14px 0;clip-path:inset(0 -40px -40px)}
+.paper{padding-top:18px;background:#fbfbf9;box-shadow:0 1px 2px #0000001f,0 8px 22px #0000001c;font:13px/19px "Courier Prime","Courier New",Courier,monospace;letter-spacing:0;color:#1d1d24}
+.sheet{padding:18px 16px 26px}.sheet+.sheet{border-top:1px dashed #0000004d;padding-top:22px}
+.paper :is(p,h2,h3,ul){font:inherit;margin:0;padding:0;list-style:none}
+.twice{text-shadow:.5px 0 currentColor}
+.top{display:flex;justify-content:space-between;gap:12px}.top span:last-child{text-align:right;flex:none}
+#rt{margin-top:19px;font-size:20px;line-height:24px}
+#rtotal{margin:19px 0 0;font-size:30px;line-height:38px;letter-spacing:-.02em}#rsay{margin-bottom:10px}#rdays{margin-top:10px}
+.rule{overflow:hidden;width:round(down,100%,1ch);height:19px;white-space:nowrap;color:#1d1d2499}.rule::before{content:"------------------------------------------------------------------------------------------"}.rule.two::before{content:"=========================================================================================="}
+.env3{display:grid;grid-template-columns:minmax(0,1fr) 9.5ch 9.5ch;column-gap:1ch}.env3>*{overflow-wrap:anywhere}.env3>:nth-child(n+2){text-align:right;overflow-wrap:normal}
+#rrows li{margin-bottom:10px}#rrows .plot{display:flex;justify-content:space-between;gap:1ch}#rrows .plot span{white-space:pre}
+.plot i{font-style:normal;display:block;line-height:13px}.was{color:#6b6b72}
+.post{display:grid;grid-template-columns:6ch minmax(0,1fr) auto;column-gap:1ch}.post>*{overflow-wrap:anywhere}.post>:last-child{white-space:nowrap}
+.paper .red{color:var(--over)}#rposts small{display:block;font-size:inherit;color:#5f5f66}#rposts .gap{margin-top:19px}
 @media(hover:hover){.pill button:hover,button.pill:hover,.buy:hover{background:var(--fill)}.main:hover{background-position:80% 75%}.ghost:hover,.edit:hover{color:var(--ink)}}
 @media(max-width:520px){nav{grid-template-columns:auto 1fr}nav .pill:first-child{grid-column:1}}
 /* On a phone the envelopes belong on the first screen: the other actions and the figures wait behind More */
 @media(max-width:640px){.hero{grid-template:"card" "acts" "facts"/minmax(0,1fr);padding:20px 0 2px;gap:14px}.card{width:100%;max-width:440px}.face{padding:18px 22px}.stripe{margin:0 -22px}.facts,.acts{padding:0}.acts .main{flex:1 1 0}#more{display:block;padding:0 6px 0 2px}.phone{display:inline}.hero:not(.open) :is(.facts,.acts>.ghost:not(#more)){display:none}.hero.open{padding-bottom:40px}.hero.open .brk{display:block;flex-basis:100%}.envs{grid-template-columns:1fr 1fr;gap:28px 12px}.front{padding-inline:14px}.left{font-size:20px}.edit{right:2px}.edit.move{left:2px}.find{flex:1 1 100%}}
+@media(max-width:360px){.feed{margin-inline:8px}.paper{font-size:12px}.sheet{padding-inline:10px}.env3{grid-template-columns:minmax(0,1fr) 8.5ch 8.5ch}}
 /* iPhones lay the keyboard over the page, so a window starts at the top of what is still visible */
 @media(max-width:640px){dialog{inset:calc(var(--top,0px) + 8px) 0 auto;margin:0 auto;max-height:calc(var(--seen,100dvh) - 10px)}.foot .main{flex-basis:0}#setup .foot .main{flex-basis:100%}#rest{flex-wrap:nowrap;gap:12px;margin-bottom:0;padding:10px 10px 10px 16px}#rest .big{font-size:18px}#rest .sub{font-size:13px;line-height:1.35}#rest .main{flex:none}#rest .main span{padding:0 12px}#rest:not([hidden])+#inv{display:none}#inv{margin-bottom:0;padding:8px 8px 8px 16px}#inv .big{font-size:18px}#inv .sub{font-size:13px;line-height:1.35}}
 @media(max-width:360px){.chip{margin-top:7px}.rear{padding-block:12px}.glance{gap:8px}.glance dt{font-size:12px}.sign{margin-top:8px;padding-block:3px}}
@@ -190,8 +203,16 @@ form:has(.err:not([hidden])) .sum{display:none}
 </form>
 <section id="review" aria-labelledby="rt" hidden>
   <button class="ghost" id="rback">← Envelopes</button>
-  <h2 class="sub" id="rt"></h2><p id="rtotal"></p><p class="sub" id="rsay"></p>
-  <p class="key" id="rkey"></p><ul id="rrows"></ul><p class="hint" id="rdays"></p><p class="hint" id="rhint"></p>
+  <div class="slot" aria-hidden="true"></div>
+  <div class="feed"><div class="paper" id="paper">
+    <div class="sheet"><p class="top"><span class="twice">Cashwise</span><span id="rno"></span></p>
+      <h2 class="twice" id="rt"></h2><p id="rspan"></p>
+      <p class="twice" id="rtotal"></p><p id="rsay"></p>
+      <div id="rsum"><p class="rule"></p><p class="env3" id="rhead"></p><p class="rule"></p><ul id="rrows"></ul><p class="rule two"></p><p class="env3 twice" id="rall"></p></div>
+      <p id="rdays"></p><p id="rhint"></p></div>
+    <div class="sheet" id="rtwo"><p class="top"><span id="rt2"></span><span id="rno2"></span></p>
+      <p class="rule"></p><p class="post"><span>Date</span><span>Entry</span><span id="rcur"></span></p><p class="rule"></p><ul id="rposts"></ul></div>
+  </div></div>
 </section>
 <section id="rest" aria-label="Left over" hidden><div><p class="big" id="left0"></p><p class="sub" id="lsay"></p></div><button class="main" id="lgo"><span>Choose where it goes</span></button></section>
 <section id="inv" aria-label="Investing" hidden><button id="iopen"><span class="big" id="ivamt"></span><span class="sub" id="ivsay"></span></button><button class="main" id="ivgo"><span>Sent</span></button></section>
@@ -555,33 +576,64 @@ b.addEventListener('contextmenu',e=>{if(timer||held)e.preventDefault()});
 b.addEventListener('click',e=>{if(held)return;const r=card.getBoundingClientRect();turnOver(e.detail>0&&e.clientX<r.left+r.width/2)})}
 
 // ---- month in review (review.js), at #review so that the phone's back gesture leaves it
-let rev=null,cameIn=false;
+let rev=null,cameIn=false,printed='';
+// Amounts as a bank prints them: the sign comes last
+const inked=c=>{const n=new Intl.NumberFormat(undefined,{style:'currency',currency:cur}).resolvedOptions().maximumFractionDigits;return new Intl.NumberFormat(undefined,{minimumFractionDigits:n,maximumFractionDigits:n}).format(Math.abs(c)/100)};
+const signed=c=>inked(c)+(c<0?'-':'+');
+const dated=(d,year)=>asDate(d).toLocaleDateString(lang==='de'?'de':'en-GB',{day:'2-digit',month:'2-digit',...(year?{year:'numeric'}:{})});
+// The paper comes out in steps of a line: once for every statement, not for every change on it
+function feed(){
+  const k=month+lang;if(printed===k)return;printed=k;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const way=Math.min($('paper').offsetHeight,innerHeight),n=Math.round(way/38);
+  $('paper').animate([{transform:`translateY(${-way}px)`},{transform:'none'}],{duration:n*45,easing:`steps(${n})`})}
 function drawReview(has){
   const on=!!rev&&has&&location.hash==='#review';
-  $('look').hidden=!rev;$('review').hidden=!on;document.body.classList.toggle('reviewing',on);if(!on)return;
-  const name=monName(month,{month:'long'}),running=month===thisMonth(),ahead=month>thisMonth(),ready=buysReady&&costsReady,before=inMonth(rev.monthBefore(month));
-  $('rt').textContent=T`${monName(month)} in review`;
-  const r=ready&&!ahead?rev.review({cats,costs,buys,before,month,today:today()}):null,cmp=r&&r.was!==null&&r.rows.length>0;
-  $('rtotal').textContent=r?money(r.total):'';$('rkey').hidden=!cmp;$('rhint').textContent=$('rdays').textContent='';
-  if(!r){$('rsay').textContent=ahead?T`${name} has not started yet.`:T('Adding up…');$('rrows').replaceChildren();return}
-  const last=monName(rev.monthBefore(month),{month:'long'}),then=r.upto?T`by the ${nth(r.upto)} of ${last}`:`in ${last}`,d=r.total-r.was;
+  $('look').hidden=!rev;$('review').hidden=!on;document.body.classList.toggle('reviewing',on);if(!on){printed='';return}
+  const name=monName(month,{month:'long'}),running=month===thisMonth(),ahead=month>thisMonth(),ready=buysReady&&costsReady&&movesReady&&choicesReady,before=inMonth(rev.monthBefore(month));
+  const r=ready&&!ahead?rev.review({cats,costs,buys,before,month,today:today()}):null,end=asDate(nextMonth(month));end.setDate(0);
+  const until=running?today():month+'-'+pad(end.getDate()),no=+month.slice(5)+'/'+month.slice(0,4),none=r&&!cats.some(c=>exists(c,month))&&!r.rows.length;
+  $('rt').textContent=T('Account statement');$('rno').textContent=T`No. ${no}`;
+  $('rspan').textContent=r?T`${dated(month+'-01',true)} to ${dated(until,true)}`:monName(month);
+  $('rtotal').textContent=r?money(r.total):'';$('rhint').textContent=$('rdays').textContent='';
+  $('rsum').hidden=!r?.rows.length;$('rtwo').hidden=!r||none;
+  if(!r){$('rsay').textContent=ahead?T`${name} has not started yet.`:T('Adding up…');if(ahead)feed();return}
+  const last=monName(rev.monthBefore(month),{month:'long'}),then=r.upto?T`by the ${nth(r.upto)} of ${last}`:T`in ${last}`,d=r.total-r.was,cmp=r.was!==null;
   const so=running?T('spent so far'):T('spent');
-  $('rsay').textContent=!cats.some(c=>exists(c,month))&&!r.rows.length?T`You had no envelopes in ${name} yet.`:
-    r.was===null?T`${so} in your first month with Cashwise.`:
+  $('rsay').textContent=none?T`You had no envelopes in ${name} yet.`:
+    !cmp?T`${so} in your first month with Cashwise.`:
     !r.rows.length?T`${so}, and nothing ${then} either.`:
     d?T`${so}, ${money(Math.abs(d))} ${d<0?T('less'):T('more')} than ${then}.`:T`${so}, the same as ${then}.`;
-  if(cmp)$('rkey').replaceChildren(el('span','',running?T`${name} so far`:name),el('span','',r.upto?T`${last}, up to the ${nth(r.upto)}`:last));
-  const q=rev.quiet(buys,month,today());$('rdays').textContent=q.of?T`${q.days} of ${q.of} days without a purchase.`:'';
-  const most=Math.max(1,...r.rows.flatMap(x=>[x.cents,x.was||0]));
-  const len=(c,cls)=>{const e=el('span',cls);e.hidden=!c;e.style.width=c?`max(3px,${c/most*100}%)`:0;e.setAttribute('aria-hidden','true');return e};
+  if(none)return feed();
+  // Page 1: each envelope next to the month before, with lengths typed in X and in dashes
+  const three=(box,...t)=>{box.replaceChildren(...t.map(x=>el('span','',x)));return box},short=m=>monName(m,{month:'short'});
+  three($('rhead'),T('Envelope'),short(month),cmp?short(rev.monthBefore(month)):T('Share'));
+  const most=Math.max(1,...r.rows.flatMap(x=>[x.cents,x.was||0])),room=Math.max(8,Math.floor($('rhead').clientWidth/parseFloat(getComputedStyle($('rhead')).fontSize)/.6)-12);
+  const bar=(c,ch,cls)=>el('i',cls,c>0?ch.repeat(Math.max(1,Math.round(c/most*room))):'');
+  const change=d=>d?(d>0?'+':'-')+inked(d):'=';
   $('rrows').replaceChildren(...r.rows.map(x=>{
-    const li=el('li'),d=x.cents-x.was,share=x.cents/r.total*100;
-    li.append(el('span','',x.name),el('span','amt',money(x.cents)),len(x.cents,'len'));
-    if(x.was!==null)li.append(len(x.was,'len was'));
-    li.append(el('small','',x.was===null?share<1?T('Less than 1% of your spending'):T`${Math.round(share)}% of your spending`:!x.was?T`Nothing ${then}`:!x.cents?T`Down from ${money(x.was)}`:d?T`${money(Math.abs(d))} ${d<0?T('less'):T('more')} than ${money(x.was)}`:T('No change')));
-    return li}));
-  if(r.was===null&&cats.some(c=>exists(c,month)))$('rhint').textContent=T`From ${monName(nextMonth(month),{month:'long'})}, every envelope here is compared with the month before.`;
-  else if(r.upto&&costs.some(c=>plan.termIn(c,month)))$('rhint').textContent=T('Recurring costs count in full from the first day of a month.')}
+    const li=el('li'),plot=el('div','plot'),bars=el('span');bars.setAttribute('aria-hidden','true');
+    bars.append(bar(x.cents,'X'));if(cmp&&x.was>0)bars.append(bar(x.was,'-','was'));
+    plot.append(bars);if(cmp)plot.append(el('span','',change(x.cents-x.was)));
+    li.append(three(el('div','env3'),nameOf(x.id),inked(x.cents),cmp?inked(x.was):r.total>0&&x.cents>0?Math.round(x.cents/r.total*100)+' %':''),plot);return li}));
+  three($('rall'),T('Total'),inked(r.total),cmp?inked(r.was):'');
+  const q=rev.quiet(buys,month,today());$('rdays').textContent=q.of?T`${q.days} of ${q.of} days without a purchase.`:'';
+  $('rhint').textContent=!cmp?T`From ${monName(nextMonth(month),{month:'long'})}, every envelope here is compared with the month before.`:
+    r.upto?T`${last} counts up to the ${nth(r.upto)}, recurring costs in full.`:'';
+  // Page 2: every entry between the opening and the closing balance, which is what the card shows
+  const own=shown(),s=rev.statement({own:own.map(c=>c.id),goals:cats.filter(c=>c.goal).map(c=>c.id),opening:own.reduce((t,c)=>t+mv.movedIn(book().carried,c.id,month),0),
+    budget:own.reduce((t,c)=>t+budget(c,month),0),due:due(),flows:flow(),buys,month,today:today()});
+  $('rt2').textContent=T('Entries');$('rno2').textContent=T`No. ${no}, page 2`;$('rno').textContent=T`No. ${no}, page 1`;$('rcur').textContent=cur;
+  const row=(date,text,cents,cls='',small)=>{const li=el('li','post '+cls),t=el('span','',text);if(small)t.append(el('small','',small));
+    li.append(el('span','',date),t,el('span',cents<0&&cls.includes('twice')?'red':'',cents===null?'':signed(cents)));return li};
+  const rule=two=>{const li=el('li','rule'+(two?' two':''));li.setAttribute('aria-hidden','true');return li};
+  const entry=x=>row(dated(x.date),x.kind==='budget'?T('Budgets'):x.kind==='in'?T`Moved in from ${nameOf(x.other)}`:x.kind==='out'?T`Moved to ${nameOf(x.other)}`:x.what||nameOf(x.cat),x.cents,'',
+    x.kind==='budget'||x.kind==='buy'&&!x.what?'':nameOf(x.cat)+(x.kind==='buy'&&x.cents>0?', '+T('refund'):''));
+  const head=t=>row('',t,null,'gap');
+  $('rposts').replaceChildren(...(cmp||s.opening?[row(dated(month+'-01'),T`Carried over from ${last}`,s.opening,'twice')]:[]),...s.entries.map(entry),rule(true),row(dated(until),T('Closing balance'),s.closing,'twice'),
+    ...(s.pending.length?[head(T('Dated ahead')),...s.pending.map(entry),rule(),row('',T('Left after that'),s.available,'twice')]:[]),
+    ...(s.savings.length?[head(T('Paid from savings')),...s.savings.map(entry)]:[]));
+  feed()}
 addEventListener('hashchange',()=>{if(location.hash!=='#review')cameIn=false;draw();scrollTo(0,0)});
 $('look').onclick=()=>{cameIn=true;location.hash='review'};
 $('rback').onclick=()=>{if(cameIn)history.back();else{history.replaceState(null,'',location.pathname+location.search);draw();scrollTo(0,0)}};

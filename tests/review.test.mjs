@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {review,monthBefore} from '../review.js';
+import {review,statement,monthBefore} from '../review.js';
 import {quiet} from '../review.js';
 
 const cats=[{id:'food',name:'Food',budgets:{'2027-01':40000}},{id:'home',name:'Home',budgets:{'2027-01':90000}}];
@@ -46,4 +46,21 @@ test('days without a purchase are counted up to today, and a refund is not a pur
   assert.deepEqual(quiet(buys,'2027-02','2027-02-14'),{of:14,days:12});
   assert.deepEqual(quiet(buys,'2027-02','2027-03-03'),{of:28,days:25});
   assert.deepEqual(quiet([],'2027-03','2027-02-14'),{of:0,days:0});
+});
+
+const books=o=>statement({own:['food','home'],goals:['trip'],opening:0,budget:130000,due:[],flows:[],buys:[],month:'2027-02',today:'2027-03-10',...o});
+test('the statement runs from the opening to the closing balance in the order of the days',()=>{
+  const s=books({opening:2000,due:[{what:'Rent',cat:'home',cents:80000}],buys:[buy('food',700,'2027-02-20'),buy('food',500,'2027-02-03'),buy('food',-200,'2027-02-21')]});
+  assert.deepEqual(s.entries.map(e=>[e.kind,e.date.slice(8),e.cents]),[['budget','01',130000],['cost','01',-80000],['buy','03',-500],['buy','20',-700],['buy','21',200]]);
+  assert.equal(s.closing,2000+130000-80000-500-700+200);assert.equal(s.available,s.closing);
+});
+test('only moves that change the balance are on it, and money carried in is not counted again',()=>{
+  const at=Date.parse('2027-02-09T12:00:00');
+  const s=books({flows:[{from:'food',to:'home',cents:100,month:'2027-02',at},{from:'food',to:'trip',cents:300,month:'2027-02',at},{from:'trip',to:'food',cents:50,month:'2027-02',at:5},
+    {from:'food',to:'trip',cents:999,month:'2027-01',at},{choice:{},from:'',to:'food',cents:700,month:'2027-02'}]});
+  assert.deepEqual(s.entries.slice(1).map(e=>[e.kind,e.date,e.cents,e.other]),[['in','2027-02-01',50,'trip'],['out','2027-02-09',-300,'trip']]);
+});
+test('purchases dated ahead and those from savings stand apart',()=>{
+  const s=books({today:'2027-02-10',buys:[buy('food',500,'2027-02-10'),buy('food',700,'2027-02-11'),buy('trip',900,'2027-02-02')]});
+  assert.equal(s.closing,129500);assert.equal(s.available,128800);assert.equal(s.pending.length,1);assert.equal(s.savings[0].cents,-900);
 });
