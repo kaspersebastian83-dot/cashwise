@@ -2,7 +2,7 @@
 
 A personal budget tracker. Give each category a monthly budget, log each purchase, and the amount is subtracted from what is left in that category.
 
-The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open without internet.
+The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `plan.js` works out recurring costs and the daily pace, `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open without internet.
 
 The rolling amounts use [NumberFlow](https://github.com/barvian/number-flow) 0.6.2 (MIT). It is pasted in minified, in the first `<script>` of the page, so the app needs nothing else to load. To update it, bundle `import NumberFlow from 'number-flow'` with esbuild (`--bundle --minify --format=iife`) and replace that script.
 
@@ -12,7 +12,7 @@ The card at the top shows what is left this month. Its moving metal is a small W
 
 **On the web:** https://kaspersebastian83-dot.github.io/cashwise/. GitHub Pages publishes `main`, so a merge updates the site. The budget is saved in the browser. After connecting Dropbox, every device shows the same one.
 
-**In Claude:** the same `index.html` also runs as a private Claude artifact and then saves in the artifact's own database, without `sync.js` and without Dropbox. The two do not share entries. A push does not update the artifact; it has to be republished.
+**In Claude:** the same `index.html` also runs as a private Claude artifact and then saves in the artifact's own database, without `sync.js` and without Dropbox. The two do not share entries. A push does not update the artifact; it has to be republished, with `plan.js` next to `index.html`.
 
 ## Dropbox sync
 
@@ -31,10 +31,18 @@ Run the tests with `node --test`.
 | --- | --- | --- |
 | `envelopes` | `lists/envelopes` | `name`, `budgets`, `order`, `tint` |
 | `purchases` | `lists/purchases` | `cat` (envelope id), `cents`, `what`, `date`, `month`, `at` |
+| `settings['recurring:<id>']` | `lists/recurring` | `what`, `terms`, `at` |
 | `settings.main` | `settings` | `currency` |
 
 - Amounts are whole cents.
 - `budgets` maps a month (`YYYY-MM`) to an amount. A budget applies from that month until a later month changes it.
+- `terms` maps a month to `{cat, cents}`: the envelope a recurring cost comes out of and its amount, from that month until a later one. 0 cents means it has stopped.
+- A recurring cost is never written as a purchase. Each month's amount is worked out from its one record, so syncing cannot subtract it twice.
+- Recurring costs sit among the settings because the first version of `sync.js` drops kinds it does not know, and a device may still be running it.
 - Budgets restart every month, with no carry-over.
 
 Keep these names when editing, or existing entries will stop showing.
+
+## Daily pace
+
+In the current month every envelope shows what is left divided by the days left, today included. Recurring costs are set aside first. It warns when the days after today would get less than three quarters of an even day's amount (`ENOUGH` in `plan.js`).
