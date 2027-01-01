@@ -33,6 +33,12 @@ It works like the sync in [The Stacks](https://github.com/kaspersebastian83-dot/
 
 `sw.js` answers from its stored copy of the app, so it opens at once, also on a bad connection. Three seconds later it fetches every file again, and only if all of them arrived and one differs does it replace the stored copy as a whole. The page then offers to reload; otherwise the new version shows the next time the app is opened. A file added to the app has to be added to `FILES` in `sw.js`.
 
+## Languages
+
+Cashwise speaks English and German. It starts in the phone's language, and "Language" at the foot of the page changes it (kept on the device as `cashwise:lang`).
+
+The English texts stay in the code. `lang.js` holds the German for each one, keyed by the English text with `{}` where a value goes. In `index.html`, wrap every text a person reads in `T('...')`, or in T`...` when it contains values; texts written straight into the HTML are translated when the page opens. `tests/lang.test.mjs` fails when a text has no German. `lang.js` must sit next to `index.html`, and `sw.js` lists it so it works offline.
+
 ## Saved data
 
 | In the browser and Dropbox | In Claude, under `data/users/<id>` | Contents |

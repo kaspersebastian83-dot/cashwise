@@ -1,0 +1,106 @@
+// Cashwise in German. The page is written in English; every text it shows is looked up here.
+// A key is the English text, with {} where a value goes. The German text puts the values back in the
+// same order with {}, or in another order by number: {0}, {1}. tests/lang.test.mjs checks that no text is missing.
+window.CASHWISE_DE={
+// ---- the page
+'Month':'Monat','Previous month':'Voriger Monat','Next month':'Nächster Monat','This month':'Dieser Monat',
+'Opening your envelopes…':'Umschläge werden geöffnet …',
+'Log a purchase':'Ausgabe eintragen','More':'Mehr','Less':'Weniger',
+'New envelope':'Neuer Umschlag','New recurring cost':'Neue Fixkosten','New savings goal':'Neues Sparziel','Income':'Einkommen','Arrange':'Anordnen','Month in review':'Monatsrückblick',
+'Set your budgets':'Lege deine Budgets fest',
+"Give each category a monthly amount. Rename any of them, and leave the ones you don't need empty.":'Gib jeder Kategorie einen Betrag pro Monat. Du kannst sie umbenennen, und was du nicht brauchst, lässt du leer.',
+'Create envelopes':'Umschläge anlegen','Add a category':'Kategorie hinzufügen','Get my budget from Dropbox':'Mein Budget aus Dropbox holen',
+'← Envelopes':'← Umschläge','Left over':'Übrig','Choose where it goes':'Wohin damit?',
+'Savings':'Sparen','Recurring costs':'Fixkosten','Moved':'Umgebucht','Purchases':'Ausgaben',
+'Search all months':'Alles durchsuchen','Search purchases in all months':'Ausgaben in allen Monaten suchen','Show envelope':'Umschlag anzeigen',
+'Currency':'Währung','Language':'Sprache','Backup':'Sicherung',
+// ---- windows
+'Cancel':'Abbrechen','Close':'Schließen','Done':'Fertig','Delete':'Löschen','Yes, delete it':'Ja, löschen','Undo':'Rückgängig',
+'Amount':'Betrag','Envelope':'Umschlag','Other envelope':'Anderer Umschlag','What was it?':'Was war es?','Optional':'Optional','Date':'Datum','Subtract it':'Abziehen',
+'Category':'Kategorie','Monthly budget':'Budget pro Monat','By when?':'Bis wann?','Save envelope':'Umschlag speichern','Groceries':'Lebensmittel',
+'Amount per month':'Betrag pro Monat','What is it?':'Was ist es?','Rent':'Miete','How often?':'Wie oft?','Every month':'Jeden Monat','Every 3 months':'Alle 3 Monate','Once a year':'Jährlich','Save recurring cost':'Fixkosten speichern','Stop':'Beenden',
+'Arrange envelopes':'Umschläge anordnen',
+'Monthly income':'Einkommen pro Monat','What comes in each month':'Was jeden Monat hereinkommt','Save income':'Einkommen speichern','Remove':'Entfernen',
+'Move money':'Geld umbuchen','Move it':'Umbuchen','Savings goal':'Sparziel','Keep it':'Behalten',
+"Keeps your budget the same on every device. It is saved as one file in the app's own folder in your Dropbox.":'Hält dein Budget auf allen Geräten gleich. Es liegt als eine Datei im eigenen Ordner der App in deiner Dropbox.',
+'Disconnect':'Trennen',
+'A backup file holds your whole budget. Restoring one brings back what is missing here and changes nothing else.':'Eine Sicherung enthält dein ganzes Budget. Beim Einspielen kommt zurück, was hier fehlt. Sonst ändert sich nichts.',
+'Save a backup file':'Sicherung speichern','Purchases as a table':'Ausgaben als Tabelle','Restore a backup':'Sicherung einspielen',
+// ---- the card and the figures
+'Every purchase comes out of its envelope, so you always see what is left.':'Jede Ausgabe geht aus ihrem Umschlag, so siehst du immer, was übrig ist.',
+' over':' zu viel',' left':' übrig','budget':'ausgegeben','to spend':'zum Ausgeben','{} in {}':'{} im {}','No envelopes in {}':'Keine Umschläge im {}',', {} a day':', {} am Tag',
+'Budget':'Budget','Not in an envelope':'In keinem Umschlag','Budgets over income':'Budgets über dem Einkommen','Carried over':'Übertragen','Set aside':'Zurückgelegt','Moved in':'Dazugekommen','Spent':'Ausgegeben','A day until the {}':'Pro Tag bis zum {}','Envelopes':'Umschläge','All envelopes':'Alle Umschläge',
+// ---- envelopes
+'Edit':'Ändern','Move':'Umbuchen','Take out':'Entnehmen','Cover it':'Ausgleichen',
+'left of {}':'übrig von {}','over {}':'über {}','over, goal {}':'drüber, Ziel {}','{}% of {}':'{} % von {}',
+'{} a day until the {}':'{} am Tag bis zum {}','Nothing until the {}':'Nichts mehr bis zum {}','Too fast: {} a day':'Zu schnell: {} am Tag','Recurring costs only':'Nur Fixkosten',
+'Goal reached':'Ziel erreicht','{} missing, planned for {}':'{} fehlen, geplant für {}','{} a month until {}':'{} im Monat bis {}',
+'{}: {} {} {}. {}Log a purchase':'{}: {} {} {}. {}Ausgabe eintragen','{}: {} {}, goal {}. {}Put money in':'{}: {} {}, Ziel {}. {}Geld hineinlegen',
+'over':'drüber','left of':'übrig von','saved':'gespart','left':'übrig','Spending too fast. ':'Zu schnell ausgegeben. ',
+'Take money out of {}':'Geld aus {} nehmen','Cover {}':'{} ausgleichen','Move money into or out of {}':'Geld in {} oder heraus umbuchen','Edit {}':'{} ändern',
+// ---- lists
+'Today':'Heute','Deleted envelope':'Gelöschter Umschlag','deleted envelope':'gelöschter Umschlag','{}, refund':'{}, Erstattung','No purchases match.':'Keine Ausgabe passt.',
+'Nothing bought in {} yet. Tap an envelope to log the first one.':'Im {} noch nichts ausgegeben. Tippe auf einen Umschlag für die erste Ausgabe.',
+', {} a year':', {} im Jahr',', {} every 3 months':', {} alle 3 Monate','kept from {}':'behalten aus dem {}','left from {}, to':'übrig aus dem {}, nach','to':'nach',
+// ---- month in review
+'{} in review':'Rückblick {}','{} has not started yet.':'Der {} hat noch nicht begonnen.','Adding up…':'Wird zusammengezählt …',
+'by the {} of {}':'bis zum {} {}','in {}':'im {}','spent so far':'bisher ausgegeben','spent':'ausgegeben','less':'weniger','more':'mehr',
+'You had no envelopes in {} yet.':'Im {} hattest du noch keine Umschläge.','{} in your first month with Cashwise.':'{} in deinem ersten Monat mit Cashwise.',
+'{}, and nothing {} either.':'{}, und {} auch nichts.','{}, {} {} than {}.':'{}, {} {} als {}.','{}, the same as {}.':'{}, genauso viel wie {}.',
+'{} so far':'{} bisher','{}, up to the {}':'{}, bis zum {}','Less than 1% of your spending':'Weniger als 1 % deiner Ausgaben','{}% of your spending':'{} % deiner Ausgaben',
+'Nothing {}':'Nichts {}','Down from {}':'Vorher {}','{} {} than {}':'{} {} als {}','No change':'Unverändert',
+'From {}, every envelope here is compared with the month before.':'Ab {} wird hier jeder Umschlag mit dem Vormonat verglichen.',
+'Recurring costs count in full from the first day of a month.':'Fixkosten zählen vom ersten Tag eines Monats an ganz.',
+// ---- purchases and refunds
+'Edit purchase':'Ausgabe ändern','Edit refund':'Erstattung ändern','Refund':'Erstattung','Purchase in':'Ausgabe in','Log a purchase in {}':'Ausgabe in {}','Edit purchase in':'Ausgabe ändern in','Refund in':'Erstattung in','Edit refund in':'Erstattung ändern in',' in ':' in ',
+'Save changes':'Änderungen speichern','Put it back':'Zurücklegen','Purchase instead':'Doch eine Ausgabe','Refund instead':'Als Erstattung',
+'This comes out of the {} envelope.':'Das geht aus dem Umschlag vom {}.','This purchase':'Diese Ausgabe','This refund':'Diese Erstattung','More than saved':'Mehr als gespart','In envelope':'Im Umschlag','Over budget':'Über dem Budget','Left after':'Danach übrig',
+'Enter an amount, such as {}.':'Gib einen Betrag ein, zum Beispiel {}.','{} taken out of {}':'{} aus {} genommen','{} put back into {}':'{} zurück in {}','Purchase deleted':'Ausgabe gelöscht','Refund deleted':'Erstattung gelöscht',
+'The budget saved in this browser cannot be read.':'Das Budget in diesem Browser lässt sich nicht lesen.','Storage is full. Delete old purchases, then save again.':'Der Speicher ist voll. Lösche alte Ausgaben und speichere noch einmal.','That was not saved. Check your connection and try again.':'Das wurde nicht gespeichert. Prüfe deine Verbindung und versuche es noch einmal.',
+// ---- envelopes and goals
+'Edit envelope':'Umschlag ändern','Edit savings goal':'Sparziel ändern','What are you saving for?':'Wofür sparst du?','How much does it take?':'Wie viel braucht es?','Holiday':'Urlaub','Save':'Speichern','Save goal':'Sparziel speichern','Reopen':'Wieder öffnen','Close it':'Schließen',
+'Closed from {}. The months before keep everything.':'Geschlossen ab {}. Die Monate davor behalten alles.',
+'Keeps its money from month to month. Tap the envelope to put money in from another one. With a date it shows what to put in each month.':'Behält sein Geld von Monat zu Monat. Tippe auf den Umschlag, um Geld aus einem anderen hineinzulegen. Mit einem Datum zeigt es, was jeden Monat hinein muss.',
+'Filled again every month, and you choose where the rest goes. Counts from {}{}.':'Wird jeden Monat neu gefüllt, und du entscheidest, wohin der Rest geht. Gilt ab {}{}.','; earlier months keep their old budget':'; frühere Monate behalten ihr altes Budget',
+'Your budgets then add up to {}, {} more than your income.':'Deine Budgets ergeben dann zusammen {}, das sind {} mehr als dein Einkommen.',
+'Name what you are saving for.':'Sag, wofür du sparst.','Name the category.':'Gib der Kategorie einen Namen.','Enter the amount to reach, such as 800.':'Gib den Betrag ein, den du erreichen willst, zum Beispiel 800.','Enter a monthly budget, such as 400.':'Gib ein Budget pro Monat ein, zum Beispiel 400.',
+'The {} in it goes too. To keep using it, take it out first. Purchases made from it are deleted as well.':'Die {} darin sind dann auch weg. Nimm sie vorher heraus, wenn du sie behalten willst. Ausgaben daraus werden ebenfalls gelöscht.',
+'This deletes the goal with the purchases made from it. To keep them, close it instead.':'Das löscht das Sparziel mit den Ausgaben daraus. Schließe es stattdessen, um sie zu behalten.',
+'This deletes the envelope with its purchases and recurring costs, in every month. To keep them, close it instead.':'Das löscht den Umschlag mit seinen Ausgaben und Fixkosten, in jedem Monat. Schließe ihn stattdessen, um sie zu behalten.',
+'{} deleted':'{} gelöscht','{} is open again':'{} ist wieder offen','{} closed from {}':'{} geschlossen ab {}',
+'Move {} up':'{} nach oben','Move {} down':'{} nach unten',
+// ---- income
+'Counts from {}. Your budgets add up to {}, and Cashwise tells you when that is more than comes in.':'Gilt ab {}. Deine Budgets ergeben zusammen {}, und Cashwise sagt dir, wenn das mehr ist, als hereinkommt.',
+'Enter what comes in each month, such as 2400.':'Gib ein, was jeden Monat hereinkommt, zum Beispiel 2400.','No income from {}':'Kein Einkommen ab {}',
+// ---- recurring costs
+'Edit recurring cost':'Fixkosten ändern','Amount per year':'Betrag pro Jahr','Amount per 3 months':'Betrag für 3 Monate',
+'{} is set aside every month, so the money is there when the bill comes. Do not log the bill as a purchase':'Jeden Monat werden {} zurückgelegt, damit das Geld da ist, wenn die Rechnung kommt. Trage die Rechnung nicht als Ausgabe ein',
+'A part is set aside every month, so the money is there when the bill comes. Do not log the bill as a purchase':'Jeden Monat wird ein Teil zurückgelegt, damit das Geld da ist, wenn die Rechnung kommt. Trage die Rechnung nicht als Ausgabe ein',
+'Comes out every month, from {}{}':'Geht jeden Monat ab, ab {}{}','; earlier months keep the old amount':'; frühere Monate behalten den alten Betrag','Each month':'Jeden Monat','This cost':'Diese Kosten',
+'A purchase of {} is already logged in this envelope this month. If it is the same cost, delete that purchase, or it counts twice.':'Eine Ausgabe von {} ist in diesem Umschlag diesen Monat schon eingetragen. Wenn es dieselben Kosten sind, lösche die Ausgabe, sonst zählt sie doppelt.',
+'Enter a monthly amount, such as 850.':'Gib einen Betrag pro Monat ein, zum Beispiel 850.','Name the cost, such as Rent.':'Gib den Kosten einen Namen, zum Beispiel Miete.','{} stops from {}':'{} endet ab {}',
+// ---- moving money
+'Take out of {}':'Aus {} nehmen','Put into {}':'In {} legen','Into':'Nach','From':'Aus','{} {}, {} {}':'{} {}, {} {}','Put in instead':'Doch hineinlegen','Take out instead':'Doch entnehmen',
+'There is no other envelope to put it in.':'Es gibt keinen anderen Umschlag dafür.','No other envelope has money left.':'In keinem anderen Umschlag ist Geld übrig.',
+'One of these envelopes was deleted. Deleting the move undoes it in the other one.':'Einer dieser Umschläge wurde gelöscht. Wenn du die Umbuchung löschst, wird sie im anderen rückgängig gemacht.',
+'{}: {} a day instead of {}':'{}: {} am Tag statt {}','There is only {} to take out of {}.':'Aus {1} lassen sich nur {0} nehmen.','{} moved from {} to {}':'{} von {} nach {} umgebucht','Move deleted':'Umbuchung gelöscht',
+// ---- a new month
+'left over from {} in {}':'übrig aus dem {} in {}','left over from earlier months in {}':'übrig aus früheren Monaten in {}','{} envelopes':'{} Umschlägen',' and ':' und ',
+'{}, {} saved':'{}, {} gespart','Later':'Später','None yet':'Noch keines','Left in {}':'Übrig in {}','From {}.':'Aus dem {}.',' It stays in this envelope now.':' Es bleibt jetzt in diesem Umschlag.',' It is in {} now.':' Es liegt jetzt in {}.',' {} more after this.':' Danach noch {}.',
+'Save it':'Sparen','New goal':'Neues Sparziel','{} kept':'{} behalten','{} saved':'{} gespart',
+// ---- first visit
+'Eating out':'Essen gehen','Transport':'Unterwegs','Home':'Zuhause','Clothes':'Kleidung','Fun':'Freizeit','Per month':'Pro Monat','Category {}':'Kategorie {}','Monthly budget {}':'Budget pro Monat {}',
+'Check the amount for {}.':'Prüfe den Betrag für {}.','Name the category for {}.':'Gib der Kategorie für {} einen Namen.','Enter a monthly amount for at least one category.':'Gib für mindestens eine Kategorie einen Betrag pro Monat ein.',
+// ---- saving, Dropbox and backup
+'The connection to your saved budget was lost. Reopen this page to carry on.':'Die Verbindung zu deinem Budget ist abgerissen. Öffne die Seite neu, um weiterzumachen.','Your saved budget is taking a while to load. Still trying.':'Dein Budget lädt gerade etwas länger. Es wird weiter versucht.','Your budget can only be saved when you are signed in to Claude. Sign in, then reopen this page.':'Dein Budget kann nur gespeichert werden, wenn du bei Claude angemeldet bist. Melde dich an und öffne die Seite neu.',
+'Last synced {}.':'Zuletzt abgeglichen {}.','Not synced yet.':'Noch nicht abgeglichen.','Sync with Dropbox':'Mit Dropbox abgleichen','Syncing…':'Gleicht ab …','Dropbox: not synced':'Dropbox: nicht abgeglichen','Synced with Dropbox':'Mit Dropbox abgeglichen',
+'You sign in on dropbox.com once and come straight back. Budgets from both sides are combined.':'Du meldest dich einmal auf dropbox.com an und kommst gleich zurück. Die Budgets von beiden Seiten werden zusammengeführt.',
+'Connect Dropbox':'Dropbox verbinden','Sync now':'Jetzt abgleichen','Dropbox disconnected. Your budget stays here and in Dropbox.':'Dropbox getrennt. Dein Budget bleibt hier und in der Dropbox.',
+'Connected to Dropbox':'Mit Dropbox verbunden','The Dropbox sign-in was not completed.':'Die Anmeldung bei Dropbox wurde nicht abgeschlossen.','The Dropbox sign-in did not work. Please try again.':'Die Anmeldung bei Dropbox hat nicht geklappt. Bitte versuche es noch einmal.',
+'No connection to Dropbox. Syncing continues when you are back online.':'Keine Verbindung zu Dropbox. Der Abgleich geht weiter, sobald du wieder online bist.','Dropbox is not answering right now. Syncing will be tried again shortly.':'Dropbox antwortet gerade nicht. Der Abgleich wird gleich noch einmal versucht.',
+'The Dropbox sign-in is no longer valid. Please connect Dropbox again.':'Die Anmeldung bei Dropbox gilt nicht mehr. Bitte verbinde Dropbox neu.',
+'The Dropbox app is missing permissions. Turn on files.content.read and files.content.write under “Permissions” in the Dropbox App Console, then disconnect and connect again.':'Der Dropbox-App fehlen Berechtigungen. Schalte in der Dropbox App Console unter „Permissions“ files.content.read und files.content.write ein, dann trenne und verbinde neu.',
+'Your Dropbox is full.':'Deine Dropbox ist voll.','This browser has no room left to save your budget.':'Dieser Browser hat keinen Platz mehr für dein Budget.','The file in Dropbox cannot be read. It has not been changed.':'Die Datei in der Dropbox lässt sich nicht lesen. Sie wurde nicht verändert.','Syncing did not work.':'Der Abgleich hat nicht geklappt.',
+'What':'Was','Restored. {} {} missing here.':'Eingespielt. {} {} hier.','entry was':'Eintrag fehlte','entries were':'Einträge fehlten',
+'Everything in that file is already here.':'Alles aus dieser Datei ist schon hier.','That file is not a Cashwise backup.':'Diese Datei ist keine Cashwise-Sicherung.','A new version of Cashwise is ready.':'Eine neue Version von Cashwise ist da.','Reload':'Neu laden'
+};
