@@ -52,6 +52,7 @@ main{max-width:1120px;margin:auto;padding:0 max(4vw,16px) 64px}
 .back,.fw,.note{position:absolute;display:block}
 .back{inset:40px 0 0;border-radius:20px;background:var(--fill)}
 .note{left:9%;right:9%;top:0;height:116px;border-radius:14px;background:var(--chrome) calc(20% + var(--l)*60%) calc(90% - var(--l)*70%)/420px;box-shadow:inset 0 0 0 1px #0002,inset 0 1.5px 0 #fff;transform:translateY(calc((1 - var(--l))*114px));transition:transform .8s cubic-bezier(.3,.9,.3,1),background-position .8s}
+.money{position:absolute;inset:0;pointer-events:none}
 .fw{inset:76px 0 0;filter:drop-shadow(0 -1px 0 #0000001c) drop-shadow(0 -3px 7px #00000014)}
 .front{display:block;height:100%;background:#fff;clip-path:polygon(0 0,50% 32px,100% 0,100% 100%,0 100%);padding:46px 18px 0}
 .tap::after{content:"";position:absolute;inset:76px 0 0;border:1px solid var(--line);border-top:0;border-radius:0 0 20px 20px;pointer-events:none}
@@ -93,8 +94,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 dialog select{padding-right:34px;text-overflow:ellipsis;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' fill='none' stroke='%23161615' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 5.5 5 2l3.5 3.5M1.5 10.5 5 14l3.5-3.5'/%3E%3C/svg%3E") right 14px center no-repeat #fff}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}/* The purchase amount: the one number this window is about, so no box around it, only the cursor */
 .huge{display:block;height:76px;padding:0;border:0;border-radius:0;background:none;text-align:center;font-size:52px;letter-spacing:-.035em;caret-color:var(--hi)}.huge:focus-visible{outline:0}
-.cash{position:relative;height:0;pointer-events:none}.cash i{position:absolute;font-style:normal;left:0;top:0;transform-origin:0 0}.cash svg{display:block;box-shadow:0 1px 1px #0003,0 3px 8px #0000002e}.bill svg{border-radius:2px}.coin svg{border-radius:50%}
-@media(prefers-reduced-motion:no-preference){.cash{transition:height .2s ease-out}.cash i{transition:transform .2s ease-out}.cash svg{animation:drop .28s cubic-bezier(.2,.9,.3,1.2)}@keyframes drop{from{opacity:0;translate:0 -22px}}}
+.cash{position:relative;height:0;pointer-events:none}.cash i,.money i{position:absolute;font-style:normal;left:0;top:0;transform-origin:0 0}.cash svg,.money svg{display:block;box-shadow:0 1px 1px #0003,0 3px 8px #0000002e}.bill svg{border-radius:2px}.coin svg{border-radius:50%}
+@media(prefers-reduced-motion:no-preference){.cash{transition:height .2s ease-out}.cash i{transition:transform .2s ease-out}.money i{transition:transform .8s cubic-bezier(.3,.9,.3,1)}.cash svg,.money svg{animation:drop .28s cubic-bezier(.2,.9,.3,1.2)}@keyframes drop{from{opacity:0;translate:0 -22px}}}
 .head h2:has(+label:not([hidden])){flex:none}.head #bin{margin:0 auto 0 -8px;flex:0 1 auto}.head #bin select{margin:0;width:auto;max-width:100%;height:36px;min-height:36px;border:0;border-radius:99px;background-color:var(--fill);padding:0 32px 0 12px}
 .two:has(>[hidden]){grid-template-columns:1fr}
 .sum{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin:10px 0 0;color:var(--soft)}
@@ -268,10 +269,10 @@ function drawEnvs(){
   list.forEach((c,i)=>{
     let n=nodes.get(c.id);
     if(!n){
-      const li=el('li','env'),tap=el('button','tap'),note=el('span','note'),fw=el('span','fw'),front=el('span','front'),name=el('span','name'),left=el('span','left'),num=el('number-flow'),of=el('span','of'),edit=el('button','edit','Edit'),pace=el('span','of');
-      left.append(num);front.append(name,left,of,pace);fw.append(front);tap.append(el('span','back'),note,fw);li.append(tap,edit);
+      const li=el('li','env'),tap=el('button','tap'),note=el('span','note'),money=el('span','money'),fw=el('span','fw'),front=el('span','front'),name=el('span','name'),left=el('span','left'),num=el('number-flow'),of=el('span','of'),edit=el('button','edit','Edit'),pace=el('span','of');
+      left.append(num);front.append(name,left,of,pace);fw.append(front);tap.append(el('span','back'),note,money,fw);li.append(tap,edit);
       tap.onclick=()=>openBuy(null,c.id);edit.onclick=()=>openEnv(c.id);
-      nodes.set(c.id,n={li,tap,name,num,of,pace,edit})}
+      nodes.set(c.id,n={li,tap,note,money,name,num,of,pace,edit})}
     const b=budget(c,month),f=fixed(c.id),l=b-f-bought(c.id),p=month===thisMonth()?plan.pace({budget:b,fixed:f,spent:bought(c.id)},today()):null;
     n.li.style.setProperty('--l',b?Math.max(0,Math.min(1,l/b)):0);
     n.li.classList.toggle('out',l<0);
@@ -281,7 +282,9 @@ function drawEnvs(){
     n.pace.textContent=!p?(l===0&&f?'Recurring costs only':''):p.fast&&p.perDay?`Too fast: ${daily(p.perDay)} a day`:until;n.pace.className=p?.fast?'of fast':'of';n.pace.hidden=!n.pace.textContent;
     n.tap.setAttribute('aria-label',`${c.name}: ${money(Math.abs(l))} ${l<0?'over':'left of'} ${money(b,true)}. ${p?(p.fast?'Spending too fast. ':'')+until+'. ':''}Log a purchase`);
     n.edit.setAttribute('aria-label','Edit '+c.name);
-    if($('envs').children[i]!==n.li)$('envs').insertBefore(n.li,$('envs').children[i]||null)})}
+    if($('envs').children[i]!==n.li)$('envs').insertBefore(n.li,$('envs').children[i]||null);
+    // Euros are drawn as what is left in notes and coins, other currencies as the chrome card
+    n.note.hidden=!!cash&&cur==='EUR';if(cash)cash.fill(n.money,cur==='EUR'?Math.max(0,l):0,b?Math.max(0,Math.min(1,l/b)):0,drawn===month)})}
 
 function drawBuys(){
   const q=$('q').value.trim().toLowerCase(),f=$('fcat').value,by=new Map(cats.map(c=>[c.id,c]));
@@ -494,6 +497,7 @@ if(u){
   cv.addEventListener('webglcontextrestored',()=>{u=make();if(u){show(true);size();run()}})}}
 
 // ---- page controls
+let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide){wide=innerWidth;draw()}});
 // The part of the page the keyboard leaves visible; not followed while zoomed in
 const vv=window.visualViewport,seen=()=>{if(vv.scale>1.01)return;const s=document.documentElement.style;s.setProperty('--top',vv.offsetTop+'px');s.setProperty('--seen',vv.height+'px');showCash()};
 if(vv){vv.addEventListener('resize',seen);vv.addEventListener('scroll',seen);seen()}
@@ -524,7 +528,7 @@ function watchBuys(){
   offBuys?.();const m=month;
   offBuys=base.buys.where('month','==',m).onSnapshot(s=>{if(m!==month||s.metadata.fromCache&&s.empty)return;fresh(s);buys=rows(s);buysReady=true;draw()},dead)}
 async function connect(){
-  plan=await import('./plan.js');import('./cash.js').then(m=>{cash=m;showCash()}).catch(()=>{});
+  [plan,cash]=await Promise.all([import('./plan.js'),import('./cash.js').catch(()=>null)]);
   if(!window.claude?.use)return openHere();
   const user=await window.claude?.use?.('user'),db=await window.claude?.use?.('db'),id=await user?.id();
   if(!db||!id){clearTimeout(slow);$('sub').textContent='';say('Your budget can only be saved when you are signed in to Claude. Sign in, then reopen this page.');return}
