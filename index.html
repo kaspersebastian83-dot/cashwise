@@ -615,13 +615,15 @@ function drawReview(has){
   three($('rhead'),T('Envelope'),short(month),cmp?short(rev.monthBefore(month)):T('Share'));
   const most=Math.max(1,...r.rows.flatMap(x=>[x.cents,x.was||0])),room=Math.max(8,Math.floor($('rhead').clientWidth/parseFloat(getComputedStyle($('rhead')).fontSize)/.6)-12);
   const bar=(c,ch,cls)=>el('i',cls,c>0?ch.repeat(Math.max(1,Math.round(c/most*room))):'');
+  // More refunded than bought: below zero, and the sign stays
+  const sum=c=>inked(c)+(c<0?'-':'');
   const change=d=>d?(d>0?'+':'-')+inked(d):'=';
   $('rrows').replaceChildren(...r.rows.map(x=>{
     const li=el('li'),plot=el('div','plot'),bars=el('span');bars.setAttribute('aria-hidden','true');
     bars.append(bar(x.cents,'X'));if(cmp&&x.was>0)bars.append(bar(x.was,'-','was'));
     plot.append(bars);if(cmp)plot.append(el('span','',change(x.cents-x.was)));
-    li.append(three(el('div','env3'),nameOf(x.id),inked(x.cents),cmp?inked(x.was):r.total>0&&x.cents>0?Math.round(x.cents/r.total*100)+' %':''),plot);return li}));
-  three($('rall'),T('Total'),inked(r.total),cmp?inked(r.was):'');
+    li.append(three(el('div','env3'),nameOf(x.id),sum(x.cents),cmp?sum(x.was):r.total>0&&x.cents>0?Math.round(x.cents/r.total*100)+' %':''),plot);return li}));
+  three($('rall'),T('Total'),sum(r.total),cmp?sum(r.was):'');
   const q=rev.quiet(buys,month,today());$('rdays').textContent=q.of?T`${q.days} of ${q.of} days without a purchase.`:'';
   $('rhint').textContent=!cmp?T`From ${monName(nextMonth(month),{month:'long'})}, every envelope here is compared with the month before.`:
     r.upto?T`${last} counts up to the ${nth(r.upto)}, recurring costs in full.`:'';
