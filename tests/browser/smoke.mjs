@@ -509,10 +509,11 @@ step('a purchase window left open overnight takes the new day, and the new month
   await page.click('#dbuy [data-x]');await settle(page);assert.match(await page.textContent('#mon'),/March/);
   await page.context().close()});
 
-step('restoring a backup says what was deleted since',async()=>{
+step('restoring a backup brings back what was deleted since',async()=>{
   const page=await open(phone);await page.locator('#buys .buy').first().click();await page.click('#bdel');await settle(page);
   await page.click('#backup');await page.setInputFiles('#kbfile',{name:'b.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(sample()))});
-  await page.waitForSelector('#kbsay:not([hidden])');assert.equal(await page.textContent('#kbsay'),'Deleted after this backup, and still deleted: 1.');
+  await page.waitForSelector('#kbsay:not([hidden])');assert.equal(await page.textContent('#kbsay'),'Restored. 1 entry was missing here.');
+  assert.equal(await page.textContent('#n'),'9');
   await page.context().close()});
 
 step('the buttons of every window hold their words on the smallest phone',async()=>{

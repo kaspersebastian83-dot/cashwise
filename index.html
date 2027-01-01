@@ -1431,10 +1431,7 @@ async function openHere(){
   $('kbload').onclick=()=>$('kbfile').click();
   $('kbfile').onchange=async()=>{
     const f=$('kbfile').files[0];$('kbfile').value='';if(!f)return;
-    try{const had=count(),file=parseFile(await f.text()),now=db.adopt(file),n=count()-had;
-      // What was deleted here after the backup was made stays deleted, and that has to be said
-      const cut=['envelopes','purchases','settings'].reduce((s,k)=>s+Object.entries(file[k]).filter(([id,r])=>!r.gone&&now[k][id].gone).length,0);
-      sync.sync();note((cut?T`Deleted after this backup, and still deleted: ${cut}.`:'')+(n<=0&&cut?'':(cut?' ':'')+(n>0?T`Restored. ${n} ${n===1?T('entry was'):T('entries were')} missing here.`:T('Everything in that file is already here.'))))}
+    try{const had=count();db.restore(parseFile(await f.text()));const n=count()-had;sync.sync();note(n>0?T`Restored. ${n} ${n===1?T('entry was'):T('entries were')} missing here.`:T('Everything in that file is already here.'))}
     catch(e){note(e?.kind==='unreadable'?T('That file is not a Cashwise backup.'):why(e))}};
   navigator.serviceWorker?.register('sw.js').catch(()=>{});
   // On a phone the app is mostly brought back and not opened anew, so it also looks for a new version then

@@ -34,6 +34,21 @@ test('the later edit wins on both devices, whoever syncs first',async()=>{
   await syncOnce(b,c);await syncOnce(a,c);await syncOnce(b,c);
   assert.deepEqual(await cents(a),[500]);assert.deepEqual(await cents(b),[500]);
 });
+test('a restored backup brings back what was deleted since, on every device and for good',async()=>{
+  const a=device(),b=device(),c=cloud(),p=s=>s.collection('purchases'),w=s=>s.collection('waits');
+  await p(a).doc('p1').set(buy(100));await p(a).doc('p2').set(buy(200));await w(a).doc('w1').set({cat:'food',cents:700,what:'',at:1});await w(a).doc('w2').set({cat:'food',cents:800,what:'',at:1});
+  await a.collection('envelopes').doc('food').set(env('Food'));
+  const file=parseFile(serialize(a.read()));await syncOnce(a,c);await syncOnce(b,c);
+  // Since then: an envelope and a purchase deleted, one edited, one added, one waiting purchase bought and one dropped
+  await a.collection('envelopes').doc('food').delete();await p(b).doc('p1').delete();await p(a).doc('p2').set(buy(250));await p(a).doc('p3').set(buy(300));
+  await p(a).doc('w1').set(buy(700));await w(a).doc('w1').delete();await w(a).doc('w2').delete();
+  await syncOnce(a,c);await syncOnce(b,c);await syncOnce(a,c);assert.deepEqual(await cents(a),[250,300,700]);
+  a.restore(file);
+  for(const s of[a,b,a,b])await syncOnce(s,c);
+  for(const s of[a,b]){assert.deepEqual(await cents(s),[100,250,300,700]);assert.deepEqual(await names(s),['Food']);
+    assert.deepEqual((await w(s).get()).docs.map(d=>d.id),['w2'],'what was bought does not wait again')}
+  const was=serialize(a.read());a.restore(file);assert.equal(serialize(a.read()),was,'a second time changes nothing');
+});
 test('a wiped device gets everything back and deletes nothing',async()=>{
   const a=device(),c=cloud();await a.collection('purchases').doc('p').set(buy(100));await syncOnce(a,c);
   const wiped=device();await syncOnce(wiped,c);assert.deepEqual(await cents(wiped),[100]);
