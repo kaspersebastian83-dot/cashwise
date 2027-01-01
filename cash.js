@@ -54,36 +54,68 @@ ${two ? `<g fill="${rim[2]}" fill-opacity=".7">${stars(20, 20, 15.8, 1.5)}</g><c
 <g text-anchor="middle" font-family="-apple-system,Inter,Arial,sans-serif" font-weight="700"><text x="20" y="${two ? 25 : 24}" font-size="${two ? 19 : 18}" fill="#fff" fill-opacity=".7" dx=".5" dy=".6">${n}</text><text x="20" y="${two ? 25 : 24}" font-size="${two ? 19 : 18}" fill="${ink}">${n}</text><text x="20" y="${two ? 30.6 : 31.5}" font-size="${two ? 4.6 : 5.6}" fill="${ink}">${two ? 'EURO' : 'CENT'}</text></g></svg>`;
 }
 
-// Lays the pieces out in `box`, notes fanned behind and coins in front. `room` is the height there is;
-// with too little of it nothing is shown. Very large amounts show their first dozen notes.
-// Pieces that were already lying there stay, so only what was added drops in.
-export function lay(box, cents, room) {
-  const scale = Math.min(1, room / HEIGHT), all = scale < .4 ? [] : pieces(cents), notes = all.filter(v => NOTES[v]).slice(0, MOST_NOTES), coins = all.filter(v => COINS[v]);
-  const width = box.clientWidth / scale;
-  box.style.height = all.length ? HEIGHT * scale + 'px' : '0px';
-  const old = new Map([...box.children].map(n => [n.dataset.key, n])), seen = {}, keep = [];
-  const put = (v, x, y, turn) => {
+// Shows a list of {v, x, y, turn} in `box`, drawn at `scale` or at a piece's own `size`. Pieces that were already lying there stay, so only what was
+// added drops in. With `takeOut`, what is gone is lifted out instead of disappearing.
+function show(box, list, scale, takeOut) {
+  const old = new Map([...box.children].filter(n => n.dataset.key).map(n => [n.dataset.key, n])), seen = {};
+  const keep = list.map(({ v, x, y, turn, size = scale }) => {
     const key = v + '-' + (seen[v] = (seen[v] || 0) + 1);
     let n = old.get(key);
     if (!n) { n = document.createElement('i'); n.dataset.key = key; n.className = NOTES[v] ? 'bill' : 'coin'; n.innerHTML = NOTES[v] ? note(v) : coin(v); }
-    n.style.transform = `scale(${scale}) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${turn.toFixed(1)}deg)`;
-    keep.push(n);
-  };
-  const row = (list, size, share, place) => {
-    if (!list.length) return;
-    const last = size(list.at(-1)), step = list.length > 1 ? Math.min(size(list[0]) * share, (width - 12 - last) / (list.length - 1)) : 0;
-    const from = (width - step * (list.length - 1) - last) / 2;
-    list.forEach((v, i) => place(v, from + step * i, i));
-  };
-  row(notes, v => NOTES[v][0] * NOTE_PX, .5, (v, x, i) => {
-    const mid = i - (notes.length - 1) / 2;
-    put(v, x, (coins.length ? 2 : 10) + (77 - NOTES[v][1]) * NOTE_PX / 2, notes.length > 1 ? mid * Math.min(3, 10 / notes.length) : -2);
+    n.style.transform = `translate(${(x * size).toFixed(1)}px,${(y * size).toFixed(1)}px) scale(${size.toFixed(3)})`;
+    n.firstElementChild.style.rotate = turn.toFixed(1) + 'deg';
+    return n;
   });
-  row(coins, v => COINS[v][0] * COIN_PX, .8, (v, x, i) => {
-    const px = COINS[v][0] * COIN_PX;
-    put(v, x, notes.length ? HEIGHT - 2 - px : (HEIGHT - px) / 2, (i % 3 - 1) * 9);
-  });
-  for (const n of old.values()) if (!keep.includes(n)) n.remove();
+  for (const n of old.values()) if (!keep.includes(n)) {
+    if (!takeOut || matchMedia('(prefers-reduced-motion:reduce)').matches) { n.remove(); continue; }
+    delete n.dataset.key;
+    n.firstElementChild.style.animation = 'none';
+    box.append(n);
+    n.animate([{ translate: '0 0', opacity: 1 }, { translate: '0 -44px', opacity: 0 }], { duration: 420, easing: 'ease-in', fill: 'forwards' }).onfinish = () => n.remove();
+  }
   // Only moved when the order changed: moving a node would make it drop in again
   keep.forEach((n, i) => { if (box.children[i] !== n) box.insertBefore(n, box.children[i] || null); });
+}
+
+// A typed amount: notes fanned behind, coins in front. `room` is the height there is;
+// with too little of it nothing is shown. Very large amounts show their first dozen notes.
+export function lay(box, cents, room) {
+  const scale = Math.min(1, room / HEIGHT), all = scale < .4 ? [] : pieces(cents), notes = all.filter(v => NOTES[v]).slice(0, MOST_NOTES), coins = all.filter(v => COINS[v]);
+  const width = box.clientWidth / scale, list = [];
+  box.style.height = all.length ? HEIGHT * scale + 'px' : '0px';
+  const row = (vs, size, share, place) => {
+    if (!vs.length) return;
+    const last = size(vs.at(-1)), step = vs.length > 1 ? Math.min(size(vs[0]) * share, (width - 12 - last) / (vs.length - 1)) : 0;
+    const from = (width - step * (vs.length - 1) - last) / 2;
+    vs.forEach((v, i) => list.push({ v, x: from + step * i, ...place(v, i) }));
+  };
+  row(notes, v => NOTES[v][0] * NOTE_PX, .5, (v, i) => ({
+    y: (coins.length ? 2 : 10) + (77 - NOTES[v][1]) * NOTE_PX / 2,
+    turn: notes.length > 1 ? (i - (notes.length - 1) / 2) * Math.min(3, 10 / notes.length) : -2 }));
+  row(coins, v => COINS[v][0] * COIN_PX, .8, (v, i) => ({
+    y: notes.length ? HEIGHT - 2 - COINS[v][0] * COIN_PX : (HEIGHT - COINS[v][0] * COIN_PX) / 2, turn: (i % 3 - 1) * 9 }));
+  show(box, list, scale);
+}
+
+// The money in an envelope: notes behind each other, the largest at the back, and coins resting in the
+// opening. `level` is the share of the budget that is left: the lower it is, the deeper the notes sit.
+// The opening runs from EDGE at the sides down to EDGE + DIP in the middle, as .front does in index.html.
+const EDGE = 76, DIP = 32;
+export function fill(box, cents, level, takeOut) {
+  const all = pieces(cents), notes = all.filter(v => NOTES[v]).slice(0, MOST_NOTES), coins = all.filter(v => COINS[v]);
+  const wide = box.clientWidth, size = Math.min(1.2, wide * .9 / (153 * NOTE_PX)), small = Math.min(.95, size), list = [];
+  const top = 9 + (1 - level) * 30, step = notes.length > 1 ? Math.min(19, (EDGE - 8 - top) / (notes.length - 1)) : 0;
+  notes.forEach((v, i) => {
+    const [w, h] = NOTES[v].map(n => n * NOTE_PX * size);
+    // Never so high that a lower edge shows: the front note has to reach the middle of the opening, the others its sides
+    const y = Math.max(top + step * i, EDGE + (i === notes.length - 1 ? DIP + 5 : 14) - h);
+    list.push({ v, size, x: ((wide - w) / 2 + [-4, 4, 0][i % 3]) / size, y: y / size, turn: [-2, 1.6, -1][i % 3] });
+  });
+  const gap = coins.length > 1 ? Math.min(24, (wide * .72 - 30) / (coins.length - 1)) : 0;
+  coins.forEach((v, i) => {
+    const d = COINS[v][0] * COIN_PX * small, mid = (i - (coins.length - 1) / 2) * gap;
+    const opening = EDGE + DIP * (1 - Math.abs(mid) / (wide / 2));
+    list.push({ v, size: small, x: (wide / 2 + mid - d / 2) / small, y: (opening - d * .78) / small, turn: (i % 3 - 1) * 9 });
+  });
+  show(box, list, size, takeOut);
 }
