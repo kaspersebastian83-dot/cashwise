@@ -23,7 +23,8 @@ export function book({cats,costs,moves,buys,choices}){
   function left(c,month){
     const from=Object.keys(c.budgets||{}).filter(m=>m<=month).sort().pop();if(!from)return 0;
     const fixed=costs.reduce((s,r)=>{const t=termIn(r,month);return t?.cat===c.id?s+t.cents:s},0);
-    return c.budgets[from]+movedIn(moves,c.id,month)+movedIn(carried,c.id,month)-fixed-(spent.get(key(c.id,month))||0)}
+    // A closed envelope gets no budget from the month it was closed in
+    return(c.closed&&c.closed<=month?0:c.budgets[from])+movedIn(moves,c.id,month)+movedIn(carried,c.id,month)-fixed-(spent.get(key(c.id,month))||0)}
   // Oldest first, because what stays in an envelope is part of what the next month has left
   for(const h of[...choices].sort((a,b)=>a.month.localeCompare(b.month))){
     const c=own.find(c=>c.id===h.cat),cents=c?left(c,h.month):h.cents||0;

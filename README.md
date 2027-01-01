@@ -2,7 +2,7 @@
 
 A personal budget tracker. Give each category a monthly budget, log each purchase, and the amount is subtracted from what is left in that category.
 
-The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `plan.js` works out recurring costs and the daily pace, `moves.js` works out money moved between envelopes and savings goals, `carry.js` works out what is left at the end of a month and where it goes, `cash.js` draws typed amounts and what is left in each envelope as euro notes and coins, `review.js` adds up the month in review, `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open without internet.
+The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `plan.js` works out recurring costs and the daily pace, `moves.js` works out money moved between envelopes and savings goals, `carry.js` works out what is left at the end of a month and where it goes, `cash.js` draws typed amounts and what is left in each envelope as euro notes and coins, `review.js` adds up the month in review, `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open at once and without internet.
 
 The rolling amounts use [NumberFlow](https://github.com/barvian/number-flow) 0.6.2 (MIT). It is pasted in minified, in the first `<script>` of the page, so the app needs nothing else to load. To update it, bundle `import NumberFlow from 'number-flow'` with esbuild (`--bundle --minify --format=iife`) and replace that script.
 
@@ -23,13 +23,21 @@ It works like the sync in [The Stacks](https://github.com/kaspersebastian83-dot/
 - **How changes are combined:** every record carries the time of its last change (`t`), and the later one wins. Deleted records stay as `{gone, t}`, so a deletion reaches the other devices, while a device that lost its data deletes nothing. If two devices change the same envelope or purchase before syncing, only the later change is kept.
 - **Unknown files:** a file the app cannot read is never overwritten.
 
-Run the tests with `node --test`.
+- **Backup:** "Backup" at the foot of the page saves the same file by hand, restores one, and saves the purchases as a CSV table. Restoring merges like a sync: it brings back what is missing and never overwrites a later change.
+
+## Tests
+
+`node --test` runs the calculations and the sync. `npm run test:browser` opens the page with a made-up budget (`tests/browser/sample.mjs`) on a phone-sized screen and walks through the main paths; it needs `npm install` once, for Playwright. GitHub runs both on every pull request and on `main` (`.github/workflows/test.yml`).
+
+## Opening and updates
+
+`sw.js` answers from its stored copy of the app, so it opens at once, also on a bad connection. Three seconds later it fetches every file again, and only if all of them arrived and one differs does it replace the stored copy as a whole. The page then offers to reload; otherwise the new version shows the next time the app is opened. A file added to the app has to be added to `FILES` in `sw.js`.
 
 ## Saved data
 
 | In the browser and Dropbox | In Claude, under `data/users/<id>` | Contents |
 | --- | --- | --- |
-| `envelopes` | `lists/envelopes` | `name`, `budgets`, `order`, `tint`, and for a savings goal `goal` |
+| `envelopes` | `lists/envelopes` | `name`, `budgets`, `order`, `tint`, for a savings goal `goal`, and `closed` once it is closed |
 | `purchases` | `lists/purchases` | `cat` (envelope id), `cents`, `what`, `date`, `month`, `at` |
 | `settings['recurring:<id>']` | `lists/recurring` | `what`, `terms`, `at` |
 | `settings['move:<id>']` | `lists/moves` | `from`, `to` (envelope ids), `cents`, `month`, `at` |
@@ -37,6 +45,7 @@ Run the tests with `node --test`.
 | `settings.main` | `settings` | `currency` |
 
 - Amounts are whole cents.
+- `closed` is the first month (`YYYY-MM`) an envelope is no longer used. From then on it has no budget and is not shown, unless it still has purchases or moved money in that month. Earlier months stay as they were. Reopening removes the field. A device on an older version ignores it and keeps showing the envelope.
 - `budgets` maps a month (`YYYY-MM`) to an amount. A budget applies from that month until a later month changes it.
 - `terms` maps a month to `{cat, cents}`: the envelope a recurring cost comes out of and its amount, from that month until a later one. 0 cents means it has stopped.
 - A recurring cost is never written as a purchase. Each month's amount is worked out from its one record, so syncing cannot subtract it twice.

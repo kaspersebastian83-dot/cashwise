@@ -49,3 +49,11 @@ test('two devices that choose for the same envelope carry it once',async()=>{
   a.adopt(both);const choices=(await a.collection('carry').get()).docs.map(d=>({...d.data(),id:d.id}));
   const c=of({choices}).carried;assert.equal(c.length,1);assert.equal(c[0].to,'trip');assert.equal(c[0].cents,40000);
 });
+
+test('a closed envelope gets no budget from the month it was closed in, and keeps what it had before',()=>{
+  const cats=[{id:'fun',name:'Fun',budgets:{'2027-01':10000},closed:'2027-03'}];
+  const b=book({cats,costs:[],moves:[],buys:[{cat:'fun',cents:4000,month:'2027-02'}],choices:[]});
+  assert.equal(b.left(cats[0],'2027-02'),6000);
+  assert.equal(b.left(cats[0],'2027-03'),0);
+  assert.deepEqual(b.waiting('2027-05'),[{cat:'fun',month:'2027-01',cents:10000},{cat:'fun',month:'2027-02',cents:6000}]);
+});
