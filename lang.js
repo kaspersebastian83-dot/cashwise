@@ -108,7 +108,7 @@ window.CASHWISE_DE={
 'Everything in that file is already here.':'Alles aus dieser Datei ist schon hier.','That file is not a Cashwise backup.':'Diese Datei ist keine Cashwise-Sicherung.','A new version of Cashwise is ready.':'Eine neue Version von Cashwise ist da.','Reload':'Neu laden',
 // ---- investing
 'Investing':'Investieren','Sent':'Überwiesen','Invest it':'Investieren','Growth a year, in %':'Wachstum pro Jahr in %','Years ahead':'Jahre voraus','Not sent yet':'Doch nicht überwiesen',
-'invested so far, {} months in a row':'bisher investiert, {} Monate in Folge','invested so far. {} is sent.':'bisher investiert. {} ist überwiesen.',
+
 'more to invest in {}':'kommen im {} noch dazu','to invest in {}: {} and {} on top':'investieren im {}: {} und {} obendrauf','on top, to invest in {}':'obendrauf investieren im {}','to invest in {}':'investieren im {}',
 '{} marked as sent':'{} als überwiesen markiert','{} is not marked as sent any more':'{} ist nicht mehr als überwiesen markiert','{} to invest':'{} zum Investieren',
 'Invested so far':'Bisher investiert','In a row':'In Folge','1 month':'1 Monat','{} months':'{} Monate','On top in {}':'Obendrauf im {}','Could be worth in {} years':'Möglicher Wert in {} Jahren',
@@ -131,4 +131,13 @@ window.CASHWISE_DE={
 // ---- the years ahead
 'About {} in {} years':'Etwa {} in {} Jahren','Growth {}':'Wachstum {}','Paid in {}':'Eingezahlt {}',
 'About {} in {} years: {} paid in and {} growth, at {}% a year with {} a month':'Etwa {} in {} Jahren: {} eingezahlt und {} Wachstum, bei {} % pro Jahr mit {} im Monat',
+// ---- the three cards
+'Spending card':'Karte zum Ausgeben','Savings card':'Karte zum Sparen','Investing card':'Karte zum Investieren','Print statement':'Kontoauszug drucken','The years ahead':'Die nächsten Jahre',
+'Drag the card onto an envelope to pay':'Zum Bezahlen die Karte auf einen Umschlag ziehen','Swipe it for savings and investing':'Wischen zum Sparen und Investieren','Drag it onto an envelope':'Zieh sie auf einen Umschlag',
+'Let go to log a purchase, or drag it onto an envelope':'Loslassen für eine neue Ausgabe oder auf einen Umschlag ziehen','Let go, or drag it onto a goal':'Loslassen oder auf ein Sparziel ziehen','Let go to open your plan':'Loslassen öffnet deinen Plan','Pay from {}':'Aus {} bezahlen',
+', only {} a day':', nur {} am Tag',' saved':' gespart','Saved':'Gespart','for {}':'für {}','for {} goals':'für {} Sparziele','No savings goal yet':'Noch kein Sparziel','From {}':'Aus {}','To {}':'An {}',
+'Nothing put aside in {} yet.':'Im {} noch nichts zurückgelegt.','put aside in {}':'im {} zurückgelegt','Put aside in {}':'Im {} zurückgelegt','still to save':'noch zu sparen','Still to save':'Noch zu sparen',
+' invested':' investiert','{} to send in {}':'{} im {} zu überweisen','{} months in a row':'{} Monate in Folge','{} is sent':'{} ist überwiesen','so far':'bis jetzt','No plan yet':'Noch kein Plan','Nothing sent yet.':'Noch nichts überwiesen.','possible in {} years':'möglich in {} Jahren',
+'Mark as sent':'Überwiesen','Put the statement away':'Auszug einziehen','Investing plan':'Investitionsplan','Set what you invest each month, and see here what it could grow to.':'Leg fest, was du jeden Monat investierst, und sieh hier, was daraus werden kann.',
+'With {} a month and {}% growth a year. That is an assumption, not a promise.':'Mit {} im Monat und {} % Wachstum pro Jahr. Das ist eine Annahme, kein Versprechen.',
 };

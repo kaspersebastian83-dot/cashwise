@@ -24,33 +24,54 @@ button.pill{padding:0 16px}
 .pill button:active,button.pill:active{background:var(--fill)}
 nav .pill:first-child{grid-column:2}#today{justify-self:start}
 .pill b{font-weight:400;min-width:7.6em;text-align:center}
-main{max-width:1120px;margin:auto;padding:0 max(4vw,16px) 64px}
-.hero{display:grid;grid-template:"card facts" 1fr "card acts" auto/minmax(0,440px) minmax(0,290px);justify-content:space-between;gap:0 48px;padding:56px 0 64px}
+/* The cards to the side must not widen the page, or a phone lets it slide sideways */
+main{max-width:1120px;margin:auto;padding:0 max(4vw,16px) 64px;overflow-x:clip}
+.hero{display:grid;grid-template:"card facts" auto "deck acts" 1fr/minmax(0,440px) minmax(0,290px);justify-content:space-between;gap:0 48px;padding:56px 0 64px}
 /* The card turns over like a real one: .turn rotates, and the two faces sit back to back on it */
-.card{grid-area:card;position:relative;aspect-ratio:1.586;perspective:1300px;container-type:inline-size;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* Three of them lie side by side, one on screen: silver to spend, gold to save, black to invest. --at is the one in view, in between while swiping */
+.card{grid-area:card;position:relative;aspect-ratio:1.586;container-type:inline-size;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--at:0}
+.card.out{z-index:4}
+.slide{position:absolute;inset:0;perspective:1300px;pointer-events:none;translate:calc((var(--i) - var(--at))*(100% + 24px));transition:translate .36s cubic-bezier(.25,.8,.3,1),opacity .36s,visibility 0s}
+.slide:not(.on){visibility:hidden;transition-delay:0s,0s,.36s}.card.swiping .slide{visibility:visible;transition:none}
+.slide{--i:0}.slide+.slide{--i:1}.slide+.slide+.slide{--i:2}
+.face{--veil:228,228,235;--mark:#161615}.inv .face{--veil:20,20,24;--mark:#f4f4f6;color:#f4f4f6}.save .face{--veil:240,222,180}
 .turn{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .65s cubic-bezier(.35,.05,.25,1),translate .3s ease-out,scale .3s ease-out}
 .face{position:absolute;inset:0;isolation:isolate;border-radius:18px;padding:20px 24px;box-shadow:0 1px 2px #0000001f,0 8px 22px #0000001f;-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:visibility 0s,box-shadow .3s ease-out}
 .obverse{display:grid;grid-template:auto auto 1fr/1fr auto}
 /* The side facing away is also hidden from screen readers, once the turn is over */
-.rear{display:flex;flex-direction:column;transform:rotateY(180deg)}.card:not(.turned) .rear,.card.turned .obverse{visibility:hidden;transition-delay:.65s,0s}
-.face::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:linear-gradient(#e4e4ebe6 20%,#e4e4eb00 60%),var(--chrome) 30% 40%/640px}
-.rear::before{background:linear-gradient(#e4e4eb00 40%,#e4e4ebe6 80%),var(--chrome) 70% 60%/640px}
+.rear{display:flex;flex-direction:column;transform:rotateY(180deg)}.slide:not(.turned) .rear,.slide.turned .obverse{visibility:hidden;transition-delay:.65s,0s}
+.face::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:linear-gradient(rgba(var(--veil),.9) 20%,rgba(var(--veil),0) 60%),var(--chrome) 30% 40%/640px}
+.save .face::before{filter:sepia(.75) saturate(1.5)}.inv .face::before{filter:brightness(.45)}.slide[data-mood=dull] .face::before{filter:contrast(.3)}
+.rear::before{background:linear-gradient(rgba(var(--veil),0) 40%,rgba(var(--veil),.9) 80%),var(--chrome) 70% 60%/640px}
 .card.live .face::before{content:none}
 /* A pale veil under the figures on the back, whatever the metal does there */
-.rear::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:linear-gradient(#e4e4eb00 52%,#e4e4ebb0 78%)}
+.rear::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:linear-gradient(rgba(var(--veil),0) 52%,rgba(var(--veil),.69) 78%)}
 .face canvas{position:absolute;z-index:-1;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none}
-.flip{position:absolute;z-index:1;inset:0;width:100%;border-radius:18px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.flip{position:absolute;inset:0;touch-action:inherit;width:100%;border-radius:18px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* Press and hold: the card comes up towards the finger. The wait keeps a quick tap from wobbling */
-.card.lift .turn{translate:0 -6px;scale:1.03;transition-delay:0s,.14s,.14s}.card.lift .face{box-shadow:0 2px 4px #0000001f,0 20px 38px #00000038;transition-delay:0s,.14s}
-.stripe{flex:none;height:16%;margin:0 -24px;background:linear-gradient(#26262a,#141416 30%,#1c1c20)}
-.sign{list-style:none;margin:10px 0 0;padding:5px 12px;border-radius:5px;font-size:clamp(13px,3.7cqw,15px);line-height:1.5;background:repeating-linear-gradient(115deg,#0000 0 5px,#8d8d9a1c 5px 6px),#fbfbfc}
-.sign li{display:flex;justify-content:space-between;gap:14px;min-height:1.5em}.sign li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sign .amt{font-variant-numeric:tabular-nums}
+.slide.lift .turn{translate:0 -6px;scale:1.03;transition-delay:0s,.14s,.14s}.slide.held .turn{translate:0 -9px;scale:1.05}.card.out .turn{transition:transform .65s}.slide.lift .face{box-shadow:0 2px 4px #0000001f,0 20px 38px #00000038;transition-delay:0s,.14s}
+.turned .rear :is(.stripe,.sign button){pointer-events:auto}
+/* The stripe prints the account statement. It can be pressed up to the card's edge */
+.stripe{flex:none;position:relative;height:16%;margin:0 -24px;background:linear-gradient(#26262a,#141416 30%,#1c1c20);color:#b9b9c2;font-size:13px;touch-action:inherit}.stripe::after{content:"";position:absolute;inset:-20px 0 0}.stripe:active{color:#fff}
+.sign{list-style:none;margin:8px 0 0;padding:2px 12px;border-radius:5px;color:#161615;font-size:clamp(13px,3.7cqw,15px);line-height:clamp(22px,7.8cqw,32px);background:repeating-linear-gradient(115deg,#0000 0 5px,#8d8d9a1c 5px 6px),#fbfbfc}
+.sign li{min-height:1lh}.sign li>*{display:flex;justify-content:space-between;gap:14px;width:100%;line-height:inherit;text-align:left;touch-action:inherit}.sign button:active{opacity:.5}.sign span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sign .amt{font-variant-numeric:tabular-nums}
 .glance{display:flex;justify-content:space-between;gap:16px;margin:auto 0 0}.glance div{display:flex;flex-direction:column-reverse}.glance div+div{text-align:right}
 .glance dd{margin:0;font-size:clamp(20px,6cqw,26px);line-height:1.2;font-variant-numeric:tabular-nums}.glance dt{font-size:13px;line-height:1.35}
 .chip{width:44px;height:33px;margin-top:16px;grid-column:1/-1}
 .say{grid-column:1/-1;align-self:end;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 14px;margin:0 -8px -4px;padding:9px 16px 10px;border-radius:10px;background:#ffffffe0}
-.say .sub{color:#5c5c58}
-#total{font-size:24px;line-height:1.25}
+.say .sub{color:#5c5c58}.inv .say{background:#121215b8}.inv .say .sub{color:#c6c6cc}
+.say>:first-child{font-size:24px;line-height:1.25}
+/* Under the card: what it can do, and which of the three it is */
+.deck{grid-area:deck;display:flex;align-items:center;gap:2px;min-height:26px;margin-right:-8px;font-size:13px;color:var(--soft)}.deck p{flex:1;margin:0;line-height:1.25;text-wrap:balance}
+.deck button{position:relative;flex:none;display:grid;place-items:center;width:40px;height:26px}.deck button::after{content:"";position:absolute;inset:-9px 0}
+.deck i{width:23px;height:15px;border-radius:3.5px;background:linear-gradient(120deg,#f6f6f8,#9a9aa4 45%,#eee 60%,#aaaab2);box-shadow:inset 0 0 0 1px #0002;opacity:.75}.deck .save i{background:linear-gradient(120deg,#fbeec9,#c39a45 45%,#f7e3ae 60%,#b98d39)}.deck .inv i{background:linear-gradient(120deg,#5b5b64,#141417 45%,#4a4a52 60%,#1b1b1f)}
+.deck [aria-pressed=true] i{opacity:1;outline:1.5px solid var(--ink);outline-offset:2.5px}
+/* What lies below belongs to the card in view */
+body:not([data-kind=save]) .only-save,body:not([data-kind=inv]) .only-inv,:is([data-kind=save],[data-kind=inv]) :is(#acts,#rest,#inv,#envs,#held,#fixed,#finds,#buys){display:none}
+:is([data-kind=save],[data-kind=inv]) #log-area{margin-top:56px}
+@media(prefers-reduced-motion:no-preference){main.dealt :is(#envs,#goals,#grow,#log-area){animation:dealt .3s ease-out}@keyframes dealt{from{opacity:0;translate:0 10px}}}
+/* The envelope the card is held to lifts, and its money looks out */
+.env .tap{transition:scale .15s ease-out}.env .tap>.money{transition:translate .2s ease-out}.env.near .tap{scale:1.04}.env.near .tap>.money{translate:0 -9px}.env.near .tap::after{border:2px solid var(--ink);border-top:0}
 .sub{margin:0;color:var(--soft);text-wrap:pretty}
 .acts{grid-area:acts;padding-top:16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 .main{min-height:46px;border-radius:13px;padding:5px;background:var(--chrome) 20% 30%/340px;box-shadow:0 3px 12px #0000002b;transition:background-position .7s,scale .15s ease-out}
@@ -91,7 +112,7 @@ main{max-width:1120px;margin:auto;padding:0 max(4vw,16px) 64px}
 #kamt,#wamt{margin:0;line-height:76px;font-variant-numeric:tabular-nums}#kwhen,#wsay{margin:0;text-align:center;text-wrap:balance}#fwait .foot{margin-top:16px}
 #fcost .foot:has(#cinv:not([hidden])) .main{flex-basis:100%}@media(max-width:360px){#fbuy .foot:has(#bskip:not([hidden])) .main{flex-basis:100%}}
 dialog .check{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:13px;color:var(--soft)}dialog .check input{all:revert;flex:none;width:20px;height:20px;margin:0;accent-color:var(--ink)}#ksum{column-gap:4px}#ksum div:last-child{margin-left:auto}#ksum dt{overflow-wrap:anywhere}#fcarry .main span{padding:0 8px}
-#goals{margin-top:64px}#goals .envs{margin-top:20px}
+#goals .envs{margin-top:20px}
 .bar2{height:5px;margin:9px 0 0;border-radius:9px;background:var(--fill);overflow:hidden}.bar2::before{content:"";display:block;height:100%;border-radius:inherit;width:calc(var(--l)*100%);background:var(--ink);transition:width .8s cubic-bezier(.3,.9,.3,1)}
 .env.goal .tap{height:296px}
 .front .done{margin-top:8px;color:#1d6b3a;background:#e2f4e7;border-radius:99px;padding:1px 9px;margin-left:-9px}
@@ -150,8 +171,10 @@ form:has(.err:not([hidden])) .sum{display:none}
 /* Month in review: an account statement that comes out of a chrome slot, like from the printer at the bank.
    The typewriter face is fetched only when the statement is opened. Bold is typed twice, as a typewriter does it */
 @font-face{font-family:"Courier Prime";src:url(fonts/courier-prime.woff2) format("woff2");font-display:swap}
-.reviewing :is(.hero,#rest,#inv,#envs,#goals,#log-area){display:none}
-#review{max-width:560px;margin:0 auto;padding:24px 0 24px}#rback{margin:0 0 12px}
+.reviewing:not(.printing) .hero,.reviewing :is(#rest,#inv,#envs,#goals,#grow,#log-area){display:none}
+/* Printed from the stripe, the paper comes out from under the card itself */
+.reviewing.printing .hero{display:grid;grid-template:"card"/minmax(0,440px);justify-content:center;padding:0}.printing :is(.slot,.hero>:not(.card)){display:none}.printing .card{z-index:2}.printing #review{padding-top:0}.printing .feed{margin-top:-14px}.printing .sheet:first-child{padding-top:30px}
+#review{max-width:560px;margin:0 auto;padding:0 0 24px}#rback{display:block;margin:24px auto 12px;width:100%;max-width:560px;text-align:left}
 .slot{position:relative;z-index:1;height:20px;border-radius:99px;background:var(--chrome) 20% 30%/340px;box-shadow:0 3px 10px #00000026,inset 0 0 0 1px #0000001f}
 .slot::after{content:"";position:absolute;inset:8px 9px;border-radius:9px;background:#161615}
 .feed{margin:-10px 14px 0;clip-path:inset(0 -40px -40px)}
@@ -168,37 +191,64 @@ form:has(.err:not([hidden])) .sum{display:none}
 .plot i{font-style:normal;display:block;line-height:13px}.was{color:#6b6b72}
 .post{display:grid;grid-template-columns:6ch minmax(0,1fr) auto;column-gap:1ch}.post>*{overflow-wrap:anywhere}.post>:last-child{white-space:nowrap}
 .paper .red{color:var(--over)}#rposts small{display:block;font-size:inherit;color:#5f5f66}#rposts .gap{margin-top:19px}
-#nfig{margin:12px 0 0}#nplot{display:block;width:100%;height:120px;overflow:visible}#nfig .axis{display:flex;justify-content:space-between;margin:4px 0 0;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}#nfig .key{margin:8px 0 0;font-variant-numeric:tabular-nums}#nworth{margin:0 0 8px}
+.years{margin:12px 0 0}.years svg{display:block;width:100%;height:120px;overflow:visible}.years .axis{display:flex;justify-content:space-between;margin:4px 0 0;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}.years .key{margin:8px 0 0;font-variant-numeric:tabular-nums}.years p:first-child{margin:0 0 8px}#grow{max-width:640px;margin:0 auto}#grow svg{height:190px}#gworth{font-size:24px;line-height:1.3}
 .key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;color:var(--soft)}.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;background:var(--ink)}.key span+span::before{background:#b4b4ae}
 @media(hover:hover){.pill button:hover,button.pill:hover,.buy:hover{background:var(--fill)}.main:hover{background-position:80% 75%}.ghost:hover,.edit:hover{color:var(--ink)}}
 @media(max-width:520px){nav{grid-template-columns:auto 1fr}nav .pill:first-child{grid-column:1}}
 /* On a phone the envelopes belong on the first screen: the other actions and the figures wait behind More */
-@media(max-width:640px){.hero{grid-template:"card" "acts" "facts"/minmax(0,1fr);padding:20px 0 2px;gap:14px}.card{width:100%;max-width:440px}.face{padding:18px 22px}.stripe{margin:0 -22px}.facts,.acts{padding:0}.acts .main{flex:1 1 0}#more{display:block;padding:0 6px 0 2px}.phone{display:inline}.hero:not(.open) :is(.facts,.acts>.ghost:not(#more)){display:none}.hero.open{padding-bottom:40px}.hero.open .brk{display:block;flex-basis:100%}.envs{grid-template-columns:1fr 1fr;gap:28px 12px}.front{padding-inline:14px}.left{font-size:20px}.edit{right:2px}.edit.move{left:2px}.find{flex:1 1 100%}}
+@media(max-width:640px){.hero{grid-template:"card" "deck" "acts" "facts"/minmax(0,1fr);padding:20px 0 2px;gap:8px}#grow,#goals{padding-top:20px}.card{width:100%;max-width:440px}.face{padding:18px 22px}.stripe{margin:0 -22px}.deck{max-width:448px}.facts,.acts{padding:0}.acts .main{flex:1 1 0}#more{display:block;padding:0 6px 0 2px}.phone{display:inline}.hero:not(.open) :is(.facts,#acts>.ghost:not(#more)){display:none}.hero.open{padding-bottom:40px}.hero.open .brk{display:block;flex-basis:100%}.envs{grid-template-columns:1fr 1fr;gap:28px 12px}.front{padding-inline:14px}.left{font-size:20px}.edit{right:2px}.edit.move{left:2px}.find{flex:1 1 100%}}
 @media(max-width:360px){.feed{margin-inline:8px}.paper{font-size:12px}.sheet{padding-inline:10px}.env3{grid-template-columns:minmax(0,1fr) 8.5ch 8.5ch}}
+@media(min-width:641px){.slide{opacity:calc(1 - 1.4*max(var(--i) - var(--at),var(--at) - var(--i)))}}
 /* iPhones lay the keyboard over the page, so a window starts at the top of what is still visible */
 @media(max-width:640px){dialog{inset:calc(var(--top,0px) + 8px) 0 auto;margin:0 auto;max-height:calc(var(--seen,100dvh) - 10px)}#dbuy{inset:calc(var(--top,0px) + 8px + var(--peek,0px)) 0 auto;max-height:none}#fbuy{max-height:calc(var(--seen,100dvh) - 10px - var(--peek,0px))}.foot .main{flex-basis:0}#setup .foot .main{flex-basis:100%}#rest{flex-wrap:nowrap;gap:12px;margin-bottom:0;padding:10px 10px 10px 16px}#rest .big{font-size:18px}#rest .sub{font-size:13px;line-height:1.35}#rest .main{flex:none}#rest .main span{padding:0 12px}#rest:not([hidden])+#inv{display:none}#inv{margin-bottom:0;padding:8px 8px 8px 16px}#inv .big{font-size:18px}#inv .sub{font-size:13px;line-height:1.35}}
-@media(max-width:360px){.chip{margin-top:7px}.rear{padding-block:12px}.glance{gap:8px}.glance dt{font-size:12px}.sign{margin-top:8px;padding-block:3px}}
-@media(prefers-reduced-motion:reduce){.turn,.face,.card:not(.turned) .rear,.card.turned .obverse{transition:none}.card.lift .turn{translate:none;scale:none}.note,.main,.tap,.bar2::before{transition:none}.main:enabled:active,.tap:active{scale:none}}
+@media(max-width:360px){.chip{margin-top:7px}.rear{padding-block:12px}.stripe::after{inset:-12px 0 0}.glance{gap:8px}.glance dt{font-size:12px}.sign{margin-top:6px;padding-block:1px}}
+@media(prefers-reduced-motion:reduce){.turn,.face,.slide,.slide:not(.on),.slide:not(.turned) .rear,.slide.turned .obverse{transition:none}.slide.lift .turn{translate:none;scale:none}.note,.main,.tap,.bar2::before{transition:none}.main:enabled:active,.tap:active{scale:none}}
 </style></head><body>
 <nav aria-label="Month"><div class="pill"><button id="prev" aria-label="Previous month">←</button><b id="mon" aria-live="polite"></b><button id="next" aria-label="Next month">→</button></div><button class="pill" id="today" hidden>This month</button></nav>
 <main>
 <p class="msg" id="msg" role="status" hidden></p>
+<button class="ghost" id="rback" hidden>← Envelopes</button>
 <header class="hero">
   <div class="card" id="card">
     <button class="flip" id="flip" aria-label="Turn the card over" aria-pressed="false" hidden></button>
-    <div class="turn" id="turn"><div class="face obverse">
-    <canvas id="metal" aria-hidden="true" hidden></canvas>
-    <span aria-hidden="true">Cashwise</span><span id="thru" aria-hidden="true"></span>
-    <svg class="chip" viewBox="0 0 44 33" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fafafc"/><stop offset=".45" stop-color="#a9a9b4"/><stop offset=".6" stop-color="#ececf2"/><stop offset="1" stop-color="#8f8f9b"/></linearGradient></defs><rect x=".5" y=".5" width="43" height="32" rx="7" fill="url(#cg)" stroke="#0005"/><path d="M0 11h14M0 22h14M30 11h14M30 22h14M14 0v33M30 0v33M14 16.5h16" fill="none" stroke="#3a3a4499"/></svg>
+    <div class="slide spend on"><div class="turn"><div class="face obverse">
+    <canvas aria-hidden="true" hidden></canvas>
+    <span aria-hidden="true">Cashwise</span><span class="thru" aria-hidden="true"></span>
+    <svg class="chip" viewBox="0 0 44 33" aria-hidden="true"><g id="chip"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fafafc"/><stop offset=".45" stop-color="#a9a9b4"/><stop offset=".6" stop-color="#ececf2"/><stop offset="1" stop-color="#8f8f9b"/></linearGradient></defs><rect x=".5" y=".5" width="43" height="32" rx="7" fill="url(#cg)" stroke="#0005"/><path d="M0 11h14M0 22h14M30 11h14M30 22h14M14 0v33M30 0v33M14 16.5h16" fill="none" stroke="#3a3a4499"/></g></svg>
     <div class="say"><h1 id="total">Cashwise</h1><p class="sub" id="sub">Opening your envelopes…</p></div>
     </div><div class="face rear">
-    <canvas id="metal2" aria-hidden="true" hidden></canvas>
-    <div class="stripe"></div>
+    <canvas aria-hidden="true" hidden></canvas>
+    <button class="stripe">Print statement</button>
     <ul class="sign" id="sign" aria-label="Last purchases"></ul>
     <dl class="glance" id="glance"></dl>
-    </div></div>
+    </div></div></div>
+    <div class="slide save"><div class="turn"><div class="face obverse">
+    <canvas aria-hidden="true" hidden></canvas>
+    <span aria-hidden="true">Savings</span><span class="thru" aria-hidden="true"></span>
+    <svg class="chip" viewBox="0 0 44 33" aria-hidden="true"><use href="#chip"/></svg>
+    <div class="say"><h2 id="total2"></h2><p class="sub" id="sub2"></p></div>
+    </div><div class="face rear">
+    <canvas aria-hidden="true" hidden></canvas>
+    <button class="stripe">Print statement</button>
+    <ul class="sign" aria-label="Moved"></ul>
+    <dl class="glance"></dl>
+    </div></div></div>
+    <div class="slide inv"><div class="turn"><div class="face obverse">
+    <canvas aria-hidden="true" hidden></canvas>
+    <span aria-hidden="true">Investing</span><span class="thru" aria-hidden="true"></span>
+    <svg class="chip" viewBox="0 0 44 33" aria-hidden="true"><use href="#chip"/></svg>
+    <div class="say"><h2 id="total3"></h2><p class="sub" id="sub3"></p></div>
+    </div><div class="face rear">
+    <canvas aria-hidden="true" hidden></canvas>
+    <button class="stripe">Print statement</button>
+    <ul class="sign" aria-label="Sent"></ul>
+    <dl class="glance"></dl>
+    </div></div></div>
   </div>
-  <div class="acts" id="acts" hidden><button class="main" id="log"><span>Log a purchase</span></button><button class="ghost" id="more" aria-expanded="false" aria-controls="facts">More</button><i class="brk"></i><button class="ghost" id="new">New envelope</button><button class="ghost" id="newcost">New recurring cost</button><button class="ghost" id="newgoal">New savings goal</button><button class="ghost" id="newinc">Income</button><button class="ghost" id="newinv">Investing</button><button class="ghost" id="sort">Arrange</button><button class="ghost" id="look" hidden>Month in review</button></div>
+  <div class="deck" id="deck" hidden><p id="tip" aria-hidden="true"></p><button aria-label="Spending card" aria-pressed="true"><i></i></button><button class="save" aria-label="Savings card" aria-pressed="false"><i></i></button><button class="inv" aria-label="Investing card" aria-pressed="false"><i></i></button></div>
+  <div class="acts" id="acts" hidden><button class="main" id="log"><span>Log a purchase</span></button><button class="ghost" id="more" aria-expanded="false" aria-controls="facts">More</button><i class="brk"></i><button class="ghost" id="new">New envelope</button><button class="ghost" id="newcost">New recurring cost</button><button class="ghost" id="newinc">Income</button><button class="ghost" id="sort">Arrange</button><button class="ghost" id="look" hidden>Month in review</button></div>
+  <div class="acts only-save"><button class="main" id="newgoal"><span>New savings goal</span></button></div>
+  <div class="acts only-inv"><button class="main" id="ivgo2"><span>Mark as sent</span></button><button class="ghost" id="newinv">Investing plan</button></div>
   <dl class="facts" id="facts"></dl>
 </header>
 <form id="setup" hidden novalidate>
@@ -206,11 +256,10 @@ form:has(.err:not([hidden])) .sum{display:none}
   <p class="sub">Give each category a monthly amount. Rename any of them, and leave the ones you don't need empty.</p>
   <div id="rows"></div>
   <p class="err" id="serr" role="alert" hidden></p>
-  <div class="foot"><button class="main" id="sgo"><span>Create envelopes</span></button><button type="button" class="ghost" id="more">Add a category</button></div>
+  <div class="foot"><button class="main" id="sgo"><span>Create envelopes</span></button><button type="button" class="ghost" id="addrow">Add a category</button></div>
   <button type="button" class="ghost" id="have" hidden>Get my budget from Dropbox</button>
 </form>
 <section id="review" aria-labelledby="rt" hidden>
-  <button class="ghost" id="rback">← Envelopes</button>
   <div class="slot" aria-hidden="true"></div>
   <div class="feed"><div class="paper" id="paper">
     <div class="sheet"><p class="top"><span class="twice">Cashwise</span><span id="rno"></span></p>
@@ -225,12 +274,14 @@ form:has(.err:not([hidden])) .sum{display:none}
 <section id="rest" aria-label="Left over" hidden><div><p class="big" id="left0"></p><p class="sub" id="lsay"></p></div><button class="main" id="lgo"><span>Choose where it goes</span></button></section>
 <section id="inv" aria-label="Investing" hidden><button id="iopen"><span class="big" id="ivamt"></span><span class="sub" id="ivsay"></span></button><button class="main" id="ivgo"><span>Sent</span></button></section>
 <ul class="envs" id="envs"></ul>
-<section id="goals" hidden><h2>Savings</h2><ul class="envs" id="jars"></ul></section>
+<section id="goals" class="only-save" hidden><h2>Savings</h2><ul class="envs" id="jars"></ul></section>
+<section id="grow" class="only-inv" aria-label="The years ahead"><p class="sub" id="gnone">Set what you invest each month, and see here what it could grow to.</p>
+  <figure class="years" id="gfig" hidden><p id="gworth"></p><svg viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true"><path id="gall"/><path id="gpaid"/></svg><p class="axis"><span>Today</span><span id="gmid"></span><span id="gend"></span></p><p class="key" id="gkey"></p></figure><p class="hint" id="ghint"></p></section>
 <section id="log-area" hidden>
   <div id="held" hidden><div class="bar"><h2><span id="wn"></span>Waiting</h2></div><ul id="waits"></ul></div>
   <div id="fixed" hidden><div class="bar"><h2><span id="fn"></span>Recurring costs</h2></div><ul id="costs"></ul></div>
   <div id="moved" hidden><div class="bar"><h2><span id="mn"></span>Moved</h2></div><ul id="moves"></ul></div>
-  <div class="bar"><h2><span id="n"></span>Purchases</h2><div class="find"><input id="q" type="search" placeholder="Search all months" aria-label="Search purchases in all months"><select id="fcat" aria-label="Show envelope"></select></div></div>
+  <div class="bar" id="finds"><h2><span id="n"></span>Purchases</h2><div class="find"><input id="q" type="search" placeholder="Search all months" aria-label="Search purchases in all months"><select id="fcat" aria-label="Show envelope"></select></div></div>
   <ul id="buys"></ul>
 </section>
 <footer><span>Cashwise</span><button class="ghost" id="backup" hidden>Backup</button><button class="ghost" id="drop" hidden></button><label class="cur">Currency <select id="cur"></select></label><label class="cur">Language <select id="lng"></select></label></footer>
@@ -302,7 +353,7 @@ form:has(.err:not([hidden])) .sum{display:none}
   <div class="two"><label>Every month<input class="big" id="nbase" inputmode="decimal" autocomplete="off" placeholder="0.00"></label><label>Think twice from<input class="big" id="nwait" inputmode="decimal" autocomplete="off"></label></div>
   <div class="two"><label>Growth a year, in %<input id="nrate" inputmode="decimal" autocomplete="off"></label><label>Years ahead<input id="nyears" inputmode="numeric" autocomplete="off"></label></div>
   <dl class="sum" id="nsum"></dl>
-  <figure id="nfig" hidden><p id="nworth"></p><svg id="nplot" viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true"><path id="nall"/><path id="npaid"/></svg><p class="axis"><span>Today</span><span id="nmid"></span><span id="nend"></span></p><p class="key" id="nkey"></p></figure>
+  <figure class="years" id="nfig" hidden><p id="nworth"></p><svg viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true"><path id="nall"/><path id="npaid"/></svg><p class="axis"><span>Today</span><span id="nmid"></span><span id="nend"></span></p><p class="key" id="nkey"></p></figure>
   <p class="hint" id="nhint"></p>
   <p class="err" id="nerr" role="alert" hidden></p>
   <div class="foot"><button class="main" id="ngo"><span>Save</span></button><button type="button" class="ghost" id="nnot">Not sent yet</button></div>
@@ -450,7 +501,9 @@ function roll(e,c){
   if(!same){e.cur=cur;e.format={style:'currency',currency:cur}}
   e.animated=same&&drawn===month;e.update(v)}
 const totalNum=el('number-flow'),totalWord=el('span');
-let stir=()=>{},ripple=()=>{},shine=()=>{},lastLeft=null;
+let stir=()=>{},ripple=()=>{},shine=()=>{},roam=()=>{},feel=()=>{},lastLeft=null;
+// The three cards: 0 silver to spend, 1 gold to save, 2 black to invest. `at` is the one in view
+const slides=[...document.querySelectorAll('.slide')],KINDS=['spend','save','inv'];let at=0;
 
 // What an envelope is drawn with: the euros in it, and the share of its budget that is
 const holdsOf=c=>{const b=c.goal?c.goal.cents:given(c),l=has(c);return[cur==='EUR'?Math.max(0,l):0,b>0?Math.max(0,Math.min(1,l/b)):0]};
@@ -483,7 +536,7 @@ function drawEnvs(){
     n.edit.setAttribute('aria-label',T`Edit ${c.name}`);
     if(box.children[i]!==n.li)box.insertBefore(n.li,box.children[i]||null);
     // Euros are drawn as what is left in notes and coins, other currencies as the chrome card
-    n.note.hidden=!!cash&&cur==='EUR';n.holds=holdsOf(c);if(cash)cash.fill(n.money,...n.holds,drawn===month);
+    n.note.hidden=!!cash&&cur==='EUR';n.holds=holdsOf(c);if(cash&&n.money.clientWidth)cash.fill(n.money,...n.holds,drawn===month);
     if(purse?.n===n&&purse.back)cash.fill(purse.money,...n.holds,true)};
   if(drawn!==month&&purse?.back)stow();
   list.forEach((c,i)=>each(c,i,$('envs')));pots.forEach((c,i)=>each(c,i,$('jars')))}
@@ -511,8 +564,9 @@ function drawCosts(){
     btn.append(t,el('span','amt','−'+money(r.cents)));btn.onclick=()=>openCost(r.id);li.append(btn);return li}))}
 
 const nameOf=id=>id===iv?.INVEST?T('Investing'):cats.find(c=>c.id===id)?.name||T('Deleted envelope');
+const isGoal=id=>!!cats.find(c=>c.id===id)?.goal,toGoal=v=>isGoal(v.to)||isGoal(v.from);
 function drawMoves(){
-  const list=[...moves,...book().carried].filter(v=>v.month===month).sort((a,b)=>(b.choice||b).at-(a.choice||a).at);
+  const list=[...moves,...book().carried].filter(v=>v.month===month&&(!at||(at===1?toGoal(v):v.to===iv.INVEST))).sort((a,b)=>(b.choice||b).at-(a.choice||a).at);
   $('moved').hidden=!list.length;$('mn').textContent=list.length;
   $('moves').replaceChildren(...list.map(v=>{
     const li=el('li'),btn=el('button','buy'),t=el('span');
@@ -530,10 +584,11 @@ function picker(sel,title,known){
   const ask=!known&&$(sel).options.length>1,c=cats.find(c=>c.id===$(sel).value);$(sel).parentNode.hidden=!ask;
   if(!ask&&c)$(title).textContent=sel==='bcat'&&!editBuy&&!refund?T`Log a purchase in ${c.name}`:$(title).textContent+T(' in ')+c.name;else if(sel==='bcat')$(title).textContent=editBuy?(refund?T('Edit refund in'):T('Edit purchase in')):refund?T('Refund in'):T('Purchase in')}
 
+const facts=rows=>rows.flatMap(([t,v,cls])=>[el('dt',cls,t),el('dd',cls,v)]);
 function draw(){
-  $('mon').textContent=monName(month);$('today').hidden=month===thisMonth();$('thru').textContent=month.slice(5)+'/'+month.slice(2,4);
+  $('mon').textContent=monName(month);$('today').hidden=month===thisMonth();document.querySelectorAll('.thru').forEach(e=>e.textContent=month.slice(5)+'/'+month.slice(2,4));
   booked=null;if(!catsReady||saving)return;
-  if(!cats.length||!buysReady||!costsReady||!movesReady||!choicesReady){$('flip').hidden=true;if(turned)turnOver()}
+  if(!cats.length||!buysReady||!costsReady||!movesReady||!choicesReady){$('flip').hidden=$('deck').hidden=true;if(turned)turnOver();if(!cats.length&&at)deal(0)}
   const any=cats.length>0;drawReview(any);
   $('setup').hidden=any;$('facts').hidden=!any;$('acts').hidden=!any;$('log-area').hidden=!any;
   if(!any){$('goals').hidden=$('rest').hidden=true;for(const[,n]of nodes)n.li.remove();nodes.clear();$('total').textContent='Cashwise';$('sub').textContent=T('Every purchase comes out of its envelope, so you always see what is left.');if(!rowsN)START.forEach(n=>addRow(T(n)));return}
@@ -545,52 +600,147 @@ function draw(){
   if(drawn===month&&l!==lastLeft)stir();lastLeft=l;
   roll(totalNum,Math.abs(l));totalWord.textContent=l<0?T(' over'):T(' left');
   $('sub').textContent=list.length?`${l<0?T('budget'):T('to spend')} in ${monName(month,{month:'long'})}`:T`No envelopes in ${monName(month)}`;
-  if(p?.perDay)$('sub').append(el('span','phone',T`, ${daily(p.perDay)} a day`));
-  drawRear(p);
+  if(p?.perDay)$('sub').append(el('span','phone',p.fast?T`, only ${daily(p.perDay)} a day`:T`, ${daily(p.perDay)} a day`));
+  // The metal shows how the month is going: restless from a little under an even pace on, dull once nothing is left
+  const even=p?(b+to-fx)/p.last:0,rush=p&&p.last>+today().slice(8)?Math.max(0,Math.min(1,(.9-p.perDay/even)/.5)):0,dull=b+to>0&&l<=0;
+  slides[0].dataset.mood=dull?'dull':p?.fast?'restless':'calm';feel(rush,dull?1:0);
+  drawRear(p);drawSave();drawGrow();
   const inc=incomeIn(month),ivb=iv.baseIn(invPlan,month),need=b+ivb;
-  $('facts').replaceChildren(...[...(inc?[[T('Income'),money(inc,true)]]:[]),...(ivb?[[T('Investing'),money(ivb,true)]]:[]),[T('Budget'),money(b,true)],...(inc&&inc!==need?[inc>need?[T('Not in an envelope'),money(inc-need,true)]:[ivb?T('Budgets and investing over income'):T('Budgets over income'),money(need-inc,true),'bad']]:[]),...(fx?[[T('Recurring costs'),money(fx)]]:[]),...(over?[[T('Carried over'),money(over)]]:[]),...(net?[[net<0?T('Set aside'):T('Moved in'),money(Math.abs(net))]]:[]),[fx||to?T('Purchases'):T('Spent'),money(sp)],...(p?[[T`A day until the ${nth(p.last)}`,daily(p.perDay)]]:[]),...(rev&&month<=thisMonth()?[[T('Days without a purchase'),(q=>T`${q.days} of ${q.of}`)(rev.quiet(buys,month,today()))]]:[]),[T('Envelopes'),list.length]].flatMap(([t,v,cls])=>[el('dt',cls,t),el('dd',cls,v)]));
+  if(!at)$('facts').replaceChildren(...facts([...(inc?[[T('Income'),money(inc,true)]]:[]),...(ivb?[[T('Investing'),money(ivb,true)]]:[]),[T('Budget'),money(b,true)],...(inc&&inc!==need?[inc>need?[T('Not in an envelope'),money(inc-need,true)]:[ivb?T('Budgets and investing over income'):T('Budgets over income'),money(need-inc,true),'bad']]:[]),...(fx?[[T('Recurring costs'),money(fx)]]:[]),...(over?[[T('Carried over'),money(over)]]:[]),...(net?[[net<0?T('Set aside'):T('Moved in'),money(Math.abs(net))]]:[]),[fx||to?T('Purchases'):T('Spent'),money(sp)],...(p?[[T`A day until the ${nth(p.last)}`,daily(p.perDay)]]:[]),...(rev&&month<=thisMonth()?[[T('Days without a purchase'),(q=>T`${q.days} of ${q.of}`)(rev.quiet(buys,month,today()))]]:[]),[T('Envelopes'),list.length]]));
   $('n').textContent=buys.length;
-  drawRest();drawInv();drawEnvs();drawWaits();drawCosts();drawMoves();drawBuys();drawn=month;drawSort();if($('dbuy').open)sum();if($('dmove').open)moveSum();if($('dcarry').open)carrySum();if($('dcost').open)costSum();if($('dinv').open)invSum()}
+  drawRest();drawInv();drawEnvs();drawWaits();drawCosts();drawMoves();drawBuys();drawn=month;drawSort();tell();if($('dbuy').open)sum();if($('dmove').open)moveSum();if($('dcarry').open)carrySum();if($('dcost').open)costSum();if($('dinv').open)invSum()}
 
-// ---- the card: a tap turns it over, press and hold opens the purchase window
-// The back is the month at a glance: the last purchases on the signature strip, and under it the day's amount and what was invested
+// ---- the card: tap to turn it over, hold it to an envelope to pay, swipe to the next one, press and hold to log
+// The back is the month at a glance: three lines on the signature strip that can be opened, and two figures under it
+const pair=(v,t)=>{const d=el('div');d.append(el('dt','',t),el('dd','',v));return d};
+function rear(k,lines,pairs){
+  const rows=lines.slice(0,3).map(([t,a,open])=>{const li=el('li'),b=el(open?'button':'div');b.append(el('span','',t));if(a)b.append(el('span','amt',a));if(open)b.onclick=open;li.append(b);return li});
+  while(rows.length<3){const li=el('li');li.setAttribute('aria-hidden','true');rows.push(li)}
+  slides[k].querySelector('.sign').replaceChildren(...rows);slides[k].querySelector('.glance').replaceChildren(...pairs)}
 function drawRear(p){
   // All that was spent, from savings goals too, as in the month in review
-  const out=[...buys,...due()].reduce((s,x)=>s+x.cents,0);
-  const name=monName(month,{month:'long'}),m=iv.monthOf(invPlan,flow(),month),pair=(v,t)=>{const d=el('div');d.append(el('dt','',t),el('dd','',v));return d};
-  const last=[...buys].sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at).slice(0,3),line=(t,a)=>{const li=el('li');li.append(el('span','',t));if(a)li.append(el('span','amt',a));return li};
-  const lines=last.map(b=>line(b.what||nameOf(b.cat),b.cents<0?'+'+money(-b.cents):'−'+money(b.cents)));
-  if(!lines.length)lines.push(line(T`Nothing bought in ${name} yet.`));
-  while(lines.length<3){const li=el('li');li.setAttribute('aria-hidden','true');lines.push(li)}
-  $('sign').replaceChildren(...lines);
+  const out=[...buys,...due()].reduce((s,x)=>s+x.cents,0),name=long(month),m=iv.monthOf(invPlan,flow(),month);
+  const last=[...buys].sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at).map(b=>[b.what||nameOf(b.cat),b.cents<0?'+'+money(-b.cents):'−'+money(b.cents),()=>openBuy(b)]);
   const end=asDate(nextMonth(month));end.setDate(0);
-  $('glance').replaceChildren(month===thisMonth()?pair(daily(p?.perDay||0),T`a day until the ${nth(end.getDate())}`):pair(money(out,true),T`spent in ${name}`),
-    pair(money(m.sent,true),m.open?T`of ${money(m.due,true)} invested`:T`invested in ${name}`));
-  $('flip').hidden=false}
-let turned=false,angle=0;
+  rear(0,last.length?last:[[T`Nothing bought in ${name} yet.`]],[month===thisMonth()?pair(daily(p?.perDay||0),T`a day until the ${nth(end.getDate())}`):pair(money(out,true),T`spent in ${name}`),
+    pair(money(m.sent,true),m.open?T`of ${money(m.due,true)} invested`:T`invested in ${name}`)]);
+  $('flip').hidden=$('deck').hidden=false}
+const faceNum=(id,c,word)=>{const e=$(id);if(!e.firstChild)e.append(el('number-flow'),el('span'));roll(e.firstChild,Math.abs(c));e.lastChild.textContent=word};
+// The gold card: what is in all savings goals, and what went in and out of them this month
+function drawSave(){
+  const pots=jars(),all=pots.reduce((s,g)=>s+held(g),0),name=long(month),signed=v=>isGoal(v.to)?v.cents:-v.cents;
+  const list=flow().filter(v=>v.month===month&&toGoal(v)).sort((a,b)=>(b.choice||b).at-(a.choice||a).at),net=list.reduce((s,v)=>s+(isGoal(v.to)&&isGoal(v.from)?0:signed(v)),0);
+  const lack=pots.reduce((s,g)=>s+Math.max(0,g.goal.cents-held(g)),0);
+  faceNum('total2',all,all<0?T(' over'):T(' saved'));$('sub2').textContent=!pots.length?T('No savings goal yet'):pots.length===1?T`for ${pots[0].name}`:T`for ${pots.length} goals`;
+  rear(1,list.length?list.map(v=>{const h=v.choice,inn=isGoal(v.to);return[inn?T`From ${nameOf(h?h.cat:v.from)}`:T`To ${nameOf(v.to)}`,(inn?'+':'−')+money(v.cents),()=>h?openCarry(h):openMove(v.to,false,v)]}):[[T`Nothing put aside in ${name} yet.`]],
+    [pair((net<0?'−':'')+money(Math.abs(net),true),T`put aside in ${name}`),pair(money(lack,true),T('still to save'))]);
+  if(at===1)$('facts').replaceChildren(...facts([[T('Saved'),money(all,true)],[T`Put aside in ${name}`,(net<0?'−':'')+money(Math.abs(net),true)],[T('Still to save'),money(lack,true)]]))}
+// The black card: what was sent to the broker, and under it the years ahead
+function drawGrow(){
+  const all=iv.total(invPlan),base=iv.baseIn(invPlan,month),per=base+iv.extraAvg(invPlan),m=invNow(),n=iv.streak(invPlan,month),y=iv.yearsOf(invPlan),rate=iv.rateOf(invPlan),name=long(month),open=month<=thisMonth()?m.open:0;
+  faceNum('total3',all,T(' invested'));
+  $('sub3').textContent=open?T`${money(open,true)} to send in ${name}`:n>1?T`${n} months in a row`:m.sent?T`${name} is sent`:all||per?T('so far'):T('No plan yet');
+  const end=years('g',all,per,rate,y),sent=Object.entries(invPlan.sent||{}).filter(([,c])=>c>0).sort(([a],[b])=>b.localeCompare(a));
+  $('gnone').hidden=!!(all||per);$('ghint').textContent=all||per?T`With ${money(per,true)} a month and ${dec(rate)}% growth a year. That is an assumption, not a promise.`:'';
+  rear(2,sent.length?sent.map(([k,c])=>[monName(k),money(c,true),()=>{if(k!==month)go(k);openInv()}]):[[T('Nothing sent yet.')]],
+    [pair(money(m.sent,true),m.open?T`of ${money(m.due,true)} invested`:T`invested in ${name}`),pair(money(iv.rough(end.worth),true),T`possible in ${y} years`)]);
+  if(at===2)$('facts').replaceChildren(...facts([[T('Every month'),money(base,true)],[T('Invested so far'),money(all,true)],...(m.extra?[[T`On top in ${name}`,money(m.extra,true)]]:[]),...(n?[[T('In a row'),n===1?T('1 month'):T`${n} months`]]:[])]))}
+
+let turned=false;const angles=[0,0,0];
 // It turns away under the finger: pressing the right half sends the right edge back, the left half the left edge
 function turnOver(left){
-  turned=!turned;angle+=left?-180:180;$('turn').style.transform=`rotateY(${angle}deg)`;
-  $('card').classList.toggle('turned',turned);$('flip').setAttribute('aria-pressed',turned);shine(turned)}
-{const card=$('card'),b=$('flip'),HOLD=480;let held=false,timer=0,from=null;
-const down=()=>{clearTimeout(timer);timer=0;card.classList.remove('lift')};
-b.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary||e.button)return;
-  const r=card.getBoundingClientRect();from=[e.clientX,e.clientY];held=false;ripple(e.clientX-r.left,e.clientY-r.top);
-  card.classList.add('lift');clearTimeout(timer);timer=setTimeout(()=>{down();if(document.querySelector('dialog[open]'))return;held=true;openBuy()},HOLD)});
-b.addEventListener('pointermove',e=>{if(timer&&Math.hypot(e.clientX-from[0],e.clientY-from[1])>10)down()});
-for(const t of['pointerup','pointercancel','pointerleave'])b.addEventListener(t,down);
-// iOS opens the keyboard only for a focus that comes from a touch, so the amount is focused again as the finger
-// leaves. Without preventDefault the same touch would also click whatever the window put under the finger
-b.addEventListener('touchend',e=>{if(!held)return;held=false;e.preventDefault();if($('dbuy').open){$('bamt').blur();$('bamt').focus()}});
-b.addEventListener('touchcancel',()=>{held=false});
-// A mouse is let go over the window by then, and its click comes after this
-addEventListener('pointerup',e=>{if(e.pointerType==='mouse')setTimeout(()=>{held=false})},true);
-b.addEventListener('contextmenu',e=>{if(timer||held)e.preventDefault()});
-b.addEventListener('click',e=>{if(held)return;const r=card.getBoundingClientRect();turnOver(e.detail>0&&e.clientX<r.left+r.width/2)})}
+  turned=!turned;angles[at]+=left?-180:180;const s=slides[at];s.querySelector('.turn').style.transform=`rotateY(${angles[at]}deg)`;
+  s.classList.toggle('turned',turned);$('flip').setAttribute('aria-pressed',turned);shine(turned)}
+// Brings card `k` into view, and with it the part of the page that belongs to it
+function deal(k){
+  const was=at,old=slides[was];at=k;roam(700);
+  $('card').classList.remove('swiping');$('card').style.setProperty('--at',k);slides.forEach((s,i)=>s.classList.toggle('on',i===k));
+  [...$('deck').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',i===k));
+  if(k===was)return;
+  // The one that leaves is put away face up, once it is out of sight
+  if(turned){turned=false;$('flip').setAttribute('aria-pressed',false);setTimeout(()=>{if(slides[at]===old&&turned)return;angles[was]=0;old.classList.remove('turned');old.querySelector('.turn').style.transform=''},360)}
+  document.body.dataset.kind=KINDS[k];const m=document.querySelector('main');m.classList.remove('dealt');void m.offsetWidth;m.classList.add('dealt');
+  learnt('swipe');draw()}
+[...$('deck').querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>deal(i));
+// One hint at a time under the card, until what it says has been done once on this device
+let tips=[];try{tips=(localStorage.getItem('cashwise:tips')||'').split(' ').filter(Boolean)}catch{}
+const learnt=w=>{if(tips.includes(w))return;tips.push(w);try{localStorage.setItem('cashwise:tips',tips.join(' '))}catch{}tell()};
+const tell=t=>{$('tip').textContent=t||(!at&&!tips.includes('pay')?T('Drag the card onto an envelope to pay'):!tips.includes('swipe')?T('Swipe it for savings and investing'):'')};
+
+// Touches are read as touch events, because only they can keep the page from scrolling; mouse and pen as pointer events.
+// Sideways is always the card's. Down is the card's while the page is at its top, where there is nothing to scroll to;
+// anywhere else the page scrolls as usual, and the card is picked up by holding it first.
+{const card=$('card'),HOLD=480,SLOP=8,SMALL=.4,OVER=58;let g=null,skip=false;
+const targets=()=>at>1?[]:[...nodes].filter(([id])=>isGoal(id)===(at===1)).map(([id,n])=>({id,n}));
+const free=()=>!$('flip').hidden&&!document.body.classList.contains('reviewing')&&!document.querySelector('dialog[open]');
+const down=(x,y,mouse)=>{
+  if(g||!free())return;const r=card.getBoundingClientRect(),slide=slides[at];
+  g={x,y,nx:x,ny:y,mouse,slide,turn:slide.querySelector('.turn'),w:r.width,mode:'',track:[[performance.now(),x]],cx:r.left+r.width/2+scrollX,cy:r.top+r.height/2+scrollY,px:0,py:0,s:1,near:null};
+  ripple(x-r.left,y-r.top);slide.classList.add('lift');
+  g.timer=setTimeout(()=>{g.mode='held';slide.classList.add('held');tell(at>1?T('Let go to open your plan'):at?T('Let go, or drag it onto a goal'):T('Let go to log a purchase, or drag it onto an envelope'))},HOLD)};
+// The answer says whether this movement is the card's, so that the page must not scroll with it
+const shift=(x,y)=>{
+  if(!g)return false;const dx=x-g.x,dy=y-g.y,far=Math.hypot(dx,dy),side=Math.abs(dx)>Math.abs(dy);g.nx=x;g.ny=y;
+  if(!g.mode){
+    const can=side||targets().length>0&&(g.mouse||dy>0&&scrollY<=0);
+    if(far<=SLOP)return can;
+    if(!can){drop();return false}
+    clearTimeout(g.timer);g.mode=side?'swipe':'drag';start()}
+  else if(g.mode==='held'&&far>SLOP&&targets().length){g.mode='drag';start()}
+  if(g.mode==='swipe'){
+    g.track.push([performance.now(),x]);if(g.track.length>5)g.track.shift();
+    let to=at-dx/(g.w+24);if(to<0)to*=.25;if(to>2)to=2+(to-2)*.25;card.style.setProperty('--at',to);roam(200)}
+  return true};
+const start=()=>{
+  if(g.mode==='swipe'){g.slide.classList.remove('lift');card.classList.add('swiping');return}
+  card.classList.add('out');g.slide.classList.remove('held');g.last=performance.now();g.raf=requestAnimationFrame(carry)};
+// The card shrinks into the hand and follows a little behind it, above the finger so that the envelope stays in view
+const carry=n=>{
+  if(!g)return;const k=matchMedia('(prefers-reduced-motion:reduce)').matches?1:1-Math.exp(-(n-g.last)/45),dt=Math.min(50,n-g.last);g.last=n;
+  // Staying near an edge of the screen moves the page along, to reach the envelopes further down
+  const low=g.ny-(innerHeight-60),high=70-g.ny;g.wait=low>0||high>0?(g.wait||0)+dt:0;
+  if(g.wait>300)scrollBy(0,(low>0?Math.min(1,low/50+.25):-Math.min(1,high/50+.25))*dt*.6);
+  const tx=g.nx+scrollX-g.cx,ty=g.ny-OVER+scrollY-g.cy;g.px+=(tx-g.px)*k;g.py+=(ty-g.py)*k;g.s+=(SMALL-g.s)*k;
+  g.turn.style.translate=`${g.px}px ${g.py}px`;g.turn.style.scale=g.s;
+  aim();g.raf=requestAnimationFrame(carry)};
+const aim=()=>{
+  const x=g.nx,y=g.ny-OVER/2,hit=targets().find(({n})=>{const r=n.li.getBoundingClientRect();return r.width&&x>=r.left-6&&x<=r.right+6&&y>=r.top+20&&y<=r.bottom+14})||null;
+  if(hit?.id===g.near?.id)return;g.near?.n.li.classList.remove('near');g.near=hit;hit?.n.li.classList.add('near');
+  tell(hit?at?T`Put into ${nameOf(hit.id)}`:T`Pay from ${nameOf(hit.id)}`:T('Drag it onto an envelope'))};
+// Let go of without doing anything: the card goes home
+const drop=()=>{
+  if(!g)return;const was=g;g=null;clearTimeout(was.timer);cancelAnimationFrame(was.raf);was.near?.n.li.classList.remove('near');was.slide.classList.remove('lift','held');
+  if(was.mode==='swipe')deal(at);
+  if(was.mode==='drag'){const s=was.turn.style;s.transition='translate .34s cubic-bezier(.3,.8,.3,1),scale .34s cubic-bezier(.3,.8,.3,1)';s.translate=s.scale='';setTimeout(()=>{s.transition='';if(g?.mode!=='drag')card.classList.remove('out')},340)}
+  tell();return was};
+// Let go of for real. The answer says whether the touch is used up, so that it is not a tap as well.
+// The windows open right here: iOS only brings up the keyboard for a field that gets the focus within the touch
+const up=()=>{
+  if(!g)return false;if(g.mode==='drag')aim();const was=drop();if(!was.mode)return false;
+  if(was.mode==='held'){if(!at)openBuy();else if(at===1){const pot=jars().find(c=>held(c)<c.goal.cents)||jars()[0];pot?openMove(pot.id):openEnv(null,true)}else openInv()}
+  else if(was.mode==='swipe'){
+    const[t0,x0]=was.track[0],v=(was.nx-x0)/Math.max(1,performance.now()-t0),dx=was.nx-was.x,way=v<-.3&&dx<0||dx<-was.w*.3?1:v>.3&&dx>0||dx>was.w*.3?-1:0;
+    deal(Math.max(0,Math.min(2,at+way)))}
+  else if(was.near){learnt('pay');at?openMove(was.near.id):openBuy(null,was.near.id)}
+  return true};
+card.addEventListener('touchstart',e=>{if(e.touches.length>1){drop();return}const t=e.touches[0];down(t.clientX,t.clientY)},{passive:true});
+card.addEventListener('touchmove',e=>{const t=e.touches[0];if(shift(t.clientX,t.clientY)&&e.cancelable)e.preventDefault()},{passive:false});
+card.addEventListener('touchend',e=>{if(up()&&e.cancelable)e.preventDefault()});
+card.addEventListener('touchcancel',drop);
+card.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||!e.isPrimary||e.button)return;down(e.clientX,e.clientY,true)});
+addEventListener('pointermove',e=>{if(e.pointerType!=='touch'&&g?.mouse)shift(e.clientX,e.clientY)});
+addEventListener('pointerup',e=>{if(e.pointerType==='touch'||!g?.mouse)return;
+  // A mouse sends its click after this, and that one is used up too
+  if(up()){skip=true;setTimeout(()=>{skip=false})}});
+addEventListener('blur',drop);
+card.addEventListener('dragstart',e=>e.preventDefault());
+card.addEventListener('contextmenu',e=>{if(g)e.preventDefault()});
+card.addEventListener('click',e=>{if(skip){e.stopPropagation();e.preventDefault()}},true);
+$('flip').addEventListener('click',e=>{if(document.body.classList.contains('reviewing')){$('rback').click();return}const r=card.getBoundingClientRect();turnOver(e.detail>0&&e.clientX<r.left+r.width/2)});
+$('flip').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d&&slides[at+d]){e.preventDefault();deal(at+d)}})}
 
 // ---- month in review (review.js), at #review so that the phone's back gesture leaves it
-let rev=null,cameIn=false,printed='';
+let rev=null,cameIn=false,printed='',printing=false;
 // Amounts as a bank prints them: the sign comes last
 const inked=c=>{const n=new Intl.NumberFormat(undefined,{style:'currency',currency:cur}).resolvedOptions().maximumFractionDigits;return new Intl.NumberFormat(undefined,{minimumFractionDigits:n,maximumFractionDigits:n}).format(Math.abs(c)/100)};
 const signed=c=>inked(c)+(c<0?'-':'+');
@@ -603,7 +753,7 @@ function feed(){
   $('paper').animate([{transform:`translateY(${-way}px)`},{transform:'none'}],{duration:n*45,easing:`steps(${n})`})}
 function drawReview(has){
   const on=!!rev&&has&&location.hash==='#review';
-  $('look').hidden=!rev;$('review').hidden=!on;document.body.classList.toggle('reviewing',on);if(!on){printed='';return}
+  $('look').hidden=!rev;$('review').hidden=$('rback').hidden=!on;document.body.classList.toggle('reviewing',on);document.body.classList.toggle('printing',on&&printing);slides.forEach(s=>s.querySelector('.stripe').textContent=on?T('Put the statement away'):T('Print statement'));if(!on){printed='';printing=false;return}
   const name=monName(month,{month:'long'}),running=month===thisMonth(),ahead=month>thisMonth(),ready=buysReady&&costsReady&&movesReady&&choicesReady,before=inMonth(rev.monthBefore(month));
   const r=ready&&!ahead?rev.review({cats,costs,buys,before,month,today:today()}):null,end=asDate(nextMonth(month));end.setDate(0);
   const until=running?today():month+'-'+pad(end.getDate()),no=+month.slice(5)+'/'+month.slice(0,4),none=r&&!cats.some(c=>exists(c,month))&&!r.rows.length;
@@ -651,6 +801,9 @@ function drawReview(has){
 addEventListener('hashchange',()=>{if(location.hash!=='#review')cameIn=false;draw();scrollTo(0,0)});
 $('look').onclick=()=>{cameIn=true;location.hash='review'};
 $('rback').onclick=()=>{if(cameIn)history.back();else{history.replaceState(null,'',location.pathname+location.search);draw();scrollTo(0,0)}};
+
+// The stripe on the back of the card prints the statement out of the card, and takes it back in
+slides.forEach(s=>s.querySelector('.stripe').onclick=e=>{e.stopPropagation();if(document.body.classList.contains('reviewing'))$('rback').click();else if(rev){printing=cameIn=true;location.hash='review'}});
 
 // ---- purchases
 function openBuy(b,cat){
@@ -1019,16 +1172,24 @@ const putInvest=p=>base.invest.set(p);
 const addBase=(m,cents)=>putInvest(iv.setBase(invPlan,m,Math.max(0,iv.baseIn(invPlan,m)+cents)));
 const invNow=()=>iv.monthOf(invPlan,flow(),month);
 function drawInv(){
-  const m=month<=thisMonth()?invNow():null,on=!!m&&(m.due>0||m.sent>0);$('inv').hidden=!on;if(!on)return;
-  const name=long(month),n=iv.streak(invPlan,month),done=!m.open;
-  $('ivamt').textContent=money(done?iv.total(invPlan):m.open,true);
-  $('ivsay').textContent=done?(n>1?T`invested so far, ${n} months in a row`:T`invested so far. ${name} is sent.`):m.sent?T`more to invest in ${name}`:m.extra&&m.base?T`to invest in ${name}: ${money(m.base,true)} and ${money(m.extra,true)} on top`:m.extra?T`on top, to invest in ${name}`:T`to invest in ${name}`;
-  $('ivgo').hidden=done}
-$('ivgo').onclick=async()=>{
+  const m=month<=thisMonth()?invNow():null,on=!!m?.open;$('inv').hidden=$('ivgo2').hidden=!on;$('newinv').classList.toggle('lone',!on);if(!on)return;
+  const name=long(month);$('ivamt').textContent=money(m.open,true);
+  $('ivsay').textContent=m.sent?T`more to invest in ${name}`:m.extra&&m.base?T`to invest in ${name}: ${money(m.base,true)} and ${money(m.extra,true)} on top`:m.extra?T`on top, to invest in ${name}`:T`to invest in ${name}`}
+$('ivgo').onclick=$('ivgo2').onclick=async()=>{
   const was=invPlan,m=invNow(),at=month;if(!m.open||saving)return;
   // Undo takes back this month's tick only, so a change made to the plan in between stays
   try{await putInvest(iv.mark(was,at,m.due));toast(T`${money(m.open,true)} marked as sent`,()=>putInvest(iv.mark(invPlan,at,m.sent)))}catch(e){toast(why(e))}};
 const dec=v=>String(v).replace('.',comma?',':'.');
+// The years ahead as a picture, in the window (`n`) and under the black card (`g`)
+function years(k,all,per,rate,n){
+  const pts=iv.project(all,per,rate,n),end=pts[n],top=Math.max(1,end.worth),e=i=>$(k+i);e('fig').hidden=!(all||per);
+  const area=f=>'M0 120'+pts.map((p,i)=>`L${(i/n*320).toFixed(1)} ${(120-p[f]/top*116).toFixed(1)}`).join('')+'L320 120Z';
+  e('all').setAttribute('d',area('worth'));e('paid').setAttribute('d',area('paid'));e('all').setAttribute('fill','#161615');e('paid').setAttribute('fill','#b4b4ae');
+  const year=+today().slice(0,4);e('mid').textContent=year+Math.round(n/2);e('end').textContent=year+n;
+  e('worth').textContent=T`About ${money(iv.rough(end.worth),true)} in ${n} years`;
+  e('key').replaceChildren(el('span','',T`Growth ${money(iv.rough(end.worth-end.paid),true)}`),el('span','',T`Paid in ${money(iv.rough(end.paid),true)}`));
+  e('fig').setAttribute('aria-label',T`About ${money(iv.rough(end.worth),true)} in ${n} years: ${money(iv.rough(end.paid),true)} paid in and ${money(iv.rough(end.worth-end.paid),true)} growth, at ${dec(rate)}% a year with ${money(per,true)} a month`);
+  return end}
 function openInv(){
   const b=iv.baseIn(invPlan,month);$('nbase').value=b?plain(b):'';$('nrate').value=dec(iv.rateOf(invPlan));$('nyears').value=iv.yearsOf(invPlan);$('nwait').value=plain(iv.waitFrom(invPlan));
   fail('nerr');invSum();$('dinv').showModal();if(!b)$('nbase').focus()}
@@ -1038,14 +1199,7 @@ function invSum(){
   $('nsum').hidden=!$('nsum').children.length;$('nnot').hidden=!m.sent;
   // The years ahead as a picture, from what is typed: what is paid in, and what it could grow to on top
   const typed=$('nbase').value.trim(),per=(typed?parse(typed)||0:0)+iv.extraAvg(invPlan),r=Number($('nrate').value.trim().replace(',','.')),yy=Number($('nyears').value.trim());
-  const rate=r>0&&r<=30?r:iv.rateOf(invPlan),years=Number.isInteger(yy)&&yy>0&&yy<=60?yy:y,pts=iv.project(all,per,rate,years),end=pts[years],top=Math.max(1,end.worth);
-  $('nfig').hidden=!(all||per);
-  const area=k=>'M0 120'+pts.map((p,i)=>`L${(i/years*320).toFixed(1)} ${(120-p[k]/top*116).toFixed(1)}`).join('')+'L320 120Z';
-  $('nall').setAttribute('d',area('worth'));$('npaid').setAttribute('d',area('paid'));$('nall').setAttribute('fill','#161615');$('npaid').setAttribute('fill','#b4b4ae');
-  const year=+today().slice(0,4);$('nmid').textContent=year+Math.round(years/2);$('nend').textContent=year+years;
-  $('nworth').textContent=T`About ${money(iv.rough(end.worth),true)} in ${years} years`;
-  $('nkey').replaceChildren(el('span','',T`Growth ${money(iv.rough(end.worth-end.paid),true)}`),el('span','',T`Paid in ${money(iv.rough(end.paid),true)}`));
-  $('nfig').setAttribute('aria-label',T`About ${money(iv.rough(end.worth),true)} in ${years} years: ${money(iv.rough(end.paid),true)} paid in and ${money(iv.rough(end.worth-end.paid),true)} growth, at ${dec(rate)}% a year with ${money(per,true)} a month`);
+  years('n',all,per,r>0&&r<=30?r:iv.rateOf(invPlan),Number.isInteger(yy)&&yy>0&&yy<=60?yy:y);
   $('nhint').textContent=T`What you send to your broker each month, from ${monName(month)}. It is planned before your budgets, and what you invest on top is counted here. From the second amount on, a purchase offers to wait a day. The growth is an assumption, not a promise.`}
 $('finv').onsubmit=async e=>{
   e.preventDefault();
@@ -1094,7 +1248,7 @@ function addRow(name=''){
   const r=el('div','row'),n=el('input'),a=el('input'),i=rowsN++;
   n.id='sn'+i;a.id='sa'+i;n.value=name;n.maxLength=40;n.placeholder=T('Category');a.placeholder=T('Per month');a.inputMode='decimal';a.autocomplete=n.autocomplete='off';
   n.setAttribute('aria-label',T`Category ${i+1}`);a.setAttribute('aria-label',T`Monthly budget ${i+1}`);r.append(n,a);$('rows').append(r);return n}
-$('more').onclick=()=>addRow().focus();
+$('addrow').onclick=()=>addRow().focus();
 $('setup').onsubmit=async e=>{
   e.preventDefault();const list=[];
   for(let i=0;i<rowsN;i++){const n=$('sn'+i).value.trim(),t=$('sa'+i).value.trim(),c=parse(t);if(!t)continue;
@@ -1113,9 +1267,10 @@ $('setup').onsubmit=async e=>{
   x.putImageData(im,0,0);document.documentElement.style.setProperty('--chrome',`url(${c.toDataURL('image/jpeg',.9)})`)}
 
 // ---- the card: slow liquid chrome in WebGL. Without WebGL it keeps the still texture above
-{const card=$('card'),cv=$('metal'),cv2=$('metal2'),x2=cv2.getContext('2d'),gl=cv.getContext('webgl',{alpha:false,antialias:false});
+// One WebGL canvas that is never shown paints all three cards, each copied to the faces that can be seen
+{const card=$('card'),cv=el('canvas'),views=slides.map(s=>[...s.querySelectorAll('canvas')].map(c=>c.getContext('2d'))),gl=cv.getContext('webgl',{alpha:false,antialias:false});
 const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-const FS=`precision highp float;uniform vec2 size;uniform float px,t;uniform vec3 hit;
+const FS=`precision highp float;uniform vec2 size;uniform float px,t,metal,rush,dull;uniform vec3 hit;
 // One sweep of the metal: dark swells to white, a thin dark line, white again, then falls to dark
 float band(float x){x=fract(x);
   float v=smoothstep(-.12,.5,x);v*=1.-.8*smoothstep(.755,.775,x)*(1.-smoothstep(.79,.835,x));
@@ -1127,6 +1282,8 @@ void main(){
   float f=.17*q.x-.25*q.y+.2*sin(q.x*1.5+q.y*1.1+t*.5)+.17*sin(q.y*2.2-q.x*1.1-t*.37)+.09*sin(q.x*2.7+t*.29)+t*.05+.16*rim;
   // A tap sends one ring through the metal: hit is where it landed and how long ago
   float r=length(q-hit.xy)-hit.z*2.1;f+=.16*sin(r*13.)*exp(-r*r*9.)*exp(-hit.z*2.)*smoothstep(0.,.06,hit.z);
+  // Spending too fast: short, quick waves run across the calm ones
+  f+=rush*(.13*sin(q.x*4.3+t*1.9+1.6*sin(q.y*3.1-t*1.3))+.07*sin(q.y*7.-q.x*5.+t*2.7));
   // Each color bends a little differently, which leaves the thin rainbow edges
   vec3 v=vec3(band(f-.014),band(f),band(f+.016));
   vec3 dark=mix(vec3(.12,.13,.14),vec3(.13,.12,.24),smoothstep(-1.2,1.3,q.x));
@@ -1134,31 +1291,48 @@ void main(){
   col=mix(col,vec3(.75,.77,.84),.45*rim*rim);
   // The top stays pale silver, so the lettering is always readable
   col=mix(col,vec3(.64,.645,.68)+col*.34,smoothstep(.1,.68,q.y));
+  float l=dot(col,vec3(.3,.5,.2));
+  // Gold: the same light and dark on a warm scale. Black: all of it far down, palest where the silver is
+  vec3 gold=mix(mix(vec3(.24,.14,.05),vec3(.80,.60,.27),smoothstep(0.,.62,l)),vec3(1.,.95,.8),smoothstep(.55,1.,l))+(col-l)*.5;
+  vec3 black=mix(vec3(.035,.035,.045),vec3(.36,.37,.42),l*l)+(col-l)*.5;black*=1.-.55*smoothstep(.1,.68,q.y);
+  col=metal<.5?col:metal<1.5?gold:black;
+  // Nothing left: the shine goes, and it is grey, blunt metal
+  col=mix(col,vec3(.62,.62,.63)+(l-.6)*.16,dull);
   gl_FragColor=vec4(col,1.);}`;
 const make=()=>{const g=gl.createProgram();
   for(const[k,src]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(k);gl.shaderSource(h,src);gl.compileShader(h);gl.attachShader(g,h)}
   gl.linkProgram(g);if(!gl.getProgramParameter(g,gl.LINK_STATUS))return null;
   gl.useProgram(g);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   const a=gl.getAttribLocation(g,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-  return Object.fromEntries(['size','px','t','hit'].map(n=>[n,gl.getUniformLocation(g,n)]))};
+  return Object.fromEntries(['size','px','t','hit','metal','rush','dull'].map(n=>[n,gl.getUniformLocation(g,n)]))};
 let u=gl&&make();
 if(u){
   const calm=matchMedia('(prefers-reduced-motion: reduce)');
-  let t=2.5,last=0,push=0,seen=true,raf=0,w=0,h=0,px=1,hit=[0,0,9],rear=0;
-  const paint=()=>{if(!w||!u)return;gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(u.size,w,h);gl.uniform1f(u.px,px);gl.uniform1f(u.t,t);gl.uniform3f(u.hit,...hit);gl.drawArrays(gl.TRIANGLES,0,3);
-    // The back wears the same metal upside down, so that its pale part lies under the figures
-    if(rear>performance.now()){x2.setTransform(1,0,0,-1,0,cv2.height);x2.drawImage(cv,0,0)}};
-  const size=()=>{w=card.offsetWidth;h=card.offsetHeight;px=Math.min(devicePixelRatio||1,2);cv.width=Math.round(w*px);cv.height=Math.round(h*px);cv2.width=cv.width;cv2.height=cv.height;paint()};
+  // Each card has its own time, so that a restless month only hurries the silver one
+  const t=[2.5,7,11],now=[0,0],aim=[0,0];
+  let last=0,push=0,seen=true,raf=0,w=0,h=0,px=1,hit=[0,0,9],rear=0,wander=0;
+  const paint=()=>{if(!w||!u)return;const n=performance.now(),all=calm.matches||wander>n;gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(u.size,w,h);gl.uniform1f(u.px,px);
+    views.forEach(([front,back],k)=>{if(k!==at&&!all)return;const own=k===at,spend=!k;
+      gl.uniform1f(u.t,t[k]);gl.uniform1f(u.metal,k);gl.uniform1f(u.rush,spend?now[0]:0);gl.uniform1f(u.dull,spend?now[1]:0);gl.uniform3f(u.hit,...(own?hit:[0,0,9]));gl.drawArrays(gl.TRIANGLES,0,3);
+      front.drawImage(cv,0,0);
+      // The back wears the same metal upside down, so that its pale part lies under the figures
+      if(all||own&&rear>n){back.setTransform(1,0,0,-1,0,cv.height);back.drawImage(cv,0,0)}})};
+  const size=()=>{w=card.offsetWidth;h=card.offsetHeight;px=Math.min(devicePixelRatio||1,2);cv.width=Math.round(w*px);cv.height=Math.round(h*px);for(const c of views.flat()){c.canvas.width=cv.width;c.canvas.height=cv.height}wander=performance.now()+400;paint()};
   // 30 frames a second, and none at all while the card is out of view
-  const tick=n=>{raf=requestAnimationFrame(tick);const dt=n-last;if(dt<31)return;last=n;const s=Math.min(dt,100)/1000;t+=s*(.55+push);push*=Math.exp(-s*1.9);hit[2]+=s;paint()};
+  const tick=n=>{raf=requestAnimationFrame(tick);const dt=n-last;if(dt<31)return;last=n;const s=Math.min(dt,100)/1000;
+    now.forEach((v,i)=>now[i]+=(aim[i]-v)*(1-Math.exp(-s*1.6)));
+    t.forEach((_,k)=>t[k]+=s*(k?.5:(.55+now[0]*.75)*(1-.8*now[1])+push));push*=Math.exp(-s*1.9);hit[2]+=s;paint()};
   const run=()=>{const on=u&&seen&&!document.hidden&&!calm.matches;if(on&&!raf){last=performance.now();raf=requestAnimationFrame(tick)}else if(!on&&raf){cancelAnimationFrame(raf);raf=0}};
   stir=()=>{push=5};
   ripple=(x,y)=>{if(!calm.matches)hit=[(x-w/2)/(h/2),(turned?-1:1)*(1-2*y/h),0]};
+  feel=(rush,dull)=>{aim[0]=rush;aim[1]=dull;if(calm.matches){now[0]=rush;now[1]=dull;paint()}};
+  // The neighbours are painted while they can be seen, as long as a swipe lasts
+  roam=ms=>{wander=performance.now()+ms;paint()};
   // The back is only painted while it can be seen: until it is turned away again
   shine=on=>{rear=on?Infinity:performance.now()+800;paint()};
-  const show=v=>{cv.hidden=cv2.hidden=!v;card.classList.toggle('live',!!v)};
+  const show=v=>{for(const c of views.flat())c.canvas.hidden=!v;card.classList.toggle('live',!!v)};
   show(true);new ResizeObserver(size).observe(card);
-  new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;run()}).observe(card);
+  new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting||card.classList.contains('out');run()}).observe(card);
   document.addEventListener('visibilitychange',run);calm.addEventListener('change',run);
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();u=null;show(false);run()});
   cv.addEventListener('webglcontextrestored',()=>{u=make();if(u){show(true);size();run()}})}}
