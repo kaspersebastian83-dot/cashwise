@@ -227,6 +227,9 @@ step('the monthly investing is ticked off once it is sent',async()=>{
   assert.deepEqual(plan.months,{'2027-01':40000,'2027-02':50000});assert.equal(plan.rate,6.5);
   assert.match(await page.locator('#inv').innerText(),/500\s€\s+to invest in February/);
   await page.click('#prev');await settle(page);assert.match(await page.locator('#inv').innerText(),/400\s€\s+invested so far\. January is sent\./);
+  // Undo of a tick leaves a change made to the plan in between, and 0 ends the plan
+  await page.click('#next');await settle(page);await page.click('#ivgo');await settle(page);await page.click('#more');await page.click('#newinv');await page.fill('#nbase','0');await page.click('#ngo');await settle(page);await page.click('#tundo');await settle(page);
+  const after=(await stored(page)).settings.invest;assert.equal(after.months['2027-02'],0);assert.deepEqual(after.sent,{'2027-01':40000});
   await page.context().close()});
 
 step('money left over at the end of a month can go to investing',async()=>{
@@ -303,7 +306,7 @@ step('a recurring cost says what it costs a year and can be stopped to invest it
   const data=await stored(page);
   assert.equal(data.settings['recurring:gym'].terms['2027-02'].cents,0);assert.equal(data.envelopes.fun.budgets['2027-02'],9500);assert.equal(data.settings.invest.months['2027-02'],42500);
   await page.click('#tundo');await settle(page);
-  const back=await stored(page);assert.equal(back.settings['recurring:gym'].terms['2027-02'],undefined);assert.deepEqual(back.envelopes.fun.budgets,{'2027-01':12000});assert.equal(back.settings.invest.months['2027-02'],undefined);
+  const back=await stored(page);assert.equal(back.settings['recurring:gym'].terms['2027-02'],undefined);assert.deepEqual(back.envelopes.fun.budgets,{'2027-01':12000});assert.equal(back.settings.invest.months['2027-02'],40000);
   await page.context().close()});
 
 step('half of a rise in income is offered to investing, and days without a purchase are counted',async()=>{

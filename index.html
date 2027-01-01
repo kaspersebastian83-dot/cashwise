@@ -687,8 +687,8 @@ const putIncome=months=>base.income.set({months});
 $('finc').onsubmit=async e=>{
   e.preventDefault();const cents=parse($('iamt').value),was=income;
   if(!cents){fail('ierr',T('Enter what comes in each month, such as 2400.'));$('iamt').focus();return}
-  const half=raise(),plan=invPlan;
-  if(await save($('igo'),'ierr',async()=>{await putIncome({...was,[month]:cents});if(half)await putInvest(iv.setBase(plan,month,iv.baseIn(plan,month)+half))})){$('dinc').close();if(half)toast(T`${money(half,true)} more goes to investing every month`,()=>putInvest(plan))}};
+  const half=raise(),at=month;
+  if(await save($('igo'),'ierr',async()=>{await putIncome({...was,[at]:cents});if(half)await addBase(at,half)})){$('dinc').close();if(half)toast(T`${money(half,true)} more goes to investing every month`,()=>addBase(at,-half))}};
 $('idel').onclick=async()=>{const was=income;if(await save($('idel'),'ierr',()=>putIncome({...was,[month]:0}))){$('dinc').close();toast(T`No income from ${long(month)}`,()=>putIncome(was))}};
 
 // ---- recurring costs: changes count from the month on screen, like budgets
@@ -721,10 +721,10 @@ $('cstop').onclick=async()=>{
 
 // Stopped for good: its monthly amount comes off the envelope's budget and goes to investing instead
 $('cinv').onclick=async()=>{
-  const r=editCost,t=plan.termIn(r,month),next=plan.stop(r,month),c=cats.find(c=>c.id===t?.cat&&!c.goal),was=invPlan;if(!t)return;
+  const r=editCost,t=plan.termIn(r,month),next=plan.stop(r,month),c=cats.find(c=>c.id===t?.cat&&!c.goal),at=month;if(!t)return;
   const part=t.every>1?Math.floor(t.total/t.every):t.cents,less=c?Math.min(part,budget(c,month)):0;
-  if(await save($('cinv'),'cerr',async()=>{await putCost(r.id,next);if(less)await envDoc(c.id).set({...body(c),budgets:{...c.budgets,[month]:budget(c,month)-less}});await putInvest(iv.setBase(was,month,iv.baseIn(was,month)+part))})){
-    $('dcost').close();toast(T`${r.what} stops, and ${money(part,true)} more goes to investing every month`,async()=>{await putCost(r.id,r);if(less)await envDoc(c.id).set(body(c));await putInvest(was)})}};
+  if(await save($('cinv'),'cerr',async()=>{await putCost(r.id,next);if(less)await envDoc(c.id).set({...body(c),budgets:{...c.budgets,[month]:budget(c,month)-less}});await addBase(month,part)})){
+    $('dcost').close();toast(T`${r.what} stops, and ${money(part,true)} more goes to investing every month`,async()=>{await putCost(r.id,r);if(less)await envDoc(c.id).set(body(c));await addBase(at,-part)})}};
 
 // ---- moving money. The window opens from one envelope, so it only asks for the other one
 let move=null;
@@ -832,6 +832,8 @@ $('dcarry').addEventListener('close',()=>{
 
 // ---- investing: a monthly amount that is planned before the budgets, what goes in on top, and what was sent
 const putInvest=p=>base.invest.set(p);
+// More or less every month from `m` on, worked out from the plan as it is at that moment
+const addBase=(m,cents)=>putInvest(iv.setBase(invPlan,m,Math.max(0,iv.baseIn(invPlan,m)+cents)));
 const invNow=()=>iv.monthOf(invPlan,flow(),month);
 function drawInv(){
   const m=month<=thisMonth()?invNow():null,on=!!m&&(m.due>0||m.sent>0);$('inv').hidden=!on;if(!on)return;
@@ -840,8 +842,9 @@ function drawInv(){
   $('ivsay').textContent=done?(n>1?T`invested so far, ${n} months in a row`:T`invested so far. ${name} is sent.`):m.sent?T`more to invest in ${name}`:m.extra&&m.base?T`to invest in ${name}: ${money(m.base,true)} and ${money(m.extra,true)} on top`:m.extra?T`on top, to invest in ${name}`:T`to invest in ${name}`;
   $('ivgo').hidden=done}
 $('ivgo').onclick=async()=>{
-  const was=invPlan,m=invNow();if(!m.open||saving)return;
-  try{await putInvest(iv.mark(was,month,m.due));toast(T`${money(m.open,true)} marked as sent`,()=>putInvest(was))}catch(e){toast(why(e))}};
+  const was=invPlan,m=invNow(),at=month;if(!m.open||saving)return;
+  // Undo takes back this month's tick only, so a change made to the plan in between stays
+  try{await putInvest(iv.mark(was,at,m.due));toast(T`${money(m.open,true)} marked as sent`,()=>putInvest(iv.mark(invPlan,at,m.sent)))}catch(e){toast(why(e))}};
 const dec=v=>String(v).replace('.',comma?',':'.');
 function openInv(){
   const b=iv.baseIn(invPlan,month);$('nbase').value=b?plain(b):'';$('nrate').value=dec(iv.rateOf(invPlan));$('nyears').value=iv.yearsOf(invPlan);$('nwait').value=plain(iv.waitFrom(invPlan));
@@ -853,13 +856,13 @@ function invSum(){
   $('nhint').textContent=T`What you send to your broker each month, from ${monName(month)}. It is planned before your budgets, and what you invest on top is counted here. From the second amount on, a purchase offers to wait a day. The growth is an assumption, not a promise.`}
 $('finv').onsubmit=async e=>{
   e.preventDefault();
-  const typed=$('nbase').value.trim(),cents=typed?parse(typed):0,rate=Number($('nrate').value.trim().replace(',','.')),years=Number($('nyears').value.trim()),waitFrom=parse($('nwait').value);
+  const typed=$('nbase').value.trim(),cents=!typed||/^0*([.,]0*)?$/.test(typed)?0:parse(typed),rate=Number($('nrate').value.trim().replace(',','.')),years=Number($('nyears').value.trim()),waitFrom=parse($('nwait').value);
   if(cents===null){fail('nerr',T('Enter what you invest each month, such as 400.'));$('nbase').focus();return}
   if(!(rate>0&&rate<=30)){fail('nerr',T('Enter the growth as a percentage up to 30, such as 5.'));$('nrate').focus();return}
   if(!(Number.isInteger(years)&&years>0&&years<=60)){fail('nerr',T('Enter the years as a number up to 60, such as 20.'));$('nyears').focus();return}
   if(!waitFrom){fail('nerr',T('Enter the amount from which a purchase should make you think twice, such as 100.'));$('nwait').focus();return}
   if(await save($('ngo'),'nerr',()=>putInvest({...iv.setBase(invPlan,month,cents),rate,years,waitFrom})))$('dinv').close()};
-$('nnot').onclick=async()=>{const was=invPlan;if(await save($('nnot'),'nerr',()=>putInvest(iv.mark(was,month,0)))){$('dinv').close();toast(T`${long(month)} is not marked as sent any more`,()=>putInvest(was))}};
+$('nnot').onclick=async()=>{const was=invPlan,at=month,sent=iv.sentIn(was,at);if(await save($('nnot'),'nerr',()=>putInvest(iv.mark(was,at,0)))){$('dinv').close();toast(T`${long(at)} is not marked as sent any more`,()=>putInvest(iv.mark(invPlan,at,sent)))}};
 $('iopen').onclick=$('newinv').onclick=()=>openInv();
 
 // ---- purchases that wait: after a day they are decided, and the best answer comes first
