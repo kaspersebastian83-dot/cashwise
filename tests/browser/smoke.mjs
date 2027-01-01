@@ -537,6 +537,87 @@ step('an app that is brought back finds the new version and says so',async()=>{
   finally{delete changed['plan.js']}
   await page.context().close()});
 
+// A budget that is connected to a made-up Dropbox. `files` are what the iPhone automation left in its folder.
+const inDropbox=async(files,{data=sample(),lang='en',device=phone}={})=>{
+  const page=await open(device,{data,lang}),box={text:JSON.stringify(data),n:1,files:files.map(([id,text,time])=>({id,text,time}))};
+  const json=d=>({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(d)});
+  await page.route(/dropboxapi\.com/,async r=>{
+    const q=r.request(),u=q.url(),cors={'access-control-allow-origin':'*','access-control-allow-headers':'*, authorization, content-type, dropbox-api-arg','access-control-expose-headers':'*'};
+    if(q.method()==='OPTIONS')return r.fulfill({status:200,headers:cors});
+    const arg=JSON.parse(q.headers()['dropbox-api-arg']||'{}');
+    if(u.endsWith('/list_folder'))return r.fulfill(json({entries:box.files.map(f=>({'.tag':'file',id:f.id,name:f.id+'.txt',size:f.text.length,rev:'1',client_modified:f.time,server_modified:f.time})),has_more:false}));
+    if(u.endsWith('/delete_v2')){const id=JSON.parse(q.postData()).path;box.files=box.files.filter(f=>f.id!==id);return r.fulfill(json({}))}
+    if(u.endsWith('/download')&&arg.path.startsWith('id:'))return r.fulfill({status:200,headers:cors,body:box.files.find(f=>f.id===arg.path).text});
+    if(u.endsWith('/download'))return r.fulfill({status:200,headers:{...cors,'dropbox-api-result':JSON.stringify({rev:'r'+box.n})},body:box.text});
+    if(u.endsWith('/upload')){box.text=q.postData();box.n++;return r.fulfill(json({}))}
+    return r.abort()});
+  await page.evaluate(()=>localStorage.setItem('cashwise:dropbox:v1',JSON.stringify({refreshToken:'r',accessToken:'t',expiresAt:9e15})));
+  await page.reload();await page.waitForSelector('#envs .env');
+  return{page,box}};
+
+step('what was paid with Apple Pay arrives by itself and learns its envelope',async()=>{
+  const{page,box}=await inDropbox([['id:1','€4,20\nBÄCKEREI KAMPS 812','2027-02-14T07:00:00Z'],['id:2','€31,70\nRewe','2027-02-13T17:00:00Z'],['id:3','€31,70\nREWE','2027-02-13T17:02:00Z'],['id:4','\nKiosk','2027-02-14T07:30:00Z']]);
+  await page.waitForFunction(()=>document.querySelector('#taps')?.children.length===3);await settle(page);
+  // Rewe is known and goes to its envelope; the same payment two minutes later asks
+  const bought=async()=>Object.entries((await stored(page)).purchases).filter(([id,p])=>id.startsWith('pay-')&&!p.gone);
+  assert.deepEqual((await bought()).map(([id,p])=>[id,p.cat,p.cents,p.date]),[['pay-2','groceries',3170,'2027-02-13']]);
+  const row=t=>page.locator('#taps .buy',{hasText:t});
+  assert.match(await row('REWE').textContent(),/already logged\?/);assert.match(await row('Kiosk').textContent(),/amount missing/);
+  await page.waitForFunction(()=>true);assert.equal(box.files.length,0);
+  // The new shop has to be told its envelope
+  await row('KAMPS').click();assert.equal(await page.inputValue('#bamt'),'4,20');assert.equal(await page.inputValue('#bcat'),'');
+  await page.click('#bgo');assert.match(await page.textContent('#berr'),/Choose an envelope/);
+  await page.selectOption('#bcat','eating');await page.fill('#bwhat','Kamps');await page.click('#bgo');await settle(page);
+  assert.equal((await bought()).length,2);assert.equal(await row('KAMPS').count(),0);
+  // The twin is removed, and counts nowhere
+  await row('REWE').click();assert.match(await page.textContent('#btwin'),/Same as Rewe, 31,70/);assert.equal(await page.textContent('#bdel'),'Already logged');
+  await page.click('#bdel');await settle(page);assert.equal((await bought()).length,2);assert.equal(await page.locator('#taps .buy').count(),1);
+  // The next visit to the learned shop, in another branch, sorts itself under the name it was given. Undo puts it back to ask
+  box.files.push({id:'id:5',text:'€2,10\nBäckerei Kamps 77',time:'2027-02-14T08:30:00Z'});
+  await page.evaluate(()=>document.querySelector('#drop').click());await page.click('#dgo');await page.click('#ddrop [data-x]');
+  await page.waitForFunction(()=>/Kamps: 2,10/.test(document.querySelector('#ttext').textContent));
+  await page.click('#tundo');await page.waitForFunction(()=>document.querySelector('#taps').children.length===2);await settle(page);
+  assert.equal((await bought()).length,2);assert.equal(await page.locator('#taps .buy').count(),2,'it stays until someone chooses');
+  // Typed by hand although the phone brought it: the window asks first
+  await page.locator('#envs .tap').nth(1).click();await page.fill('#bamt','4,20');await page.click('#bgo');
+  assert.match(await page.textContent('#berr'),/already brought 4,20\s€ from/);assert.equal(await page.evaluate(()=>document.querySelector('#dbuy').open),true);
+  await page.click('#bgo');await settle(page);assert.equal(await page.evaluate(()=>document.querySelector('#dbuy').open),false);
+  await page.context().close()});
+
+step('the evening check-in lists payments without an envelope and comes back once one is sorted',async()=>{
+  const{page}=await inDropbox([['id:1','€4,20\nKiosk','2027-02-14T07:00:00Z']]);
+  await page.waitForFunction(()=>document.querySelector('#taps').children.length===1);await settle(page);
+  await page.click('#more');await page.click('#check');
+  assert.match(await page.locator('#chin .buy').textContent(),/Kiosk.*4,20/);
+  await page.locator('#chin .buy').click();assert.equal(await page.inputValue('#bamt'),'4,20');
+  await page.selectOption('#bcat','eating');await page.click('#bgo');await settle(page);
+  assert.equal(await page.evaluate(()=>document.querySelector('#dcheck').open),true);
+  assert.equal(await page.locator('#chin .buy').count(),0);assert.match(await page.textContent('#chlist'),/Kiosk/);
+  await page.context().close()});
+
+step('a favourite is logged with one tap, and can be taken away',async()=>{
+  const data=sample();for(const d of['10','11','12'])data.purchases['c'+d]={cat:'eating',cents:350,what:'Coffee',date:'2027-02-'+d,month:'2027-02',at:+d,t:1};
+  const page=await open(phone,{data});await settle(page);
+  const fav=page.locator('#favs button'),n=async()=>Object.values((await stored(page)).purchases).filter(p=>p.what==='Coffee'&&!p.gone).length;
+  assert.match(await fav.first().getAttribute('aria-label'),/Log Coffee, 3,50\s€, from Eating out/);
+  const count=await fav.count();
+  await fav.first().dblclick();await settle(page);assert.equal(await n(),4,'a double tap logs it once');
+  await page.click('#tundo');await settle(page);assert.equal(await n(),3);
+  await page.locator('#buys .buy',{hasText:'Coffee'}).first().click();assert.equal(await page.getAttribute('#bfav','aria-pressed'),'true');
+  await page.click('#bfav');await settle(page);assert.equal(await page.getAttribute('#bfav','aria-pressed'),'false');await page.click('#dbuy [data-x]');
+  assert.equal(await fav.count(),count-1);
+  await page.locator('#buys .buy',{hasText:'Bäcker'}).click();await page.click('#bfav');await page.click('#dbuy [data-x]');await settle(page);
+  assert.match(await fav.first().textContent(),/Bäcker/);
+  await page.context().close()});
+
+step('a shop typed without an envelope brings the one it went to before',async()=>{
+  const page=await open(phone);await settle(page);
+  await page.click('#log');await page.fill('#bwhat','pizza');assert.equal(await page.inputValue('#bcat'),'eating');
+  // One that was chosen stays
+  await page.selectOption('#bcat','fun');await page.fill('#bwhat','Rewe');assert.equal(await page.inputValue('#bcat'),'fun');
+  await page.context().close()});
+
+
 const back=page=>page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
 step('the tour opens by itself once, also with a budget already set up, and again from the foot of the page',async()=>{
   const page=await open(phone,{tour:true,evening:true,now:'2027-02-14T21:00:00+01:00'});await settle(page);

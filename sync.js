@@ -1,3 +1,5 @@
+import{PAY,readFile}from'./wallet.js';
+
 // Cashwise outside Claude: the budget is kept in this browser, and one file in the person's Dropbox
 // keeps every device the same. The approach follows The Stacks (src/sync, src/core/dropbox-client.mjs).
 //
@@ -16,8 +18,8 @@ const SIGN_IN_MS=20*60000,CHANGE_DELAY_MS=1000,RECHECK_MS=180000,RETRY_MS=45000,
 const KINDS=['envelopes','purchases','settings'];
 // Recurring costs, moves and carry-over choices are kept among the settings, under ids that start with these. The first version
 // of this file merges only the three kinds above, so on a device still running it a fourth kind would get lost.
-const RECURRING='recurring:',MOVE='move:',CARRY='carry:',WAIT='wait:';
-const KEPT_IN_SETTINGS={recurring:RECURRING,moves:MOVE,carry:CARRY,waits:WAIT};
+const RECURRING='recurring:',MOVE='move:',CARRY='carry:',WAIT='wait:',TAP='tap:',FAV='fav:';
+const KEPT_IN_SETTINGS={recurring:RECURRING,moves:MOVE,carry:CARRY,waits:WAIT,taps:TAP,favs:FAV};
 const isObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const empty=()=>({v:1,envelopes:{},purchases:{},settings:{}});
 const stable=v=>Array.isArray(v)?v.map(stable):isObject(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
@@ -29,6 +31,8 @@ const GOOD={
   purchases:r=>Number.isFinite(r.cents)&&typeof r.cat==='string'&&typeof r.what==='string'&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&r.month===r.date.slice(0,7),
   settings:(r,id)=>id.startsWith(MOVE)?typeof r.from==='string'&&typeof r.to==='string'&&Number.isFinite(r.cents)&&/^\d{4}-\d\d$/.test(r.month):
     id.startsWith(CARRY)?typeof r.cat==='string'&&typeof r.to==='string'&&/^\d{4}-\d\d$/.test(r.month)&&(r.cents===undefined||Number.isFinite(r.cents)):
+    id.startsWith(TAP)?typeof r.paid==='string'&&typeof r.what==='string'&&Number.isFinite(r.at):
+    id.startsWith(FAV)?typeof r.cat==='string'&&typeof r.what==='string'&&Number.isFinite(r.cents):
     !id.startsWith(RECURRING)||typeof r.what==='string'&&isObject(r.terms)&&Object.keys(r.terms).length>0&&
     Object.entries(r.terms).every(([m,t])=>/^\d{4}-\d\d$/.test(m)&&isObject(t)&&typeof t.cat==='string'&&Number.isFinite(t.cents))
 };
@@ -88,13 +92,13 @@ export function createStore({storage=globalThis.localStorage,now=()=>Date.now(),
     // Takes in another copy. Returns the result, merged from what is stored at this very moment.
     adopt(other){const mine=read(),both=merge(mine,other);if(serialize(both)!==serialize(mine))write(both);return both},
     // Takes in a backup: as adopt(), but what was deleted since comes back. It counts as changed now, so that the
-    // deletion, here and on other devices, is the older change. A waiting purchase that was decided since stays away:
-    // what was decided is a purchase or a move with its id.
+    // deletion, here and on other devices, is the older change. A waiting purchase that was decided since, or a payment
+    // that got its envelope, stays away: what was decided is a purchase or a move with its id.
     restore(file){
       const mine=read(),both=merge(mine,file),at=now();
       for(const kind of KINDS)for(const[id,r]of Object.entries(file[kind])){
         if(r.gone||!both[kind][id].gone)continue;
-        const own=id.startsWith(WAIT)&&id.slice(WAIT.length);
+        const own=id.startsWith(WAIT)?id.slice(WAIT.length):id.startsWith(TAP)&&id.slice(TAP.length);
         if(own&&[both.purchases[own],both.settings[MOVE+own]].some(x=>x&&!x.gone))continue;
         both[kind][id]={...r,t:Math.max(at,both[kind][id].t+1)}}
       if(serialize(both)!==serialize(mine)){write(both);onChange()}
@@ -104,6 +108,7 @@ export function createStore({storage=globalThis.localStorage,now=()=>Date.now(),
 // ---- the small part of the Dropbox API this needs: sign-in without a server (PKCE) and one file
 const AUTHORIZE_URL='https://www.dropbox.com/oauth2/authorize',TOKEN_URL='https://api.dropboxapi.com/oauth2/token',REVOKE_URL='https://api.dropboxapi.com/2/auth/token/revoke';
 const DOWNLOAD_URL='https://content.dropboxapi.com/2/files/download',UPLOAD_URL='https://content.dropboxapi.com/2/files/upload';
+const LIST_URL='https://api.dropboxapi.com/2/files/list_folder',DELETE_URL='https://api.dropboxapi.com/2/files/delete_v2';
 
 // kind: 'auth' (sign in again), 'scope' (the Dropbox app lacks a permission), 'conflict' (the file
 // changed first), 'not_found', 'offline', 'busy' (try later), 'full' (no space in the Dropbox), 'other'.
@@ -132,7 +137,7 @@ export function createDropbox({fetchImpl=(...a)=>globalThis.fetch(...a),loadToke
     return(await token({grant_type:'refresh_token',refresh_token:t.refreshToken},t)).accessToken;
   }
   async function call(url,arg,headers={},body){
-    const go=async force=>send(url,{method:'POST',headers:{Authorization:'Bearer '+await accessToken(force),'Dropbox-API-Arg':JSON.stringify(arg),...headers},body});
+    const go=async force=>send(url,{method:'POST',headers:{Authorization:'Bearer '+await accessToken(force),...(arg?{'Dropbox-API-Arg':JSON.stringify(arg)}:{}),...headers},body});
     let response=await go(false);if(response.ok)return response;
     let summary=await readError(response);
     // A token that ran out is renewed once. One without the needed permission would stay as limited.
@@ -140,6 +145,7 @@ export function createDropbox({fetchImpl=(...a)=>globalThis.fetch(...a),loadToke
     const s=response.status;
     throw new DropboxError(/missing_scope/.test(summary)?'scope':s===401?'auth':s===409&&/not_found/.test(summary)?'not_found':s===409&&/conflict/.test(summary)?'conflict':s===409&&/insufficient_space/.test(summary)?'full':s===429||s>=500?'busy':'other',summary||'Dropbox answered '+s);
   }
+  const ask=async(url,body)=>(await call(url,null,{'Content-Type':'application/json'},JSON.stringify(body))).json();
   return{
     finishSignIn:(code,verifier,redirectUri)=>token({code,grant_type:'authorization_code',redirect_uri:redirectUri,code_verifier:verifier}),
     // The text with the version it belongs to, or null if there is no file yet.
@@ -151,6 +157,15 @@ export function createDropbox({fetchImpl=(...a)=>globalThis.fetch(...a),loadToke
     },
     // Writes only if the file is still at `rev`, or, without one, only if there is no file yet.
     upload:(text,rev)=>call(UPLOAD_URL,{path:FILE_PATH,mode:rev?{'.tag':'update',update:rev}:'add',autorename:false,mute:true,strict_conflict:true},{'Content-Type':'application/octet-stream'},text),
+    // The small files next to the budget, as the iPhone automation writes them. Anything larger or .json is something else.
+    async notes(){
+      const out=[];let page=await ask(LIST_URL,{path:'',limit:200});
+      for(;;){
+        for(const f of page.entries)if(f['.tag']==='file'&&f.size<=2000&&!/\.json$/i.test(f.name))out.push(f);
+        if(!page.has_more)break;
+        page=await ask(LIST_URL+'/continue',{cursor:page.cursor})}
+      return Promise.all(out.slice(0,50).map(async f=>({id:f.id,rev:f.rev,at:Math.min(Date.parse(f.client_modified)||Infinity,Date.parse(f.server_modified)),text:await(await call(DOWNLOAD_URL,{path:f.id})).text()})))},
+    remove:f=>ask(DELETE_URL,{path:f.id,parent_rev:f.rev}),
     async signOut(){try{await send(REVOKE_URL,{method:'POST',headers:{Authorization:'Bearer '+await accessToken()}})}catch{}saveTokens(null)}
   };
 }
@@ -165,6 +180,19 @@ export async function syncOnce(store,dropbox){
   }
   throw Object.assign(new Error('The file kept changing'),{kind:'busy'});
 }
+
+// Takes in the payments the iPhone automation left in the folder. Each becomes a tap whose id comes from its file, with
+// the time of the payment as its last change: whatever was decided about it since, here or elsewhere, is later and wins.
+// A file is only deleted once the budget in Dropbox has its payment.
+export async function takePaid(store,dropbox){
+  const mine=[],data=empty();
+  for(const f of await dropbox.notes()){
+    const note=readFile(f.text);if(!note)continue;
+    mine.push(f);data.settings[TAP+PAY+f.id.replace(/^id:/,'')]={...note,at:f.at,t:f.at}}
+  if(!mine.length)return 0;
+  store.adopt(data);await syncOnce(store,dropbox);
+  for(const f of mine)await dropbox.remove(f).catch(()=>{});
+  return mine.length}
 
 // ---- when to sync, and what the page shows about it
 const TEXT={
@@ -185,9 +213,9 @@ export function open({onState,onNotice}){
   const writeJSON=(key,value)=>{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,JSON.stringify(value))};
   const tokens=()=>readJSON(TOKENS_KEY),connected=()=>Boolean(tokens()?.refreshToken);
   const redirectUri=location.origin+location.pathname.replace(/index\.html$/,'');
-  let running=null,again=false,changed=false,error='',lastTry=0,changeTimer,retryTimer;
+  let running=null,again=false,changed=false,error='',noNotes=false,lastTry=0,changeTimer,retryTimer;
 
-  const show=()=>onState({connected:connected(),syncing:Boolean(running),error,message:error?TEXT[error]||TEXT.other:'',syncedAt:tokens()?.syncedAt||0});
+  const show=()=>onState({connected:connected(),syncing:Boolean(running),error,noNotes,message:error?TEXT[error]||TEXT.other:'',syncedAt:tokens()?.syncedAt||0});
   const dropbox=createDropbox({loadTokens:tokens,saveTokens:next=>writeJSON(TOKENS_KEY,next)});
   const store=createStore({onChange(){changed=true;clearTimeout(changeTimer);changeTimer=setTimeout(sync,CHANGE_DELAY_MS)}});
 
@@ -200,7 +228,10 @@ export function open({onState,onNotice}){
     clearTimeout(retryTimer);lastTry=Date.now();changed=false;
     running=(async()=>{
       let problem='';
-      try{await locked(()=>syncOnce(store,dropbox));writeJSON(TOKENS_KEY,{...tokens(),syncedAt:Date.now()})}
+      try{await locked(async()=>{
+        await syncOnce(store,dropbox);
+        // Without the permission to look into the folder the budget itself still syncs
+        try{await takePaid(store,dropbox);noNotes=false}catch(e){if(e?.kind!=='scope')throw e;noNotes=true}});writeJSON(TOKENS_KEY,{...tokens(),syncedAt:Date.now()})}
       catch(e){
         problem=e?.kind||'other';
         if(problem==='offline'||problem==='busy')retryTimer=setTimeout(sync,RETRY_MS);

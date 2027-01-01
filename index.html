@@ -67,7 +67,7 @@ main{max-width:1120px;margin:auto;padding:0 max(4vw,16px) 64px;overflow-x:clip}
 .deck i{width:23px;height:15px;border-radius:3.5px;background:linear-gradient(120deg,#f6f6f8,#9a9aa4 45%,#eee 60%,#aaaab2);box-shadow:inset 0 0 0 1px #0002;opacity:.75}.deck .save i{background:linear-gradient(120deg,#fbeec9,#c39a45 45%,#f7e3ae 60%,#b98d39)}.deck .inv i{background:linear-gradient(120deg,#5b5b64,#141417 45%,#4a4a52 60%,#1b1b1f)}
 .deck [aria-pressed=true] i{opacity:1;outline:1.5px solid var(--ink);outline-offset:2.5px}
 /* What lies below belongs to the card in view */
-body:not([data-kind=save]) .only-save,body:not([data-kind=inv]) .only-inv,:is([data-kind=save],[data-kind=inv]) :is(#acts,#rest,#inv,#envs,#held,#fixed,#finds,#buys){display:none}
+body:not([data-kind=save]) .only-save,body:not([data-kind=inv]) .only-inv,:is([data-kind=save],[data-kind=inv]) :is(#acts,#favs,#paid,#rest,#inv,#envs,#held,#fixed,#finds,#buys){display:none}
 :is([data-kind=save],[data-kind=inv]) #log-area{margin-top:56px}
 @media(prefers-reduced-motion:no-preference){main.dealt :is(#envs,#goals,#grow,#log-area){animation:dealt .3s ease-out}@keyframes dealt{from{opacity:0;translate:0 10px}}}
 /* The envelope the card is held to lifts, and its money looks out */
@@ -116,6 +116,11 @@ dialog .check{display:flex;gap:10px;align-items:center;margin-top:12px;font-size
 .bar2{height:5px;margin:9px 0 0;border-radius:9px;background:var(--fill);overflow:hidden}.bar2::before{content:"";display:block;height:100%;border-radius:inherit;width:calc(var(--l)*100%);background:var(--ink);transition:width .8s cubic-bezier(.3,.9,.3,1)}
 .env.goal .tap{height:296px}
 .front .done{margin-top:8px;color:#1d6b3a;background:#e2f4e7;border-radius:99px;padding:1px 9px;margin-left:-9px}
+/* Favourites: one line that slides sideways. What Apple Pay brought and has no envelope yet stands above the envelopes */
+#favs{display:flex;gap:8px;margin:0 calc(-1*max(4vw,16px)) 28px;padding:2px max(4vw,16px);overflow-x:auto;scrollbar-width:none}#favs::-webkit-scrollbar{display:none}
+#favs button{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;max-width:240px;padding:0 16px;border:1px solid var(--line);border-radius:99px;white-space:nowrap}#favs button:active{background:var(--fill)}#favs span:first-child{overflow:hidden;text-overflow:ellipsis}#favs span+span{color:var(--soft);font-variant-numeric:tabular-nums}
+#bfav{min-width:44px;font-size:20px}
+#paid{max-width:640px;margin:0 0 40px;padding:14px 20px 8px;border:1px solid var(--line);border-radius:20px}#taps,#chin{list-style:none;padding:0;margin:4px 0 0}
 #log-area{max-width:640px;margin:88px auto 0}#fixed,#moved,#held{margin-bottom:56px}#costs,#moves,#waits{list-style:none;padding:0;margin:12px 0 0}
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .bar h2{display:flex;align-items:center;gap:10px}
@@ -171,7 +176,7 @@ form:has(.err:not([hidden])) .sum{display:none}
 /* Month in review: an account statement that comes out of a chrome slot, like from the printer at the bank.
    The typewriter face is fetched only when the statement is opened. Bold is typed twice, as a typewriter does it */
 @font-face{font-family:"Courier Prime";src:url(fonts/courier-prime.woff2) format("woff2");font-display:swap}
-.reviewing:not(.printing) .hero,.reviewing :is(#rest,#inv,#envs,#goals,#grow,#log-area){display:none}
+.reviewing:not(.printing) .hero,.reviewing :is(#favs,#paid,#rest,#inv,#envs,#goals,#grow,#log-area){display:none}
 /* Printed from the stripe, the paper comes out from under the card itself */
 .reviewing.printing .hero{display:grid;grid-template:"card"/minmax(0,440px);justify-content:center;padding:0}.printing :is(.slot,.hero>:not(.card)){display:none}.printing .card{z-index:2}.printing #review{padding-top:0}.printing .feed{margin-top:-14px}.printing .sheet:first-child{padding-top:30px}
 #review{max-width:560px;margin:0 auto;padding:0 0 24px}#rback{display:block;margin:24px auto 12px;width:100%;max-width:560px;text-align:left}
@@ -235,7 +240,7 @@ form:has(.err:not([hidden])) .sum{display:none}
 #dcheck .foot{gap:8px}#dcheck .foot .main{flex:1 1 auto}#dcheck .main span{padding:0 8px}#dcheck ul{list-style:none;margin:6px 0 0;padding:0}#chlist{max-height:max(132px,34dvh);overflow:auto}#chin:empty,p:has(+#chin:empty){display:none}
 #dcheck .cur{justify-content:space-between;font-size:13px;margin-top:12px}#dcheck .cur select{min-height:44px;height:44px}#dcheck summary{min-height:44px;display:flex;align-items:center;font-size:13px;color:var(--soft);cursor:pointer;text-decoration:underline;text-underline-offset:3px}#dcheck summary::-webkit-details-marker{display:none}#dcheck details p{margin:0 0 8px}
 /* iPhones lay the keyboard over the page, so a window starts at the top of what is still visible */
-@media(max-width:640px){dialog{inset:calc(var(--top,0px) + 8px) 0 auto;margin:0 auto;max-height:calc(var(--seen,100dvh) - 10px)}#dbuy{inset:calc(var(--top,0px) + 8px + var(--peek,0px)) 0 auto;max-height:none}#fbuy{max-height:calc(var(--seen,100dvh) - 10px - var(--peek,0px))}.foot .main{flex-basis:0}#setup .foot .main{flex-basis:100%}#rest{flex-wrap:nowrap;gap:12px;margin-bottom:0;padding:8px 8px 8px 16px}#rest .big{font-size:18px}#rest .sub{font-size:13px;line-height:1.35}#rest .main{flex:none}#rest .main span{padding:0 12px}#rest:not([hidden])+#inv{display:none}#inv{margin-bottom:0;padding:8px 8px 8px 16px}#inv .big{font-size:18px}#inv .sub{font-size:13px;line-height:1.35}}
+@media(max-width:640px){#favs{margin-bottom:0;padding-block:2px 12px}#paid{margin-bottom:12px;padding:10px 16px 4px}dialog{inset:calc(var(--top,0px) + 8px) 0 auto;margin:0 auto;max-height:calc(var(--seen,100dvh) - 10px)}#dbuy{inset:calc(var(--top,0px) + 8px + var(--peek,0px)) 0 auto;max-height:none}#fbuy{max-height:calc(var(--seen,100dvh) - 10px - var(--peek,0px))}.foot .main{flex-basis:0}#setup .foot .main{flex-basis:100%}#rest{flex-wrap:nowrap;gap:12px;margin-bottom:0;padding:8px 8px 8px 16px}#rest .big{font-size:18px}#rest .sub{font-size:13px;line-height:1.35}#rest .main{flex:none}#rest .main span{padding:0 12px}#rest:not([hidden])+#inv{display:none}#inv{margin-bottom:0;padding:8px 8px 8px 16px}#inv .big{font-size:18px}#inv .sub{font-size:13px;line-height:1.35}}
 @media(max-width:360px){.chip{margin-top:7px}.rear{padding-block:12px}.stripe::after{inset:-12px 0 0}.glance{gap:8px}.glance dt{font-size:12px}.sign{margin-top:6px;padding-block:1px}}
 @media(prefers-reduced-motion:reduce){.turn,.face,.slide,.slide:not(.on),.slide:not(.turned) .rear,.slide.turned .obverse{transition:none}.slide.lift .turn{translate:none;scale:none}.note,.main,.tap,.bar2::before{transition:none}.main:enabled:active,.tap:active{scale:none}}
 </style></head><body>
@@ -306,6 +311,8 @@ form:has(.err:not([hidden])) .sum{display:none}
       <p class="rule"></p><p class="post"><span>Date</span><span>Entry</span><span id="rcur"></span></p><p class="rule"></p><ul id="rposts"></ul></div>
   </div></div>
 </section>
+<div id="favs" role="group" aria-label="Favourites" hidden></div>
+<section id="paid" hidden><h2>Paid with Apple Pay</h2><ul id="taps"></ul></section>
 <section id="rest" aria-label="Left over" hidden><div><p class="big" id="left0"></p><p class="sub" id="lsay"></p></div><button class="main" id="lgo"><span>Choose where it goes</span></button></section>
 <section id="inv" aria-label="Investing" hidden><button id="iopen"><span class="big" id="ivamt"></span><span class="sub" id="ivsay"></span></button><button class="main" id="ivgo"><span>Sent</span></button></section>
 <ul class="envs" id="envs"></ul>
@@ -328,9 +335,9 @@ form:has(.err:not([hidden])) .sum{display:none}
   <div class="cash" id="cash" aria-hidden="true"></div>
   <button type="button" class="hint fut" id="bfut" aria-pressed="false" hidden></button>
   <div class="two"><label>What was it?<input id="bwhat" autocomplete="off" maxlength="120" placeholder="Optional" list="bwhats"></label><datalist id="bwhats"></datalist><label>Date<input id="bdate" type="date"></label></div>
-  <dl class="sum" id="bsum"></dl><p class="hint" id="bhint" hidden></p>
+  <dl class="sum" id="bsum"></dl><p class="hint" id="bhint" hidden></p><p class="hint" id="btwin" hidden></p>
   <p class="err" id="berr" role="alert" hidden></p>
-  <div class="foot"><button class="main" id="bgo"><span>Subtract it</span></button><button type="button" class="ghost" id="bback"></button><button type="button" class="ghost" id="bskip" hidden>Invest it</button><button type="button" class="ghost" id="bwait" hidden>Wait a day</button><button type="button" class="ghost del" id="bdel"><span>Delete</span></button></div>
+  <div class="foot"><button class="main" id="bgo"><span>Subtract it</span></button><button type="button" class="ghost" id="bback"></button><button type="button" class="ghost" id="bskip" hidden>Invest it</button><button type="button" class="ghost" id="bwait" hidden>Wait a day</button><button type="button" class="ghost" id="bfav" aria-label="Favourite" hidden></button><button type="button" class="ghost del" id="bdel"><span>Delete</span></button></div>
 </form></dialog>
 
 <dialog id="denv" aria-labelledby="et"><form id="fenv" novalidate>
@@ -499,6 +506,8 @@ let moves=[],movesReady=false,mv=null;
 let all=[],choices=[],choicesReady=false,cr=null,booked=null;
 // The investing plan and the calculations in invest.js
 let invPlan={},iv=null,waits=[];
+// Payments from the iPhone that have no envelope yet, the marks of favourites, and the calculations in wallet.js
+let taps=[],marks=[],wl=null,paying=null,catChosen=false,sure='';
 const inMonth=m=>all.filter(b=>b.month===m);
 // Worked out again after every change; draw() clears it
 const bookOf=list=>cr.book({cats,costs,moves:list,buys:all,choices}),book=()=>booked||=bookOf(moves);
@@ -641,7 +650,7 @@ function draw(){
   if(!cats.length||!buysReady||!costsReady||!movesReady||!choicesReady){$('flip').hidden=$('deck').hidden=true;if(turned)turnOver();if(!cats.length&&at)deal(0)}
   const any=cats.length>0;drawReview(any);
   $('setup').hidden=any;$('facts').hidden=!any;$('acts').hidden=!any;$('log-area').hidden=!any;
-  if(!any){$('goals').hidden=$('rest').hidden=true;for(const[,n]of nodes)n.li.remove();nodes.clear();$('total').textContent='Cashwise';$('sub').textContent=T('Every purchase comes out of its envelope, so you always see what is left.');if(!rowsN)START.forEach(n=>addRow(T(n)));return}
+  if(!any){$('goals').hidden=$('rest').hidden=$('favs').hidden=$('paid').hidden=true;for(const[,n]of nodes)n.li.remove();nodes.clear();$('total').textContent='Cashwise';$('sub').textContent=T('Every purchase comes out of its envelope, so you always see what is left.');if(!rowsN)START.forEach(n=>addRow(T(n)));return}
   options($('fcat'),T('All envelopes'));
   if(!buysReady||!costsReady||!movesReady||!choicesReady){$('sub').textContent=T('Opening your envelopes…');return}
   const list=shown(),b=list.reduce((s,c)=>s+budget(c,month),0),sp=list.reduce((s,c)=>s+bought(c.id),0),fx=list.reduce((s,c)=>s+fixed(c.id),0),to=list.reduce((s,c)=>s+given(c)-budget(c,month),0),l=b+to-fx-sp,over=list.reduce((s,c)=>s+mv.movedIn(book().carried,c.id,month),0),net=to-over;
@@ -658,7 +667,7 @@ function draw(){
   const inc=incomeIn(month),ivb=iv.baseIn(invPlan,month),need=b+ivb;
   if(!at)$('facts').replaceChildren(...facts([...(inc?[[T('Income'),money(inc,true)]]:[]),...(ivb?[[T('Investing'),money(ivb,true)]]:[]),[T('Budget'),money(b,true)],...(inc&&inc!==need?[inc>need?[T('Not in an envelope'),money(inc-need,true)]:[ivb?T('Budgets and investing over income'):T('Budgets over income'),money(need-inc,true),'bad']]:[]),...(fx?[[T('Recurring costs'),money(fx)]]:[]),...(over?[[T('Carried over'),money(over)]]:[]),...(net?[[net<0?T('Set aside'):T('Moved in'),money(Math.abs(net))]]:[]),[fx||to?T('Purchases'):T('Spent'),money(sp)],...(p?[[T`A day until the ${nth(p.last)}`,daily(p.perDay)]]:[]),...(rev&&month<=thisMonth()?[[T('Days without a purchase'),(q=>T`${q.days} of ${q.of}`)(rev.quiet(buys,month,today()))]]:[]),[T('Envelopes'),list.length]]));
   $('n').textContent=buys.length;
-  drawRest();drawInv();drawEnvs();drawWaits();drawCosts();drawMoves();drawBuys();drawn=month;drawSort();tell();if($('dbuy').open)sum();if($('dmove').open)moveSum();if($('dcarry').open)carrySum();if($('dcost').open)costSum();if($('dinv').open)invSum();drawCheck();greet()}
+  drawRest();drawInv();drawEnvs();drawTaps();drawFavs();drawWaits();drawCosts();drawMoves();drawBuys();drawn=month;drawSort();tell();if($('dbuy').open)sum();if($('dmove').open)moveSum();if($('dcarry').open)carrySum();if($('dcost').open)costSum();if($('dinv').open)invSum();drawCheck();greet()}
 
 // ---- the card: tap to turn it over, hold it to an envelope to pay, swipe to the next one, press and hold to log
 // The back is the month at a glance: three lines on the signature strip that can be opened, and two figures under it
@@ -858,20 +867,29 @@ $('rback').onclick=()=>{if(cameIn)history.back();else{history.replaceState(null,
 slides.forEach(s=>s.querySelector('.stripe').onclick=e=>{e.stopPropagation();if(document.body.classList.contains('reviewing'))$('rback').click();else if(rev){printing=cameIn=true;location.hash='review'}});
 
 // ---- purchases
-function openBuy(b,cat){
-  editBuy=b||null;dateTouched=!!b;options($('bcat'),'',cats.filter(c=>!shut(c,month)||c.id===(b?b.cat:cat)));
-  refund=!!b&&b.cents<0;buyKnown=cat;futOn=false;$('bdel').hidden=!b;$('bback').hidden=!!b;
+function openBuy(b,cat,tap){
+  // A payment from the phone is filled in, and asks for the envelope unless its shop is known
+  paying=tap||null;catChosen=false;sure='';const in_=tap&&wl.dayOf(tap.at),knows=tap&&wl.learned(all,tap.what,id=>takes(id,in_.slice(0,7))),open_=cats.filter(c=>!shut(c,tap?in_.slice(0,7):month)||c.id===(b?b.cat:cat));
+  editBuy=b||null;dateTouched=!!b||!!tap;options($('bcat'),tap&&!knows&&open_.length>1?T('Choose'):'',open_);
+  refund=!!b&&b.cents<0;buyKnown=cat;futOn=false;$('bdel').hidden=!b&&!tap;$('bback').hidden=!!b||!!tap;
   $('bamt').value=b?plain(Math.abs(b.cents)):'';$('bwhat').value=b?b.what:'';$('bdate').value=b?b.date:today();
-  const open=c=>!shut(c,month),id=b?b.cat:cat||shown().find(open)?.id||cats.find(open)?.id;if(id)$('bcat').value=id;buyWords();whats();
-  fail('berr');sum();$('dbuy').showModal();takeMoney();showCash();$('bamt').focus()}
+  const same=tap&&twinOf(tap);$('btwin').hidden=!same;$('bdel').firstChild.textContent=same?T('Already logged'):T('Delete');drawFav();
+  if(tap){const c=centsOf(tap);$('bamt').value=c?plain(c):'';$('bwhat').value=knows?.what||tap.what;$('bdate').value=in_}
+  if(same)$('btwin').textContent=T`Same as ${same.what||T('Unknown shop')}, ${money(centsOf(same))}?`;
+  const open=c=>!shut(c,month),id=b?b.cat:cat||shown().find(open)?.id||cats.find(open)?.id;if(tap)$('bcat').value=knows?knows.cat:open_.length>1?'':open_[0]?.id||'';else if(id)$('bcat').value=id;buyWords();whats();
+  fail('berr');sum();$('dbuy').showModal();takeMoney();showCash();if(!tap||!$('bamt').value)$('bamt').focus()}
 // What was bought from this envelope before, the most frequent first, is offered while typing
 const norm=t=>t.trim().toLowerCase();
+// Opened without an envelope, the window still follows what is typed: a known shop brings its envelope
+const loose=()=>!editBuy&&!buyKnown&&!catChosen&&!paying;
 function whats(){
   const cat=$('bcat').value,seen=new Map;
-  for(const b of all)if(b.cat===cat&&b.what.trim()){const k=norm(b.what),w=seen.get(k)||{what:b.what.trim(),n:0,at:0};w.n++;if(b.at>=w.at){w.at=b.at;w.what=b.what.trim()}seen.set(k,w)}
+  for(const b of all)if((b.cat===cat||loose())&&b.what.trim()){const k=norm(b.what),w=seen.get(k)||{what:b.what.trim(),n:0,at:0};w.n++;if(b.at>=w.at){w.at=b.at;w.what=b.what.trim()}seen.set(k,w)}
   $('bwhats').replaceChildren(...[...seen.values()].sort((a,b)=>b.n-a.n||b.at-a.at).slice(0,12).map(w=>new Option(w.what)))}
 // A description that was used before brings its last amount along, as long as none is typed yet
 $('bwhat').addEventListener('input',()=>{
+  const to=loose()&&wl?.learned(all,$('bwhat').value,id=>takes(id,month));
+  if(to&&to.cat!==$('bcat').value&&[...$('bcat').options].some(o=>o.value===to.cat)){$('bcat').value=to.cat;sum();showCash()}
   if(editBuy||$('bamt').value.trim())return;
   const k=norm($('bwhat').value),cat=$('bcat').value,last=k&&all.filter(b=>b.cat===cat&&norm(b.what)===k&&b.cents>0===!refund).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at)[0];
   if(last){$('bamt').value=plain(Math.abs(last.cents));sum();showCash()}});
@@ -940,12 +958,12 @@ function showCash(){
 let futOn=false;
 const later=c=>iv.rough(iv.future(c,iv.rateOf(invPlan),iv.yearsOf(invPlan)));
 function fut(){
-  const a=parse($('bamt').value)||0,on=!refund&&a>0;if(!on)futOn=false;
+  const a=parse($('bamt').value)||0,on=!refund&&a>0&&!paying;if(!on)futOn=false;
   $('bfut').hidden=!on;$('bfut').setAttribute('aria-pressed',futOn);
   if(on)$('bfut').textContent=T`Invested instead: about ${money(later(a),true)} in ${iv.yearsOf(invPlan)} years`;
   // After a tap on that line, and from a large amount on by itself, the window offers to invest it or to wait a day
   const think=on&&!editBuy&&($('bdate').value||today()).slice(0,7)===month&&(futOn||a>=iv.waitFrom(invPlan));
-  $('bskip').hidden=$('bwait').hidden=!think;$('bback').hidden=!!editBuy||think}
+  $('bskip').hidden=$('bwait').hidden=!think;$('bback').hidden=!!editBuy||!!paying||think}
 // What an envelope can give in the month on screen
 const freeNow=c=>c.goal?mv.spare(flow(),spentOf(c.id),c.id,month):given(c)-spent(c.id);
 const typedBuy=()=>{const cents=parse($('bamt').value),c=cats.find(c=>c.id===$('bcat').value);if(!c){fail('berr',T('Choose an envelope.'));return{}}if(!cents){fail('berr',T`Enter an amount, such as ${plain(1250)}.`);$('bamt').focus();return{}}return{cents,c,what:$('bwhat').value.trim()}};
@@ -989,14 +1007,64 @@ $('fbuy').onsubmit=async e=>{
   const cents=parse($('bamt').value),cat=$('bcat').value,date=dateTouched&&$('bdate').value||today();
   if(!cat){fail('berr',T('Choose an envelope.'));return}
   if(!cents){fail('berr',T`Enter an amount, such as ${plain(1250)}.`);$('bamt').focus();return}
-  const back=refund,d={cat,cents:back?-cents:cents,what:$('bwhat').value.trim(),date,month:date.slice(0,7),at:editBuy?.at||Date.now()};
-  const id=editBuy?.id||base.buys.doc().id,isNew=!editBuy;
-  if(await save($('bgo'),'berr',()=>buyDoc(id).set(d))){
+  // The phone may have brought the same purchase already
+  const twice=!editBuy&&!paying&&!refund&&wl.brought(all,openTaps(),date,cents,cur);
+  if(twice&&sure!==date+cents){sure=date+cents;fail('berr',T`Apple Pay already brought ${money(cents)} from ${twice.what||T('Unknown shop')} that day. Tap again if this is another purchase.`);return}
+  const back=refund,tap=paying,shop=tap?tap.what:editBuy?.shop,d={...(shop?{shop}:{}),cat,cents:back?-cents:cents,what:$('bwhat').value.trim(),date,month:date.slice(0,7),at:editBuy?.at||tap?.at||Date.now()};
+  const id=editBuy?.id||tap?.id||base.buys.doc().id,isNew=!editBuy;
+  if(await save($('bgo'),'berr',async()=>{await buyDoc(id).set(d);if(tap)await base.taps.doc(id).delete()})){
     $('dbuy').close();if(d.month!==month)go(d.month);
-    if(isNew)toast(back?T`${money(cents)} put back into ${nameOf(cat)}`:T`${money(cents)} taken out of ${nameOf(cat)}`,()=>buyDoc(id).delete())}};
+    if(isNew)toast(back?T`${money(cents)} put back into ${nameOf(cat)}`:T`${money(cents)} taken out of ${nameOf(cat)}`,()=>tap?unsort(tap):buyDoc(id).delete())}};
 $('bback').onclick=()=>{refund=!refund;buyWords();sum();showCash();$('bamt').focus()};
-$('bdel').onclick=async()=>{const b=editBuy;if(await save($('bdel'),'berr',()=>buyDoc(b.id).delete())){$('dbuy').close();toast(b.cents<0?T('Refund deleted'):T('Purchase deleted'),()=>buyDoc(b.id).set(body(b)))}};
-for(const i of['bamt','bcat','bdate'])$(i).addEventListener('input',()=>{fail('berr');if(i==='bamt')futOn=false;if(i==='bdate')dateTouched=true;if(i==='bcat')whats();sum();showCash()});
+$('bdel').onclick=async()=>{
+  if(paying){const p=paying;if(await save($('bdel'),'berr',()=>base.taps.doc(p.id).delete())){$('dbuy').close();toast(T('Payment removed'),()=>base.taps.doc(p.id).set(body(p)))}return}
+  const b=editBuy;if(await save($('bdel'),'berr',()=>buyDoc(b.id).delete())){$('dbuy').close();toast(b.cents<0?T('Refund deleted'):T('Purchase deleted'),()=>buyDoc(b.id).set(body(b)))}};
+for(const i of['bamt','bcat','bdate'])$(i).addEventListener('input',()=>{fail('berr');if(i==='bamt')futOn=false;if(i==='bdate')dateTouched=true;if(i==='bcat'){catChosen=true;whats()}sum();showCash()});
+
+// ---- payments the iPhone brought, and favourites (wallet.js)
+const takes=(id,m)=>{const c=cats.find(c=>c.id===id);return!!c&&!shut(c,m)&&(!c.goal||c.goal.since<=m)};
+const openTaps=()=>taps.filter(p=>!all.some(b=>b.id===p.id));
+const centsOf=p=>p.paid===undefined?p.cents:wl.amountOf(p.paid,cur);
+const twinOf=p=>wl.twin(all,openTaps(),p,centsOf(p),cur);
+// Back to the list, where it stays until someone chooses
+const unsort=async p=>{await base.taps.doc(p.id).set({...body(p),ask:true});await buyDoc(p.id).delete()};
+function tapRow(p){
+  const li=el('li'),btn=el('button','buy'),t=el('span'),c=centsOf(p),d=wl.dayOf(p.at);
+  t.append(el('span','',p.what||T('Unknown shop')),' ',el('small','',(d===today()?T('Today'):dated(d))+', '+(!c?T('amount missing'):twinOf(p)?T('already logged?'):T('choose an envelope'))));
+  btn.append(t,el('span','amt',c?money(c):/[1-9]/.test(p.paid)?p.paid:'?'));btn.onclick=()=>{btn.closest('dialog')?.close();openBuy(null,null,p)};li.append(btn);return li}
+function drawTaps(){
+  const list=openTaps().sort((a,b)=>b.at-a.at);$('paid').hidden=!list.length;
+  for(const box of[$('taps'),$('chin')])box?.replaceChildren(...list.map(tapRow))}
+// Called after each sync. A shop that was sorted before goes to the same envelope by itself, unless it may be here twice
+let sorting=false;
+async function sortTaps(){
+  if(sorting||!base||!catsReady||!buysReady)return;sorting=true;
+  const done=[];
+  try{
+    for(const p of openTaps().sort((a,b)=>a.at-b.at)){
+      const date=wl.dayOf(p.at),c=centsOf(p),to=wl.learned(all,p.what,id=>takes(id,date.slice(0,7)));
+      if(p.ask||!c||!to||paying?.id===p.id&&$('dbuy').open||twinOf(p))continue;
+      await buyDoc(p.id).set({cat:to.cat,cents:c,what:to.what,shop:p.what,date,month:date.slice(0,7),at:p.at});await base.taps.doc(p.id).delete();done.push({p,c,to})}}
+  catch(e){toast(why(e))}finally{sorting=false}
+  const[x]=done;if(x)toast(done.length>1?T`${done.length} Apple Pay purchases went to their envelopes`:T`${x.to.what}: ${money(x.c)} taken out of ${nameOf(x.to.cat)}`,async()=>{for(const{p}of done)await unsort(p)})}
+let lastFav='';
+function drawFavs(){
+  const list=month===thisMonth()?wl.favourites(all,marks,today(),id=>takes(id,month)):[];$('favs').hidden=!list.length;
+  $('favs').replaceChildren(...list.map(f=>{
+    const b=el('button');b.append(el('span','',f.what),el('span','',money(f.cents,true)));b.setAttribute('aria-label',T`Log ${f.what}, ${money(f.cents)}, from ${nameOf(f.cat)}`);
+    b.onclick=async()=>{
+      if(lastFav===f.key)return; // a second tap right after the first is an accident
+      const date=today();
+      if(wl.brought(all,openTaps(),date,f.cents,cur)){openBuy(null,f.cat);$('bwhat').value=f.what;$('bamt').value=plain(f.cents);sum();showCash();$('fbuy').requestSubmit();return}
+      lastFav=f.key;setTimeout(()=>lastFav='',1500);
+      const id=base.buys.doc().id;
+      try{await buyDoc(id).set({cat:f.cat,cents:f.cents,what:f.what,date,month:date.slice(0,7),at:Date.now()});toast(T`${f.what}: ${money(f.cents)} taken out of ${nameOf(f.cat)}`,()=>buyDoc(id).delete())}catch(e){toast(why(e))}};
+    return b}))}
+const isFav=b=>!!wl&&wl.favourites([b,...all],marks,today(),()=>true,1e9).some(f=>f.key===wl.favKey(b.cat,b.what));
+function drawFav(){const b=editBuy;$('bfav').hidden=!b||b.cents<0||!b.what;if($('bfav').hidden)return;const on=isFav(b);$('bfav').textContent=on?'★':'☆';$('bfav').setAttribute('aria-pressed',on)}
+$('bfav').onclick=async()=>{
+  const b=editBuy,on=!isFav(b);
+  if(await save($('bfav'),'berr',()=>base.favs.doc(wl.favId(b.cat,b.what)).set({cat:b.cat,what:b.what,cents:b.cents,on,at:Date.now()})))drawFav()};
 
 // ---- envelopes
 function openEnv(id,goal){
@@ -1430,17 +1498,19 @@ let slow=setTimeout(()=>say(T('Your saved budget is taking a while to load. Stil
 const fresh=s=>{if(!s.metadata.fromCache){clearTimeout(slow);say('')}};
 const rows=s=>s.docs.map(d=>({...d.data(),id:d.id}));
 async function connect(){
-  [plan,mv,cr,iv,cash,rev]=await Promise.all([import('./plan.js'),import('./moves.js'),import('./carry.js'),import('./invest.js'),import('./cash.js').catch(()=>null),import('./review.js').catch(()=>null)]);
+  [plan,mv,cr,iv,wl,cash,rev]=await Promise.all([import('./plan.js'),import('./moves.js'),import('./carry.js'),import('./invest.js'),import('./wallet.js'),import('./cash.js').catch(()=>null),import('./review.js').catch(()=>null)]);
   if(!window.claude?.use)return openHere();
   const user=await window.claude?.use?.('user'),db=await window.claude?.use?.('db'),id=await user?.id();
   if(!db||!id){clearTimeout(slow);$('sub').textContent='';say(T('Your budget can only be saved when you are signed in to Claude. Sign in, then reopen this page.'));return}
   const p='data/users/'+id;
-  watch({cats:db.collection(p+'/lists/envelopes'),buys:db.collection(p+'/lists/purchases'),costs:db.collection(p+'/lists/recurring'),moves:db.collection(p+'/lists/moves'),choices:db.collection(p+'/lists/carry'),waits:db.collection(p+'/lists/waits'),set:db.doc(p+'/settings'),income:db.doc(p+'/income'),invest:db.doc(p+'/invest')})}
+  watch({cats:db.collection(p+'/lists/envelopes'),buys:db.collection(p+'/lists/purchases'),costs:db.collection(p+'/lists/recurring'),moves:db.collection(p+'/lists/moves'),choices:db.collection(p+'/lists/carry'),waits:db.collection(p+'/lists/waits'),taps:db.collection(p+'/lists/taps'),favs:db.collection(p+'/lists/favs'),set:db.doc(p+'/settings'),income:db.doc(p+'/income'),invest:db.doc(p+'/invest')})}
 function watch(b){
   base=b;
   base.set.onSnapshot(s=>{const c=s.data()?.currency;if(CURS.includes(c)&&c!==cur){cur=c;$('cur').value=c;draw()}},()=>{});
   base.income.onSnapshot(s=>{income=s.data()?.months||{};draw()},()=>{});
   base.waits.onSnapshot(s=>{waits=rows(s);draw()},()=>{});
+  base.taps.onSnapshot(s=>{taps=rows(s);draw()},()=>{});
+  base.favs.onSnapshot(s=>{marks=rows(s);draw()},()=>{});
   base.invest.onSnapshot(s=>{invPlan=s.data()||{};draw()},()=>{});
   base.cats.onSnapshot(s=>{if(s.metadata.fromCache&&s.empty)return;fresh(s);cats=rows(s).sort((a,b)=>a.order-b.order);catsReady=true;draw();restore();straight()},dead);
   base.moves.onSnapshot(s=>{if(s.metadata.fromCache&&s.empty)return;fresh(s);moves=rows(s);movesReady=true;draw()},dead);
@@ -1457,13 +1527,14 @@ async function openHere(){
     $('drop').hidden=false;$('have').hidden=s.connected;
     $('drop').textContent=!s.connected?T('Sync with Dropbox'):s.syncing?T('Syncing…'):s.error?T('Dropbox: not synced'):T('Synced with Dropbox');
     $('drop').classList.toggle('bad',s.connected&&!!s.error);
-    $('dstate').textContent=!s.connected?T('You sign in on dropbox.com once and come straight back. Budgets from both sides are combined.'):s.syncing?T('Syncing…'):s.error?T(s.message)+' '+last:last;
+    $('dstate').textContent=!s.connected?T('You sign in on dropbox.com once and come straight back. Budgets from both sides are combined.'):s.syncing?T('Syncing…'):s.error?T(s.message)+' '+last:last+(s.noNotes?' '+T('Apple Pay purchases cannot be read yet: turn on files.metadata.read under “Permissions” in the Dropbox App Console, then disconnect and connect again.'):'');
+    if(s.connected&&!s.syncing&&!s.error)sortTaps();
     const again=!s.connected||s.error==='auth';
     $('dgo').firstChild.textContent=again?T('Connect Dropbox'):T('Sync now');$('dgo').disabled=s.connected&&s.syncing;$('doff').hidden=!s.connected;
     $('dgo').onclick=again?()=>sync.connect().catch(e=>toast(why(e))):()=>sync.sync()}});
   $('drop').onclick=()=>$('ddrop').showModal();$('have').onclick=()=>sync.connect().catch(e=>toast(why(e)));
   $('doff').onclick=async()=>{$('ddrop').close();await sync.disconnect();toast(T('Dropbox disconnected. Your budget stays here and in Dropbox.'))};
-  const db=sync.store;watch({cats:db.collection('envelopes'),buys:db.collection('purchases'),costs:db.collection('recurring'),moves:db.collection('moves'),choices:db.collection('carry'),waits:db.collection('waits'),set:db.collection('settings').doc('main'),income:db.collection('settings').doc('income'),invest:db.collection('settings').doc('invest')});
+  const db=sync.store;watch({cats:db.collection('envelopes'),buys:db.collection('purchases'),costs:db.collection('recurring'),moves:db.collection('moves'),choices:db.collection('carry'),waits:db.collection('waits'),taps:db.collection('taps'),favs:db.collection('favs'),set:db.collection('settings').doc('main'),income:db.collection('settings').doc('income'),invest:db.collection('settings').doc('invest')});
   // ---- backup: the whole budget as one file, and the purchases as a table for a spreadsheet
   const stamp=()=>today(),note=t=>{$('kbsay').hidden=!t;$('kbsay').textContent=t?T(t):''};
   // A phone gets its share sheet ("Save to Files"), a computer a download

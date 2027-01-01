@@ -140,6 +140,12 @@ window.CASHWISE_DE={
 ' invested':' investiert','{} to send in {}':'{} im {} zu überweisen','{} months in a row':'{} Monate in Folge','{} is sent':'{} ist überwiesen','so far':'bis jetzt','No plan yet':'Noch kein Plan','Nothing sent yet.':'Noch nichts überwiesen.','possible in {} years':'möglich in {} Jahren',
 'Mark as sent':'Überwiesen','Put the statement away':'Auszug einziehen','Investing plan':'Investitionsplan','Set what you invest each month, and see here what it could grow to.':'Leg fest, was du jeden Monat investierst, und sieh hier, was daraus werden kann.',
 'With {} a month and {}% growth a year. That is an assumption, not a promise.':'Mit {} im Monat und {} % Wachstum pro Jahr. Das ist eine Annahme, kein Versprechen.',
+// ---- Apple Pay and favourites
+'Favourites':'Favoriten','Paid with Apple Pay':'Mit Apple Pay bezahlt','choose an envelope':'Umschlag wählen','amount missing':'Betrag fehlt','already logged?':'schon eingetragen?','Already logged':'Schon eingetragen','Unknown shop':'Unbekannter Laden',
+'Same as {}, {}?':'Dieselbe wie {}, {}?','Choose':'Wählen','Favourite':'Favorit',
+'Apple Pay already brought {} from {} that day. Tap again if this is another purchase.':'Apple Pay hat an dem Tag schon {} von {} eingetragen. Tippe noch einmal, wenn es eine andere Ausgabe ist.',
+'Payment removed':'Zahlung entfernt','{} Apple Pay purchases went to their envelopes':'{} Ausgaben mit Apple Pay sind in ihren Umschlägen','{}: {} taken out of {}':'{}: {} aus {} genommen','Log {}, {}, from {}':'{} eintragen, {}, aus {}',
+'Apple Pay purchases cannot be read yet: turn on files.metadata.read under “Permissions” in the Dropbox App Console, then disconnect and connect again.':'Ausgaben mit Apple Pay können noch nicht gelesen werden: Schalte files.metadata.read unter „Permissions“ in der Dropbox App Console ein, trenne dann Dropbox und verbinde es neu.',
 // ---- the first tour and the evening check-in
 'Tour':'Tour','Skip':'Überspringen','Back':'Zurück','Next':'Weiter','Got it':'Alles klar',
 'Tap the card to turn it over':'Antippen zum Umdrehen','The back shows your last purchases and how much you can spend a day.':'Hinten stehen deine letzten Ausgaben und wie viel du am Tag ausgeben kannst.',

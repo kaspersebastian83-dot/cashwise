@@ -2,7 +2,7 @@
 
 A personal budget tracker. Give each category a monthly budget, log each purchase, and the amount is subtracted from what is left in that category.
 
-The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `plan.js` works out recurring costs and the daily pace, `moves.js` works out money moved between envelopes and savings goals, `carry.js` works out what is left at the end of a month and where it goes, `cash.js` draws typed amounts and what is left in each envelope as euro notes and coins, also while that money stands behind the purchase window, `review.js` adds up the month in review and its account statement, `invest.js` works out the investing plan and what money could become, `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open at once and without internet.
+The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `plan.js` works out recurring costs and the daily pace, `moves.js` works out money moved between envelopes and savings goals, `carry.js` works out what is left at the end of a month and where it goes, `cash.js` draws typed amounts and what is left in each envelope as euro notes and coins, also while that money stands behind the purchase window, `review.js` adds up the month in review and its account statement, `invest.js` works out the investing plan and what money could become, `wallet.js` reads what Apple Pay brought and works out learned envelopes and favourites, `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open at once and without internet.
 
 The rolling amounts use [NumberFlow](https://github.com/barvian/number-flow) 0.6.2 (MIT). It is pasted in minified, in the first `<script>` of the page, so the app needs nothing else to load. To update it, bundle `import NumberFlow from 'number-flow'` with esbuild (`--bundle --minify --format=iife`) and replace that script.
 
@@ -27,7 +27,7 @@ Three cards lie side by side at the top, and the page below belongs to the one i
 
 **On the web:** https://kaspersebastian83-dot.github.io/cashwise/. GitHub Pages publishes `main`, so a merge updates the site. The budget is saved in the browser. After connecting Dropbox, every device shows the same one.
 
-**In Claude:** the same `index.html` also runs as a private Claude artifact and then saves in the artifact's own database, without `sync.js` and without Dropbox. The two do not share entries. A push does not update the artifact; it has to be republished, with `plan.js`, `moves.js`, `carry.js`, `invest.js`, `cash.js`, `review.js`, `lang.js` and `fonts/courier-prime.woff2` next to `index.html`.
+**In Claude:** the same `index.html` also runs as a private Claude artifact and then saves in the artifact's own database, without `sync.js` and without Dropbox. The two do not share entries. A push does not update the artifact; it has to be republished, with `plan.js`, `moves.js`, `carry.js`, `invest.js`, `cash.js`, `review.js`, `wallet.js`, `lang.js` and `fonts/courier-prime.woff2` next to `index.html`.
 
 ## Dropbox sync
 
@@ -39,6 +39,17 @@ It works like the sync in [The Stacks](https://github.com/kaspersebastian83-dot/
 - **Unknown files:** a file the app cannot read is never overwritten.
 
 - **Backup:** "Backup" at the foot of the page saves the same file by hand, restores one, and saves the purchases as a CSV table. Restoring merges like a sync: it brings back what is missing and never overwrites a later change.
+
+## Purchases from Apple Pay
+
+An iPhone automation (Shortcuts, "Transaction") writes one small text file per payment into the app's Dropbox folder, next to `cashwise-budget.json`: the amount on the first line, the shop on the second. The file name only has to differ from payment to payment. The shortcut saves through the Dropbox app, so it holds no key.
+
+- **Taking it in:** after each sync `takePaid()` in `sync.js` reads the small files that are not `.json`. Each becomes a tap, `settings['tap:pay-<file id>']`, and the file is deleted once the budget in Dropbox has it. This needs `files.metadata.read`; without it the budget still syncs, and the Dropbox window says what is missing.
+- **Its envelope:** a shop that was sorted before goes where its last purchase went, under the name it was given. Digits in the shop's name are ignored, so two branches are one shop. Any other tap waits under "Paid with Apple Pay" and takes nothing out of an envelope.
+- **Never twice:** the purchase takes the tap's id, and a tap's `t` is the time of the payment, so whatever was decided about it is later and wins on every device. A tap with the same amount and shop as another one within five minutes, or the same amount as a purchase typed in for that day, is never sorted by itself but asks. Typing in what the phone already brought asks too.
+- **Left open:** a missing amount or another currency has to be typed in. Payments online or with the plastic card do not run the automation.
+
+**Favourites** are purchases typed in three times for the same amount within 90 days, and those marked with the star in the edit window. A tap logs one. The star also takes one away for good.
 
 ## Tests
 
@@ -59,13 +70,15 @@ The English texts stay in the code. `lang.js` holds the German for each one, key
 | In the browser and Dropbox | In Claude, under `data/users/<id>` | Contents |
 | --- | --- | --- |
 | `envelopes` | `lists/envelopes` | `name`, `budgets`, `order`, `tint`, for a savings goal `goal`, and `closed` once it is closed |
-| `purchases` | `lists/purchases` | `cat` (envelope id), `cents` (negative for a refund), `what`, `date`, `month`, `at` |
+| `purchases` | `lists/purchases` | `cat` (envelope id), `cents` (negative for a refund), `what`, `date`, `month`, `at`, and `shop` as Apple Pay named it |
 | `settings['recurring:<id>']` | `lists/recurring` | `what`, `terms`, `at` |
 | `settings['move:<id>']` | `lists/moves` | `from`, `to` (envelope ids), `cents`, `month`, `at` |
 | `settings['carry:<month>_<envelope id>']` | `lists/carry` | `cat`, `month`, `to`, `at`, and `cents` once the envelope is deleted |
 | `settings.main` | `settings` | `currency` |
 | `settings.income` | `income` | `months`: what comes in each month, from that month until a later one |
 | `settings.invest` | `invest` | `months`: what goes to the broker each month, from that month until a later one; `sent`: what was marked as sent for a month; `rate`, `years` and `waitFrom` |
+| `settings['tap:<id>']` | `lists/taps` | `paid` (the amount as the phone wrote it), `what`, `at`, `ask` once it must not be sorted by itself |
+| `settings['fav:<id>']` | `lists/favs` | `cat`, `what`, `cents`, `on`, `at` |
 | `settings['wait:<id>']` | `lists/waits` | `cat`, `cents`, `what`, `at`: a purchase that waits a day |
 
 - Amounts are whole cents.
