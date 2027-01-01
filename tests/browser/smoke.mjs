@@ -225,7 +225,10 @@ step('the monthly investing is ticked off once it is sent',async()=>{
   await page.click('#tundo');await settle(page);
   assert.match(await page.locator('#inv').innerText(),/400\s€\s+to invest in February/);
   // The plan: a new amount counts from the month on screen
-  await page.click('#iopen');assert.match(await page.textContent('#nsum'),/Invested so far400\s€In a row1 monthCould be worth in 20 years1\.060\s€/);
+  await page.click('#iopen');assert.match(await page.textContent('#nsum'),/Invested so far400\s€In a row1 month/);
+  // The years ahead: 400 to start with and 400 a month, at 5% a year
+  assert.match(await page.textContent('#nworth'),/About 163\.\d{3}\s€ in 20 years/);assert.match(await page.textContent('#nkey'),/Growth 6\d\.\d{3}\s€Paid in 96\.400\s€/);assert.equal(await page.textContent('#nend'),'2047');
+  await page.fill('#nyears','10');assert.match(await page.textContent('#nworth'),/in 10 years/);assert.equal(await page.textContent('#nend'),'2037');await page.fill('#nyears','20');
   await page.fill('#nbase','500');await page.fill('#nrate','abc');await page.click('#ngo');assert.equal(await page.isVisible('#nerr'),true);
   await page.fill('#nrate','6,5');await page.click('#ngo');await settle(page);
   const plan=(await stored(page)).settings.invest;

@@ -128,4 +128,7 @@ window.CASHWISE_DE={
 'That is {} a year. Invested instead, about {} in {} years.':'Das sind {} im Jahr. Investiert wären das etwa {} in {} Jahren.','{} stops, and {} more goes to investing every month':'{} endet, und jeden Monat werden {} mehr investiert',
 'Invest half of the rise: {} more every month':'Die Hälfte vom Plus investieren: jeden Monat {} mehr','{} more goes to investing every month':'Jeden Monat werden {} mehr investiert',
 'Days without a purchase':'Tage ohne Ausgabe','{} of {}':'{} von {}','{} of {} days without a purchase.':'{} von {} Tagen ohne Ausgabe.',
+// ---- the years ahead
+'About {} in {} years':'Etwa {} in {} Jahren','Growth {}':'Wachstum {}','Paid in {}':'Eingezahlt {}',
+'About {} in {} years: {} paid in and {} growth, at {}% a year with {} a month':'Etwa {} in {} Jahren: {} eingezahlt und {} Wachstum, bei {} % pro Jahr mit {} im Monat',
 };

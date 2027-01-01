@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {futureEach,waitFrom,ready,step,share,DAY,INVEST,future,rough,rateOf,yearsOf,baseIn,extraIn,monthOf,total,streak,setBase,mark} from '../invest.js';
+import {extraAvg,project,futureEach,waitFrom,ready,step,share,DAY,INVEST,future,rough,rateOf,yearsOf,baseIn,extraIn,monthOf,total,streak,setBase,mark} from '../invest.js';
 
 test('an amount grows by the rate every year',()=>{
   assert.equal(future(6000,5,20),15920);
@@ -54,4 +54,16 @@ test('a budget is lowered by half of what was left, in whole fives',()=>{
 });
 test('half of a rise goes to investing, in whole units',()=>{
   assert.equal(share(20000),10000);assert.equal(share(15050),7500);assert.equal(share(-500)<=0,true);assert.equal(share(150),0);
+});
+
+test('the years ahead add the monthly amount and let it grow',()=>{
+  assert.deepEqual(project(10000,0,5,2),[{paid:10000,worth:10000},{paid:10000,worth:10500},{paid:10000,worth:11025}]);
+  assert.equal(project(6000,0,5,20)[20].worth,future(6000,5,20),'a single amount agrees with the purchase window');
+  const p=project(0,10000,5,1);assert.equal(p[1].paid,120000);assert.ok(p[1].worth>120000&&p[1].worth<126000);
+  const long=project(40000,40000,5,20)[20];assert.equal(long.paid,9640000);assert.ok(long.worth>long.paid*1.5);
+  assert.equal(project(0,0).length,21);
+});
+test('what goes in on top is averaged over the months that were sent',()=>{
+  assert.equal(extraAvg({months:{'2027-01':40000},sent:{'2027-01':40000,'2027-02':46000}}),3000);
+  assert.equal(extraAvg({months:{'2027-01':40000},sent:{'2027-01':30000}}),0);assert.equal(extraAvg({}),0);
 });

@@ -79,6 +79,7 @@ The app moves no money and knows no broker. It holds a plan and counts what was 
 - A purchase that is not made can be invested instead: a move from its envelope to `invest`, with `what` when a description was typed. Such a move can only be deleted.
 - From the amount in `waitFrom` (100 unless changed) the purchase window offers to wait a day. A waiting purchase takes nothing out of its envelope. It is then bought, invested instead or dropped.
 - After a month with money left, the leftover window offers to lower that budget by half of what was left, in whole fives, and to raise the monthly amount by the same. Stopping a recurring cost with "Invest it instead" does the same with its monthly part, and a rise in income offers half of the rise.
+- The Investing window draws the years ahead: what is paid in and what it could grow to, from what was invested so far, the monthly amount and the average of what went in on top. It uses the same `rate` and `years`, and follows what is typed before it is saved.
 - The purchase window says what the typed amount could become: it grows by `rate` percent a year for `years` years (5 and 20 unless changed). That is an assumption, and the app says so.
 
 ## Daily pace

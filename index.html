@@ -159,9 +159,12 @@ form:has(.err:not([hidden])) .sum{display:none}
 .rule{overflow:hidden;width:round(down,100%,1ch);height:19px;white-space:nowrap;color:#1d1d2499}.rule::before{content:"------------------------------------------------------------------------------------------"}.rule.two::before{content:"=========================================================================================="}
 .env3{display:grid;grid-template-columns:minmax(0,1fr) 9.5ch 9.5ch;column-gap:1ch}.env3>*{overflow-wrap:anywhere}.env3>:nth-child(n+2){text-align:right;overflow-wrap:normal}
 #rrows li{margin-bottom:10px}#rrows .plot{display:flex;justify-content:space-between;gap:1ch}#rrows .plot span{white-space:pre}
-.plot i{font-style:normal;display:block;line-height:13px}.was{color:#6b6b72}
+.plot i{font-style:normal;display:block;line-height:13px}.plot .was{color:#6b6b72}
 .post{display:grid;grid-template-columns:6ch minmax(0,1fr) auto;column-gap:1ch}.post>*{overflow-wrap:anywhere}.post>:last-child{white-space:nowrap}
 .paper .red{color:var(--over)}#rposts small{display:block;font-size:inherit;color:#5f5f66}#rposts .gap{margin-top:19px}
+/* The graph in the Investing window */
+#nfig{margin:12px 0 0}#nplot{display:block;width:100%;height:120px;overflow:visible}#nfig .axis{display:flex;justify-content:space-between;margin:4px 0 0;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}#nfig .key{margin:8px 0 0;font-variant-numeric:tabular-nums}#nworth{margin:0 0 8px}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin:36px 0 0;font-size:13px;color:var(--soft)}.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;background:var(--ink)}.key span+span::before{background:#b4b4ae}
 @media(hover:hover){.pill button:hover,button.pill:hover,.buy:hover{background:var(--fill)}.main:hover{background-position:80% 75%}.ghost:hover,.edit:hover{color:var(--ink)}}
 @media(max-width:520px){nav{grid-template-columns:auto 1fr}nav .pill:first-child{grid-column:1}}
 /* On a phone the envelopes belong on the first screen: the other actions and the figures wait behind More */
@@ -293,7 +296,9 @@ form:has(.err:not([hidden])) .sum{display:none}
   <div class="head"><h2 id="nt">Investing</h2><button type="button" class="ghost" data-x>Cancel</button></div>
   <div class="two"><label>Every month<input class="big" id="nbase" inputmode="decimal" autocomplete="off" placeholder="0.00"></label><label>Think twice from<input class="big" id="nwait" inputmode="decimal" autocomplete="off"></label></div>
   <div class="two"><label>Growth a year, in %<input id="nrate" inputmode="decimal" autocomplete="off"></label><label>Years ahead<input id="nyears" inputmode="numeric" autocomplete="off"></label></div>
-  <dl class="sum" id="nsum"></dl><p class="hint" id="nhint"></p>
+  <dl class="sum" id="nsum"></dl>
+  <figure id="nfig" hidden><p id="nworth"></p><svg id="nplot" viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true"><path id="nall"/><path id="npaid"/></svg><p class="axis"><span>Today</span><span id="nmid"></span><span id="nend"></span></p><p class="key" id="nkey"></p></figure>
+  <p class="hint" id="nhint"></p>
   <p class="err" id="nerr" role="alert" hidden></p>
   <div class="foot"><button class="main" id="ngo"><span>Save</span></button><button type="button" class="ghost" id="nnot">Not sent yet</button></div>
 </form></dialog>
@@ -967,8 +972,18 @@ function openInv(){
   fail('nerr');invSum();$('dinv').showModal();if(!b)$('nbase').focus()}
 function invSum(){
   const all=iv.total(invPlan),n=iv.streak(invPlan,month),m=invNow(),y=iv.yearsOf(invPlan),row=(t,v)=>{const d=el('div');d.append(el('dt','',t),el('dd','',v));return d};
-  $('nsum').replaceChildren(...[all&&row(T('Invested so far'),money(all,true)),n&&row(T('In a row'),n===1?T('1 month'):T`${n} months`),m.extra&&row(T`On top in ${long(month)}`,money(m.extra,true)),all&&row(T`Could be worth in ${y} years`,money(iv.rough(iv.future(all,iv.rateOf(invPlan),y)),true))].filter(Boolean));
+  $('nsum').replaceChildren(...[all&&row(T('Invested so far'),money(all,true)),n&&row(T('In a row'),n===1?T('1 month'):T`${n} months`),m.extra&&row(T`On top in ${long(month)}`,money(m.extra,true))].filter(Boolean));
   $('nsum').hidden=!$('nsum').children.length;$('nnot').hidden=!m.sent;
+  // The years ahead as a picture, from what is typed: what is paid in, and what it could grow to on top
+  const typed=$('nbase').value.trim(),per=(typed?parse(typed)||0:0)+iv.extraAvg(invPlan),r=Number($('nrate').value.trim().replace(',','.')),yy=Number($('nyears').value.trim());
+  const rate=r>0&&r<=30?r:iv.rateOf(invPlan),years=Number.isInteger(yy)&&yy>0&&yy<=60?yy:y,pts=iv.project(all,per,rate,years),end=pts[years],top=Math.max(1,end.worth);
+  $('nfig').hidden=!(all||per);
+  const area=k=>'M0 120'+pts.map((p,i)=>`L${(i/years*320).toFixed(1)} ${(120-p[k]/top*116).toFixed(1)}`).join('')+'L320 120Z';
+  $('nall').setAttribute('d',area('worth'));$('npaid').setAttribute('d',area('paid'));$('nall').setAttribute('fill','#161615');$('npaid').setAttribute('fill','#b4b4ae');
+  const year=+today().slice(0,4);$('nmid').textContent=year+Math.round(years/2);$('nend').textContent=year+years;
+  $('nworth').textContent=T`About ${money(iv.rough(end.worth),true)} in ${years} years`;
+  $('nkey').replaceChildren(el('span','',T`Growth ${money(iv.rough(end.worth-end.paid),true)}`),el('span','',T`Paid in ${money(iv.rough(end.paid),true)}`));
+  $('nfig').setAttribute('aria-label',T`About ${money(iv.rough(end.worth),true)} in ${years} years: ${money(iv.rough(end.paid),true)} paid in and ${money(iv.rough(end.worth-end.paid),true)} growth, at ${dec(rate)}% a year with ${money(per,true)} a month`);
   $('nhint').textContent=T`What you send to your broker each month, from ${monName(month)}. It is planned before your budgets, and what you invest on top is counted here. From the second amount on, a purchase offers to wait a day. The growth is an assumption, not a promise.`}
 $('finv').onsubmit=async e=>{
   e.preventDefault();
@@ -980,6 +995,7 @@ $('finv').onsubmit=async e=>{
   if(await save($('ngo'),'nerr',()=>putInvest({...iv.setBase(invPlan,month,cents),rate,years,waitFrom})))$('dinv').close()};
 $('nnot').onclick=async()=>{const was=invPlan,at=month,sent=iv.sentIn(was,at);if(await save($('nnot'),'nerr',()=>putInvest(iv.mark(was,at,0)))){$('dinv').close();toast(T`${long(at)} is not marked as sent any more`,()=>putInvest(iv.mark(invPlan,at,sent)))}};
 $('iopen').onclick=$('newinv').onclick=()=>openInv();
+for(const i of['nbase','nrate','nyears'])$(i).addEventListener('input',()=>{fail('nerr');invSum()});
 
 // ---- purchases that wait: after a day they are decided, and the best answer comes first
 let wait=null;
