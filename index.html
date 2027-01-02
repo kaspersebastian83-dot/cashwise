@@ -1485,10 +1485,11 @@ $('ivgo').onclick=$('ivgo2').onclick=async()=>{
   if(wet){$('gyear').value=0;tree.hold(true)}
   // Undo takes back this month's tick only, so a change made to the plan in between stays
   try{await putInvest(iv.mark(was,when,m.due));toast(T`${money(m.open,true)} marked as sent`,()=>putInvest(iv.mark(invPlan,when,m.sent)));if(wet)await pour()}catch(e){toast(why(e))}finally{if(wet)tree.hold(false)}};
-// Coins slide out of the black card and fall into the soil. If the pot is out of sight, they have nowhere to fall
+// Coins slide out of the black card and fall into the soil. The page moves along if the pot or the card is out of sight
 async function pour(cents){
   const c=$('card').getBoundingClientRect(),p=$('plant').firstChild.getBoundingClientRect(),soil=p.top+p.height*garden.SOIL/garden.HIGH;
-  if(at!==2||soil>innerHeight-20||soil<c.bottom+40)return;
+  if(at!==2||soil<c.bottom+40)return;
+  const low=soil-(innerHeight-90),by=low>0?Math.min(low,c.bottom-20):c.bottom<60?c.bottom-60:0;if(by&&!calmly())scrollBy({top:by,behavior:'smooth'});
   const box=el('div','drop');box.style.cssText=`left:${p.left+scrollX}px;top:${c.bottom+scrollY}px;width:${p.width}px;height:${soil+4-c.bottom}px`;document.body.append(box);
   // A stock in euros falls as its own notes and coins
   try{await(cents&&cash&&cur==='EUR'?garden.plant(box,soil-c.bottom,cash.drawings(cents,9)):garden.water(box,soil-c.bottom))}finally{box.remove()}}

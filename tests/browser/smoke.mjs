@@ -881,10 +881,11 @@ step('another file is refused, and the statement window fits small phones in Ger
 const invCard=async page=>{await page.click('#deck button.inv');await settle(page)};
 const stocksOf=async page=>Object.entries((await stored(page)).settings).filter(([k,v])=>k.startsWith('move:')&&v.to==='stock'&&!v.gone).map(([,v])=>v);
 step('a stock bought now and then counts as invested, falls into the pot, and leaves the plan alone',async()=>{
-  const page=await open(phone);await page.setViewportSize({width:390,height:800});await settle(page);await invCard(page);
+  const page=await open(phone);await settle(page);await invCard(page);
   await page.click('#newstock');assert.equal(await page.evaluate(()=>document.activeElement.id),'yamt');
   await page.fill('#yamt','325,50');await page.fill('#ywhat','Muster AG');assert.match(await page.textContent('#yfut'),/about 864\s€ in 20 years/);
   await page.click('#ygo');await page.waitForSelector('.drop svg');assert.equal(await page.locator('.drop i').count(),5,'its notes and its coin');
+  await page.waitForFunction(()=>{const r=document.querySelector('#plant').getBoundingClientRect();return r.top+r.height*.78<innerHeight-40});
   await page.waitForFunction(()=>!document.querySelector('.drop'));await settle(page);
   assert.match(await page.textContent('#gworth'),/725,50/);assert.match(await page.textContent('#sub3'),/400\s€ to send in February/);
   assert.match(await page.textContent('#facts'),/Stocks bought in February325,50/);assert.match(await page.textContent('#moved'),/On top of the plan\s*Muster AG bought on 14\/02325,50/);
