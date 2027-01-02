@@ -284,6 +284,40 @@ step('the monthly investing is ticked off once it is sent',async()=>{
   const after=(await stored(page)).settings.invest;assert.equal(after.months['2027-02'],0);assert.deepEqual(after.sent,{'2027-01':40000});
   await page.context().close()});
 
+// How high the tree stands on the canvas, in rows from the bottom
+const grown=page=>page.evaluate(()=>{const c=document.querySelector('#plant canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;for(let i=3;i<d.length;i+=4)if(d[i]>60)return c.height-(i/4/c.width|0);return 0});
+step('the black card starts with a seed, and the tree grows with what is paid in',async()=>{
+  const data=sample();delete data.settings.invest;
+  const page=await open(phone,{data,lang:'de'});await settle(page);await page.click('#deck .inv');await settle(page);
+  const b=page.locator('#newinv');assert.equal(await b.innerText(),'Monatsbetrag festlegen');assert.equal(await b.getAttribute('class'),'main');
+  assert.equal(await page.isVisible('#ivgo2'),false);assert.equal(await page.isVisible('#gfig'),false);assert.equal(await page.textContent('#gworth'),'Pflanz deinen Geldbaum');const seed=await grown(page);
+  // The seed itself opens the plan, and the shoot comes up once the window is closed
+  await page.click('#plant');assert.equal(await page.evaluate(()=>document.activeElement.id),'nbase');
+  await page.fill('#nbase','400');await page.click('#ngo');await settle(page);await settle(page);
+  assert.equal(await page.textContent('#gworth'),'Der erste Trieb ist da');const shoot=await grown(page);assert.notEqual(shoot,seed);
+  // With a plan the sending comes first, and the plan is the quiet button next to it
+  assert.equal(await page.locator('#ivgo2').innerText(),'Überwiesen');
+  assert.equal(await b.innerText(),'Investitionsplan');assert.equal(await b.getAttribute('class'),'ghost');
+  await page.click('#ivgo2');await page.waitForFunction(()=>!document.querySelector('.drop'));await settle(page);await settle(page);
+  assert.match(await page.textContent('#gworth'),/Heute: 400\s€/);const one=await grown(page);assert.ok(one>shoot+30,shoot+' '+one);
+  await page.fill('#gyear','30');await settle(page);
+  assert.match(await page.textContent('#gworth'),/Etwa 32\d\.\d{3}\s€ in 30 Jahren/);assert.ok(await grown(page)>one*2);
+  assert.match(await page.textContent('#gkey'),/Wachstum 18\d\.\d{3}\s€Eingezahlt 144\.400\s€/);
+  await page.context().close()});
+
+step('a tree without motion is simply there',async()=>{
+  const page=await open({...phone,reducedMotion:'reduce'});await settle(page);await page.click('#deck .inv');
+  const was=await grown(page);await page.click('#ivgo2');await page.waitForTimeout(100);assert.equal(await page.locator('.drop').count(),0);assert.ok(await grown(page)>was);
+  await page.context().close()});
+
+step('a savings goal is a jar that fills with coins',async()=>{
+  const page=await open(phone);await settle(page);await page.click('#deck .save');const coins=()=>page.locator('#jars .heap>g').count();
+  const few=await coins();assert.ok(few>0&&few<20,'a little is in it: '+few);
+  await page.locator('#jars .tap').click();await page.fill('#vamt','100');await page.click('#vgo');await settle(page);await settle(page);
+  const more=await coins();assert.ok(more>few,few+' '+more);
+  await page.click('#tundo');await settle(page);await settle(page);assert.equal(await coins(),few);
+  await page.context().close()});
+
 step('money left over at the end of a month can go to investing',async()=>{
   const page=await open(phone);await settle(page);
   assert.equal(await page.isVisible('#inv'),false,'the leftover is decided first');
@@ -455,7 +489,7 @@ step('a swipe changes between the cards for spending, savings and investing',asy
   assert.match(await page.textContent('#vt'),/Put into Holiday in Portugal/);await page.click('#dmove [data-x]');await page.waitForTimeout(450);
   await swipe(-160);assert.equal(await kind(),'inv');
   assert.match(await page.locator('.slide.inv .say').innerText(),/invested\s+400\s€ to send in February/);
-  assert.match(await page.textContent('#gworth'),/About 163\.\d{3}\s€ in 20 years/);assert.equal(await page.isVisible('#envs'),false);
+  assert.match(await page.textContent('#gworth'),/Today: 400\s€/);await page.fill('#gyear','20');assert.match(await page.textContent('#gworth'),/About 163\.\d{3}\s€ in 20 years/);assert.equal(await page.isVisible('#envs'),false);
   await page.click('#ivgo2');await settle(page);assert.match(await page.textContent('#sub3'),/2 months in a row/);assert.equal(await page.isVisible('#ivgo2'),false);
   await swipe(-160);assert.equal(await kind(),'inv','and nothing after the last');
   // A turned card is put away face up, and the small cards under it lead there too
@@ -648,7 +682,9 @@ step('the check-in opens by itself once an evening and lists what was logged tod
   assert.equal(await page.locator('#chlist .buy').count(),2);assert.match(await page.textContent('#chsum'),/27,65/);
   await page.click('#tundo');await settle(page);assert.equal(await page.locator('#chlist .buy').count(),1);
   await page.click('#chlist .buy');assert.equal(await page.inputValue('#bamt'),'23,15');await page.click('#dbuy [data-x]');await page.waitForSelector('#dcheck[open]');
-  await page.click('#chok');assert.match(await page.textContent('#ttext'),/Done for today/);assert.equal(await page.isVisible('#toast'),true);
+  await page.click('#chok');assert.match(await page.textContent('#ttext'),/Done for today/);
+  // The note leaves the closed window with its close event, which comes a moment after the click
+  await page.waitForSelector('#toast',{state:'visible',timeout:5000});
   await back(page);assert.equal(await page.isVisible('#dcheck'),false,'not twice an evening');
   await page.clock.setSystemTime(new Date('2027-02-15T20:30:00+01:00'));await back(page);assert.equal(await page.isVisible('#dcheck'),true);
   assert.match(await page.textContent('#chlist'),/Nothing logged today yet/);

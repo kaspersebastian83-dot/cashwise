@@ -138,7 +138,10 @@ window.CASHWISE_DE={
 ', only {} a day':', nur {} am Tag',' saved':' gespart','Saved':'Gespart','for {}':'für {}','for {} goals':'für {} Sparziele','No savings goal yet':'Noch kein Sparziel','From {}':'Aus {}','To {}':'An {}',
 'Nothing put aside in {} yet.':'Im {} noch nichts zurückgelegt.','put aside in {}':'im {} zurückgelegt','Put aside in {}':'Im {} zurückgelegt','still to save':'noch zu sparen','Still to save':'Noch zu sparen',
 ' invested':' investiert','{} to send in {}':'{} im {} zu überweisen','{} months in a row':'{} Monate in Folge','{} is sent':'{} ist überwiesen','so far':'bis jetzt','No plan yet':'Noch kein Plan','Nothing sent yet.':'Noch nichts überwiesen.','possible in {} years':'möglich in {} Jahren',
-'Mark as sent':'Überwiesen','Put the statement away':'Auszug einziehen','Investing plan':'Investitionsplan','Set what you invest each month, and see here what it could grow to.':'Leg fest, was du jeden Monat investierst, und sieh hier, was daraus werden kann.',
+'Mark as sent':'Überwiesen','Put the statement away':'Auszug einziehen','Investing plan':'Investitionsplan','Set monthly amount':'Monatsbetrag festlegen',
+'Plant your money tree':'Pflanz deinen Geldbaum','The first shoot is up':'Der erste Trieb ist da','Today: {}':'Heute: {}',
+'Tap the seed and choose what you invest each month. Then drag through the years and see what it could grow to.':'Tippe auf den Samen und leg fest, was du jeden Monat investierst. Dann zieh durch die Jahre und sieh, was daraus werden kann.',
+'Drag to let the years go by. The trunk is what you paid in, the leaves are what it could earn.':'Zieh, um die Jahre vergehen zu lassen. Der Stamm ist, was du eingezahlt hast, die Blätter sind, was es bringen könnte.',
 'With {} a month and {}% growth a year. That is an assumption, not a promise.':'Mit {} im Monat und {} % Wachstum pro Jahr. Das ist eine Annahme, kein Versprechen.',
 // ---- Apple Pay and favourites
 'Favourites':'Favoriten','Paid with Apple Pay':'Mit Apple Pay bezahlt','choose an envelope':'Umschlag wählen','amount missing':'Betrag fehlt','already logged?':'schon eingetragen?','Already logged':'Schon eingetragen','Unknown shop':'Unbekannter Laden',
