@@ -59,6 +59,10 @@ export function twin(buys,taps,tap,cents,cur){
 export const brought=(buys,taps,date,cents,cur)=>buys.find(b=>b.cents===cents&&(fromPay(b)?b.date===date:fromBank(b)&&booked(b,date)))||
   taps.find(o=>dayOf(o.at)===date&&amountOf(o.paid,cur)===cents)||null;
 
+// The same for a purchase that waited: what came in by itself from the day it was put off on
+export const since=(buys,taps,day,cents,cur)=>buys.find(b=>b.cents===cents&&(fromPay(b)||fromBank(b))&&b.date>=day)||
+  taps.find(o=>dayOf(o.at)>=day&&amountOf(o.paid,cur)===cents)||null;
+
 // ---- favourites: bought with one tap
 const norm=t=>t.trim().toLowerCase(),OFTEN=3,DAYS=90;
 export const favKey=(cat,what)=>cat+'|'+norm(what);

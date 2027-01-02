@@ -180,10 +180,6 @@ export function sortOut(files,{buys,taps,costs,done,cur,from,usable,stocks=[]}){
     else if(decided.has(l.id))count.here++;
     else if(l.cur!==cur)count.foreign++;
     else open.push({line:l,cents:-l.cents})}
-  // Paid and given back in full before it was ever taken in: nothing to log
-  for(const r of[...open])if(r.cents<0){
-    const b=open.find(b=>b.cents===-r.cents&&b.line.date<=r.line.date&&r.line.shop&&shopKey(b.line.shop)===shopKey(r.line.shop));
-    if(b){count.back+=2;open.splice(open.indexOf(r),1);open.splice(open.indexOf(b),1)}}
   // The surest pairs first, so that a purchase with the right name is not taken by another line with the same amount
   const pair=(list,ok)=>{for(const r of open){
     if(r.match)continue;
@@ -195,6 +191,13 @@ export function sortOut(files,{buys,taps,costs,done,cur,from,usable,stocks=[]}){
   // What an earlier file brought is only the same if its day is, too: another export of the bank may word a line differently
   const fits=(r,x)=>x.cents===r.cents&&(x.id.startsWith(BANK)?x.date===r.line.date&&about(r,x):near(x.date,r.line.date));
   const all=[...was,...waiting];
+  // Paid and given back in full before it was ever taken in: nothing to log. A payment that is here already, typed in
+  // or from the phone, stays, and so does its refund, which belongs in the same envelope
+  for(const r of[...open])if(r.cents<0){
+    const b=open.find(b=>b.cents===-r.cents&&!b.refunded&&b.line.date<=r.line.date&&r.line.shop&&shopKey(b.line.shop)===shopKey(r.line.shop));
+    if(!b)continue;
+    if(all.some(x=>!used.has(x.id)&&fits(b,x))){b.refunded=true;r.of=b}
+    else{count.back+=2;open.splice(open.indexOf(r),1);open.splice(open.indexOf(b),1)}}
   pair(all,(r,x)=>fits(r,x)&&about(r,x));
   // A stock that was noted under Investing is no spending. Under its own name that needs no question
   const bought=stocks.map(s=>({...s,type:'stock'}));
@@ -212,12 +215,13 @@ export function sortOut(files,{buys,taps,costs,done,cur,from,usable,stocks=[]}){
   pair(bought,fits);
   // A payment whose amount the phone did not get: the bank knows it
   pair(waiting.filter(t=>t.cents===null),(r,x)=>r.cents>0&&near(x.date,r.line.date)&&about(r,x));
-  for(const{line,cents,match:m}of open){
-    const to=envelopeOf(buys,line.shop,id=>usable(id,line.date.slice(0,7)));
+  for(const{line,cents,match:m,of}of open){
+    const can=id=>usable(id,line.date.slice(0,7)),paid=of?.match?.cat;
+    const to=(paid&&can(paid)?{cat:paid,what:line.shop}:null)||envelopeOf(buys,line.shop,can);
     if(m?.type==='tap'){const k=envelopeOf(buys,m.what,id=>usable(id,m.date.slice(0,7)))||to;rows.push({line,cents,tap:m,date:m.date,cat:k?.cat||'',what:k?.what||m.what||line.shop});continue}
     if(m&&(m.type==='cost'?m.sure:about({line},m))&&!m.id.startsWith(BANK)){count.here++;known.push({id:line.id,as:m.id,what:line.shop});continue}
     // Money that comes in is a refund only from a shop that is known
-    if(cents<0&&!m&&!to){count.income++;continue}
+    if(cents<0&&!m&&!to&&!of){count.income++;continue}
     const before=!m&&!to&&line.shop&&!AGENT.test(line.shop)&&done.some(d=>!d.as&&d.what&&shopKey(d.what)===shopKey(line.shop));
     rows.push({line,cents,date:line.date,cat:to?.cat||'',what:to?.what||line.shop,out:!!m||before,why:m?m.type:before?'before':'',match:m||null})}
   return{rows,known,count}}

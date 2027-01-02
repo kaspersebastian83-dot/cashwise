@@ -747,6 +747,19 @@ step('the evening check-in lists payments without an envelope and comes back onc
   assert.equal(await page.locator('#chin .buy').count(),0);assert.match(await page.textContent('#chlist'),/Kiosk/);
   await page.context().close()});
 
+step('a purchase that waited and was paid by phone meanwhile is not counted twice unnoticed',async()=>{
+  const data=sample();data.settings['wait:w1']={cat:'clothes',cents:12000,what:'Coat',at:Date.parse('2027-02-12T10:00:00Z'),t:1};
+  data.purchases['pay-1']={cat:'clothes',cents:12000,what:'Mantelhaus',shop:'Mantelhaus',date:'2027-02-13',month:'2027-02',at:2,t:1};
+  const page=await open(phone,{data}),n=async()=>Object.values((await stored(page)).purchases).filter(p=>p.cents===12000&&!p.gone).length;
+  await page.locator('#waits .buy').click();await page.click('#wbuy');assert.match(await page.textContent('#werr'),/Mantelhaus came in by itself on 13/);assert.equal(await n(),1);
+  await page.click('#wbuy');await settle(page);assert.equal(await n(),2);await page.context().close()});
+
+step('a purchase typed in twice is not shown as a favourite yet',async()=>{
+  const data=sample();for(const d of['11','12'])data.purchases['c'+d]={cat:'eating',cents:350,what:'Coffee',date:'2027-02-'+d,month:'2027-02',at:+d,t:1};
+  const page=await open(phone,{data});await page.locator('#buys .buy',{hasText:'Coffee'}).first().click();assert.equal(await page.getAttribute('#bfav','aria-pressed'),'false');
+  await page.click('#bfav');await page.click('#dbuy [data-x]');await settle(page);assert.match(await page.locator('#favs button').first().textContent(),/Coffee/);
+  await page.context().close()});
+
 step('a favourite is logged with one tap, and can be taken away',async()=>{
   const data=sample();for(const d of['10','11','12'])data.purchases['c'+d]={cat:'eating',cents:350,what:'Coffee',date:'2027-02-'+d,month:'2027-02',at:+d,t:1};
   const page=await open(phone,{data});await settle(page);
@@ -812,6 +825,14 @@ step('the check-in opens by itself once an evening and lists what was logged tod
   await page.click('#prev');await page.click('#more');await page.click('#check');assert.equal(await page.isVisible('#dcheck'),true);assert.match(await page.textContent('#mon'),/February/);
   await page.context().close()});
 
+step('a look at the check-in in the morning does not take the place of the evening one',async()=>{
+  const page=await open(phone,{evening:true,now:'2027-02-14T09:00:00+01:00'});await settle(page);await page.click('#more');await page.click('#check');await page.click('#chok');
+  await page.clock.setSystemTime(new Date('2027-02-14T20:30:00+01:00'));await back(page);assert.equal(await page.isVisible('#dcheck'),true);
+  // Left open overnight and closed at breakfast
+  await page.clock.setSystemTime(new Date('2027-02-15T08:00:00+01:00'));await back(page);await page.click('#dcheck [data-x]');await settle(page);
+  await page.clock.setSystemTime(new Date('2027-02-15T20:30:00+01:00'));await back(page);assert.equal(await page.isVisible('#dcheck'),true);
+  await page.context().close()});
+
 step('a purchase opened by its address is not covered by the check-in',async()=>{
   const page=await open(phone,{hash:'#purchase',evening:true,now:'2027-02-14T21:00:00+01:00'});await settle(page);
   assert.equal(await page.isVisible('#dbuy'),true);assert.equal(await page.isVisible('#dcheck'),false);
@@ -867,6 +888,15 @@ step('a purchase the bank brought stays away once it is deleted, and typing it i
   await page.locator('#buys .buy',{hasText:'Edeka Muster'}).click();await page.click('#bdel');await settle(page);
   await load(page,[['12.02.27','Edeka Muster','-18,45']]);assert.equal(await page.locator('#balist li').count(),0);assert.match(await page.textContent('#basay'),/Nothing new/);
   await page.context().close()});
+
+step('what the bank brought stays away when its envelope is deleted, and comes back with it',async()=>{
+  const page=await open(phone),row=[['12.02.27','Zoo Muster','-18,45']];await load(page,row);await page.locator('#balist select').selectOption('fun');await page.click('#bago');await settle(page);
+  await page.locator('#envs .env',{hasText:'Fun'}).locator('.edit:not(.move)').click();await page.click('#edel');await page.click('#edel');await settle(page);
+  const notes=async()=>Object.entries((await stored(page)).settings).filter(([id,r])=>id.startsWith('bank:')&&!r.gone).length;
+  assert.deepEqual([await fromBank(page),await notes()],[[],1]);
+  await page.click('#tundo');await settle(page);assert.deepEqual([await fromBank(page),await notes()],[[['Zoo Muster','fun',1845]],0]);
+  await page.locator('#envs .env',{hasText:'Fun'}).locator('.edit:not(.move)').click();await page.click('#edel');await page.click('#edel');await settle(page);
+  await load(page,row);assert.equal(await page.locator('#balist li').count(),0);await page.context().close()});
 
 step('another file is refused, and the statement window fits small phones in German',async()=>{
   for(const viewport of[{width:320,height:568},{width:390,height:664}]){
