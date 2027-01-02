@@ -132,7 +132,7 @@ window.CASHWISE_DE={
 'Your budgets and your investing then add up to {}, {} more than your income.':'Deine Budgets und dein Investieren ergeben dann zusammen {}, das sind {} mehr als dein Einkommen.',
 // ---- thinking twice
 'Wait a day':'Warten','Waiting':'Wartet','Buy it':'Kaufen','Drop it':'Verwerfen','Think twice from':'Nachdenken ab','Invest it instead':'Lieber investieren',
-'There is only {} in {} to invest.':'In {1} sind nur {0} zum Investieren.','{} from {} goes to investing instead':'{} aus {} werden stattdessen investiert','{} waits until tomorrow':'{} warten bis morgen',
+'There is only {} left in {}.':'In {1} sind nur noch {0}.','{} from {} saved for {} instead':'{} aus {} stattdessen gespart für {}','Not bought from {}':'Nicht gekauft aus {}','Not spent':'Nicht ausgegeben','Save it in':'Sparen für','instead of {}':'statt {}','{} from {} goes to investing instead':'{} aus {} werden stattdessen investiert','{} waits until tomorrow':'{} warten bis morgen',
 'ready to decide':'bereit zum Entscheiden','until tomorrow':'bis morgen','Waiting in {}':'Wartet in {}','Waiting since {}. Invested instead: about {} in {} years.':'Wartet seit {}. Investiert statt ausgegeben: etwa {} in {} Jahren.',
 'Its envelope is gone. Drop it, or log the purchase in another envelope.':'Der Umschlag ist weg. Verwirf sie, oder trage die Ausgabe in einem anderen Umschlag ein.','Not bought':'Nicht gekauft',
 'This went to investing instead of being spent. Deleting it puts the money back.':'Das wurde investiert statt ausgegeben. Löschen legt das Geld zurück.',

@@ -416,7 +416,9 @@ step('the purchase window says what the amount could become',async()=>{
 step('a purchase can go to investing instead, or wait a day',async()=>{
   const page=await open(phone);const first=page.locator('#envs .tap').first();
   await first.click();await page.fill('#bamt','60');assert.equal(await page.isVisible('#bskip'),false);
-  await page.click('#bfut');await page.click('#bskip');await settle(page);
+  await page.click('#bfut');await page.click('#bskip');
+  assert.match(await page.textContent('#bt'),/Not bought from Groceries/);assert.equal(await page.isVisible('#bgo'),false);assert.equal(await page.inputValue('#bamt'),'60');
+  await page.click('#binv');await settle(page);
   assert.match(await page.locator('#toast').innerText(),/60\s€ from Groceries goes to investing instead/);
   assert.match(await first.getAttribute('aria-label'),/118,43/);
   assert.match(await page.textContent('#moves'),/Groceries to Investing60,00/);
@@ -436,6 +438,55 @@ step('a purchase can go to investing instead, or wait a day',async()=>{
   await page.click('#wbuy');await settle(page);
   assert.equal(await page.isVisible('#held'),false);assert.match(await first.getAttribute('aria-label'),/1,57\s€ over/);
   const bought=Object.values((await stored(page)).purchases).find(b=>b.what==='Headphones');assert.equal(bought.date,'2027-02-15');assert.equal(bought.cents,12000);
+  await page.context().close()});
+
+const moved=async page=>Object.entries((await stored(page)).settings).filter(([k,v])=>k.startsWith('move:')&&k!=='move:m1'&&!v.gone).map(([k,v])=>v);
+step('what was wanted but not bought is saved from the first screen',async()=>{
+  const page=await open(phone),first=page.locator('#envs .tap').first();await page.click('#nobuy');
+  assert.equal(await page.isVisible('#bdate'),false);assert.equal(await page.isVisible('#bgoal'),false,'one goal needs no choice');
+  await page.selectOption('#bcat','groceries');await page.fill('#bwhat','Sneakers');await page.fill('#bamt','500');
+  await page.click('#bsave');assert.match(await page.textContent('#berr'),/There is only 178,43\s€ left in Groceries/);
+  // The return key cannot know where the money should go
+  await page.fill('#bamt','79');await page.press('#bamt','Enter');assert.equal(await page.isVisible('#dbuy'),true);assert.deepEqual(await moved(page),[]);
+  const d=await page.locator('#dbuy').boundingBox();assert.ok(d.y+d.height<=page.viewportSize().height,'the window fits');
+  const n=Object.keys((await stored(page)).purchases).length;
+  await page.click('#bsave');await settle(page);
+  assert.match(await page.locator('#toast').innerText(),/79\s€ from Groceries saved for Holiday in Portugal instead/);
+  assert.match(await first.getAttribute('aria-label'),/99,43/);assert.match(await page.textContent('#moves'),/Groceries to Holiday in Portugal instead of Sneakers79,00/);
+  const[v]=await moved(page);assert.deepEqual([v.from,v.to,v.cents,v.month,v.what],['groceries','holiday',7900,'2027-02','Sneakers']);
+  assert.equal(Object.keys((await stored(page)).purchases).length,n,'it is no purchase');
+  // Changing the amount later keeps what it was
+  await page.locator('#moves .buy',{hasText:'Sneakers'}).click();await page.fill('#vamt','70');await page.click('#vgo');await settle(page);
+  const[w]=await moved(page);assert.deepEqual([w.cents,w.what],[7000,'Sneakers']);
+  // The purchase window is itself again afterwards
+  await page.click('#log');assert.equal(await page.isVisible('#bgo'),true);assert.equal(await page.isVisible('#bdate'),true);assert.equal(await page.isVisible('#bsave'),false);
+  await page.context().close()});
+
+step('not bought can be undone, and several goals offer a choice',async()=>{
+  const data=sample();data.envelopes.bike={name:'New bike',budgets:{},goal:{cents:80000,since:'2027-01'},order:100,tint:10,t:1};
+  const page=await open(phone,{data});await page.click('#nobuy');await page.selectOption('#bcat','groceries');await page.fill('#bamt','20');
+  assert.equal(await page.inputValue('#bgoal'),'holiday','the goal that was filled last comes first');
+  await page.selectOption('#bgoal','bike');await page.fill('#bamt','25');assert.equal(await page.inputValue('#bgoal'),'bike');
+  await page.click('#bsave');await settle(page);assert.equal((await moved(page))[0].to,'bike');
+  await page.click('#tundo');await settle(page);assert.deepEqual(await moved(page),[]);
+  await page.context().close()});
+
+step('without a savings goal, not bought makes one first and comes back',async()=>{
+  const data=sample();delete data.envelopes.holiday;delete data.settings['move:m1'];delete data.settings['carry:2027-01_fun'];
+  const page=await open(phone,{data});await page.click('#nobuy');await page.selectOption('#bcat','groceries');await page.fill('#bamt','30');await page.fill('#bwhat','Book');
+  assert.equal(await page.textContent('#bsave'),'New goal');await page.click('#bsave');
+  await page.fill('#ename','Boat');await page.fill('#eamt','900');await page.click('#ego');await settle(page);
+  assert.deepEqual([await page.inputValue('#bcat'),await page.inputValue('#bamt'),await page.inputValue('#bwhat'),await page.textContent('#bsave')],['groceries','30','Book','Save it']);
+  await page.click('#bsave');await settle(page);
+  const data2=await stored(page),[v]=await moved(page);assert.equal(data2.envelopes[v.to].name,'Boat');assert.equal(v.cents,3000);
+  await page.context().close()});
+
+step('a purchase that waited can be saved instead',async()=>{
+  const data=sample();data.settings['wait:w1']={cat:'groceries',cents:12000,what:'Headphones',at:Date.parse('2027-02-12T10:00:00Z'),t:1};
+  const page=await open(phone,{data,lang:'de'});await page.locator('#waits .buy').click();assert.equal(await page.textContent('#wsave'),'Sparen');
+  await page.click('#wsave');await settle(page);assert.match(await page.locator('#toast').innerText(),/120\s€ aus Groceries stattdessen gespart für Holiday in Portugal/);
+  assert.equal(await page.isVisible('#held'),false);assert.equal((await moved(page))[0].to,'holiday');
+  await page.click('#tundo');await settle(page);assert.equal(await page.isVisible('#held'),true);assert.deepEqual(await moved(page),[]);
   await page.context().close()});
 
 step('a budget with money left can be lowered, and the difference invested',async()=>{
