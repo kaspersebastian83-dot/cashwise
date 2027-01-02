@@ -125,8 +125,6 @@ export function readStatement(text,cur='EUR'){
       const short=purpose.match(/KAUFUMSATZ\s*(\d\d)\.(\d\d)/),y=+date.slice(0,4),of=y=>short?readDate(`${short[1]}.${short[2]}.${y}`):'';
       const paid=readDate(purpose.match(/\b\d{4}-\d\d-\d\d(?=T\d\d[:.]\d\d)/)?.[0]||'')||(of(y)>date?of(y-1):of(y)),gap=paid&&date?daysFrom(paid,date):-1;
       lines.push({...line(seen,date,cents,name,purpose,date),date:gap>=0&&gap<=10?paid:date,cur:c.own||get(r,'cur').replace('€','EUR')||cur,wait,card:/KAUFUMSATZ|^VISA /i.test(name+' '+purpose),iban:'',...(SECURITIES.test([name,kind,purpose].join(' '))?{skip:'invest'}:{})})}
-    // Some credit cards write what was paid without a minus
-    if(lines.length>2&&lines.every(l=>l.cents>0))for(const l of lines)l.cents*=-1;
     return{lines,own:owner(rows.slice(0,at))}}
   return null}
 function hash(s){

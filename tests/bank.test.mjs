@@ -114,3 +114,7 @@ test('a stock noted under Investing is not spent a second time',()=>{
 test('a bank that keeps the depot, too, names its securities, and they are not spending',()=>{
   const ing='Umsatzanzeige;Datei erstellt am: 20.01.2027\n\nBuchung;Wertstellungsdatum;Auftraggeber/Empfänger;Buchungstext;Verwendungszweck;Saldo;Währung;Betrag;Währung\n12.01.2027;12.01.2027;Bank;Wertpapierkauf;ISIN DE0000000000 Muster;900,00;EUR;-325,50;EUR\n12.01.2027;12.01.2027;Laden;Lastschrift;Papier;900,00;EUR;-3,20;EUR\n';
   const r=sort(lines(ing));assert.equal(r.count.invest,1);assert.deepEqual(r.rows.map(x=>x.what),['Laden'])});
+test('a statement with nothing but incoming money suggests no purchases',()=>{
+  const f=readStatement(ING(...[['10,00','A'],['20,00','B'],['30,00','C']].map(([a,n])=>['05.01.2027',n,'Eingang',a,'Gutschrift'])));
+  assert.deepEqual(f.lines.map(l=>l.cents),[1000,2000,3000]);
+  const r=sort({files:[f]});assert.deepEqual([r.rows.length,r.count.income],[0,3])});
