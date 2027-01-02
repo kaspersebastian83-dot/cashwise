@@ -82,7 +82,7 @@ The English texts stay in the code. `lang.js` holds the German for each one, key
 | `envelopes` | `lists/envelopes` | `name`, `budgets`, `order`, `tint`, `rest` (the rule for its leftover), for a savings goal `goal`, and `closed` once it is closed |
 | `purchases` | `lists/purchases` | `cat` (envelope id), `cents` (negative for a refund), `what`, `date`, `month`, `at`, and `shop` as Apple Pay named it |
 | `settings['recurring:<id>']` | `lists/recurring` | `what`, `terms`, `at` |
-| `settings['move:<id>']` | `lists/moves` | `from`, `to` (envelope ids), `cents`, `month`, `at` |
+| `settings['move:<id>']` | `lists/moves` | `from`, `to` (envelope ids), `cents`, `month`, `at`, and `what` when it was a purchase that was not made |
 | `settings['carry:<month>_<envelope id>']` | `lists/carry` | `cat`, `month`, `to`, `at`, `over` when the month ended over its budget, and `cents` once the envelope is deleted |
 | `settings.main` | `settings` | `currency` |
 | `settings.income` | `income` | `months`: what comes in each month, from that month until a later one |
@@ -115,8 +115,8 @@ The app moves no money and knows no broker. It holds a plan and counts what was 
 - The monthly amount is planned before the budgets: income is compared with the budgets and this amount together.
 - What is invested on top is a move, or a carry-over choice, whose `to` is `invest` instead of an envelope. It leaves its envelope like any other move. A device on an older version shows it as going to a deleted envelope.
 - "Sent" writes the month's whole amount, the monthly one and what came on top, into `sent`. "Invested so far" is the sum of `sent`.
-- A purchase that is not made can be invested instead: a move from its envelope to `invest`, with `what` when a description was typed. Such a move can only be deleted.
-- From the amount in `waitFrom` (100 unless changed) the purchase window offers to wait a day. A waiting purchase takes nothing out of its envelope. It is then bought, invested instead or dropped.
+- A purchase that is not made can be saved or invested instead. "Not bought" stands next to "Log a purchase", and in the purchase window next to "Wait a day"; both lead to the purchase window with "Save it" and "Invest it" (`skipping` in the page). It writes a move from the envelope the purchase would have come out of, to a savings goal or to `invest`, with `what` when a description was typed. It can't be more than the envelope still holds. A move to `invest` can only be deleted.
+- From the amount in `waitFrom` (100 unless changed) the purchase window offers to wait a day. A waiting purchase takes nothing out of its envelope. It is then bought, saved or invested instead, or dropped.
 - After a month with money left, the leftover window offers to lower that budget by half of what was left, in whole fives, and to raise the monthly amount by the same. Stopping a recurring cost with "Invest it instead" does the same with its monthly part, and a rise in income offers half of the rise.
 - The Investing window draws the years ahead (`years()`): what is paid in and what it could grow to, from what was invested so far, the monthly amount and the average of what went in on top. It uses the same `rate` and `years`, and follows what is typed before it is saved.
 - Under the black card the same numbers are a tree (`drawTree()`, drawn by `garden.js` on a canvas). Its wood is the money paid in, its leaves are the possible growth, so at "Today" it only has buds: the app does not know what the investments are really worth. The size of the wood follows the order of magnitude (`woodOf`), so that the first payment shows and twenty years still fit, and it does not depend on the plan. Without a plan there is a seed, and a tap on it opens the plan. Marking a month as sent lets coins fall from the card into the soil before the tree grows.

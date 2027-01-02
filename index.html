@@ -109,7 +109,7 @@ body:not([data-kind=save]) .only-save,body:not([data-kind=inv]) .only-inv,:is([d
 #iopen{flex:1;display:grid;align-content:center;min-height:46px;text-align:left}#inv .main{flex:none}#inv .main span{padding:0 14px}
 .fut{display:block;width:100%;margin:2px 0 0;padding:3px 0;text-align:center;text-wrap:balance}.fut[aria-pressed=true]{color:var(--ink)}
 #fcarry .foot{gap:8px}#fcarry .foot .main{flex:1 1 0}#fcarry .foot :is(#kdebt,#kfresh){flex:1 1 auto}#ksum div:only-child{margin-inline:auto;text-align:center}#nsum div:last-child{text-align:left}#nsum{gap:8px 20px;justify-content:flex-start}
-#kamt,#wamt{margin:0;line-height:76px;font-variant-numeric:tabular-nums}#kwhen,#wsay{margin:0;text-align:center;text-wrap:balance}#fwait .foot{margin-top:16px}
+#kamt,#wamt{margin:0;line-height:76px;font-variant-numeric:tabular-nums}#kwhen,#wsay{margin:0;text-align:center;text-wrap:balance}#fwait .foot{margin-top:16px;gap:8px}:is(#fwait,.skip) .foot .main span{padding:0 6px;white-space:nowrap}.skip .foot{gap:8px 12px}#wpick{margin-top:10px}
 #fcost .foot:has(#cinv:not([hidden])) .main{flex-basis:100%}@media(max-width:360px){#fbuy .foot:has(#bskip:not([hidden])) .main{flex-basis:100%}}
 dialog .check{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:13px;color:var(--soft)}dialog .check input{all:revert;flex:none;width:20px;height:20px;margin:0;accent-color:var(--ink)}#ksum{column-gap:4px}#ksum div:last-child{margin-left:auto}#ksum dt{overflow-wrap:anywhere}#fcarry .main span{padding:0 8px}
 #goals .envs{margin-top:20px}
@@ -162,7 +162,7 @@ dialog select{padding-right:34px;text-overflow:ellipsis;background:url("data:ima
 .money.away{visibility:hidden}.money.away i{transition:none}
 @media(prefers-reduced-motion:no-preference){#dbuy[open]{transition:none}#fbuy{animation:sheet .15s ease-out}@keyframes sheet{from{opacity:0;scale:.98}}.purse .money i{transition:transform .36s cubic-bezier(.3,.9,.3,1)}.purse.rising .money i{transition-delay:.2s}}@starting-style{#dbuy[open]{opacity:1;scale:none}}
 .head h2:has(+label:not([hidden])){flex:none}.head #bin{margin:0 auto 0 -8px;flex:0 1 auto}.head #bin select{margin:0;width:auto;max-width:100%;height:36px;min-height:36px;border:0;border-radius:99px;background-color:var(--fill);padding:0 32px 0 12px}
-.two:has(>[hidden]){grid-template-columns:1fr}#denv .two{grid-template-columns:1fr 1fr;align-items:end}
+.two:has(>[hidden]){grid-template-columns:1fr}#fbuy .two:has(>[hidden]){grid-template-columns:1fr 1fr}#fbuy .two:has(>[hidden]~[hidden]){grid-template-columns:1fr}#denv .two{grid-template-columns:1fr 1fr;align-items:end}
 .sum{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin:10px 0 0;color:var(--soft)}
 .sum dt{font-size:13px}.sum dd{margin:0;white-space:nowrap}.sum div:last-child{text-align:right}.sum .r{color:var(--ink)}
 form:has(.err:not([hidden])) .sum{display:none}
@@ -210,7 +210,7 @@ form:has(.err:not([hidden])) .sum{display:none}
 @media(hover:hover){.pill button:hover,button.pill:hover,.buy:hover{background:var(--fill)}.main:hover{background-position:80% 75%}.ghost:hover,.edit:hover{color:var(--ink)}}
 @media(max-width:520px){nav{grid-template-columns:auto 1fr}nav .pill:first-child{grid-column:1}}
 /* On a phone the envelopes belong on the first screen: the other actions and the figures wait behind More */
-@media(max-width:640px){.hero{grid-template:"card" "deck" "acts" "facts"/minmax(0,1fr);padding:20px 0 2px;gap:6px}#grow,#goals{padding-top:20px}.card{width:100%;max-width:440px}.face{padding:18px 22px}.stripe{margin:0 -22px}.deck{max-width:448px}.facts,.acts{padding:0}.acts .main{flex:1 1 0}#more{display:block;padding:0 6px 0 2px}.phone{display:inline}.hero:not(.open) :is(.facts,#acts>.ghost:not(#more)){display:none}.hero.open{padding-bottom:40px}.hero.open .brk{display:block;flex-basis:100%}.envs{grid-template-columns:1fr 1fr;gap:28px 12px}.front{padding-inline:14px}.left{font-size:20px}.edit{right:2px}.edit.move{left:2px}.find{flex:1 1 100%}}
+@media(max-width:640px){.hero{grid-template:"card" "deck" "acts" "facts"/minmax(0,1fr);padding:20px 0 2px;gap:6px}#grow,#goals{padding-top:20px}.card{width:100%;max-width:440px}.face{padding:18px 22px}.stripe{margin:0 -22px}.deck{max-width:448px}.facts,.acts{padding:0}.acts .main{flex:1 1 0}#acts{column-gap:12px}#acts .main span{padding:0 8px}#more{display:block;padding:0 6px 0 2px}.phone{display:inline}.hero:not(.open) :is(.facts,#acts>.ghost:not(#more,#nobuy)){display:none}.hero.open{padding-bottom:40px}.hero.open .brk{display:block;flex-basis:100%}.envs{grid-template-columns:1fr 1fr;gap:28px 12px}.front{padding-inline:14px}.left{font-size:20px}.edit{right:2px}.edit.move{left:2px}.find{flex:1 1 100%}}
 @media(max-width:360px){.feed{margin-inline:8px}.paper{font-size:12px}.sheet{padding-inline:10px}.env3{grid-template-columns:minmax(0,1fr) 8.5ch 8.5ch}}
 @media(min-width:641px){.slide{opacity:calc(1 - 1.4*max(var(--i) - var(--at),var(--at) - var(--i)))}}
 /* The first tour: a small card in chrome shows each gesture, over and over, under a fingertip. Without motion it shows where the gesture ends */
@@ -250,7 +250,7 @@ form:has(.err:not([hidden])) .sum{display:none}
 #dcheck .cur{justify-content:space-between;font-size:13px;margin-top:12px}#dcheck .cur select{min-height:44px;height:44px}#dcheck summary{min-height:44px;display:flex;align-items:center;font-size:13px;color:var(--soft);cursor:pointer;text-decoration:underline;text-underline-offset:3px}#dcheck summary::-webkit-details-marker{display:none}#dcheck details p{margin:0 0 8px}
 /* iPhones lay the keyboard over the page, so a window starts at the top of what is still visible */
 @media(max-width:640px){#favs{margin-bottom:0;padding-block:2px 12px}#paid{margin-bottom:12px;padding:10px 16px 4px}dialog{inset:calc(var(--top,0px) + 8px) 0 auto;margin:0 auto;max-height:calc(var(--seen,100dvh) - 10px)}#dbuy{inset:calc(var(--top,0px) + 8px + var(--peek,0px)) 0 auto;max-height:none}#fbuy{max-height:calc(var(--seen,100dvh) - 10px - var(--peek,0px))}.foot .main{flex-basis:0}#setup .foot .main{flex-basis:100%}#rest{flex-wrap:nowrap;gap:12px;margin-bottom:0;padding:8px 8px 8px 16px}#rest .big{font-size:18px}#rest .sub{font-size:13px;line-height:1.35}#rest .main{flex:none}#rest .main span{padding:0 12px}#rest:not([hidden])+#inv{display:none}#inv{margin-bottom:0;padding:8px 8px 8px 16px}#inv .big{font-size:18px}#inv .sub{font-size:13px;line-height:1.35}}
-@media(max-width:360px){.chip{margin-top:7px}.rear{padding-block:12px}.stripe::after{inset:-12px 0 0}.glance{gap:8px}.glance dt{font-size:12px}.sign{margin-top:6px;padding-block:1px}}
+@media(max-width:360px){.skip .head{flex-wrap:wrap}.head #bin:is(.skip *){order:1;flex:1 0 100%;margin:0}.chip{margin-top:7px}.rear{padding-block:12px}.stripe::after{inset:-12px 0 0}.glance{gap:8px}.glance dt{font-size:12px}.sign{margin-top:6px;padding-block:1px}}
 @media(prefers-reduced-motion:reduce){.turn,.face,.slide,.slide:not(.on),.slide:not(.turned) .rear,.slide.turned .obverse{transition:none}.slide.lift .turn{translate:none;scale:none}.note,.main,.tap,.bar2::before{transition:none}.main:enabled:active,.tap:active{scale:none}}
 </style></head><body>
 <nav aria-label="Month"><div class="pill"><button id="prev" aria-label="Previous month">←</button><b id="mon" aria-live="polite"></b><button id="next" aria-label="Next month">→</button></div><button class="pill" id="today" hidden>This month</button></nav>
@@ -295,7 +295,7 @@ form:has(.err:not([hidden])) .sum{display:none}
     </div></div></div>
   </div>
   <div class="deck" id="deck" hidden><p id="tip" aria-hidden="true"></p><button aria-label="Spending card" aria-pressed="true"><i></i></button><button class="save" aria-label="Savings card" aria-pressed="false"><i></i></button><button class="inv" aria-label="Investing card" aria-pressed="false"><i></i></button></div>
-  <div class="acts" id="acts" hidden><button class="main" id="log"><span>Log a purchase</span></button><button class="ghost" id="more" aria-expanded="false" aria-controls="facts">More</button><i class="brk"></i><button class="ghost" id="new">New envelope</button><button class="ghost" id="newcost">New recurring cost</button><button class="ghost" id="newinc">Income</button><button class="ghost" id="bank">Bank statement</button><button class="ghost" id="sort">Arrange</button><button class="ghost" id="look" hidden>Month in review</button><button class="ghost" id="check">Evening check-in</button></div>
+  <div class="acts" id="acts" hidden><button class="main" id="log"><span>Log a purchase</span></button><button class="ghost" id="nobuy">Not bought</button><button class="ghost" id="more" aria-expanded="false" aria-controls="facts">More</button><i class="brk"></i><button class="ghost" id="new">New envelope</button><button class="ghost" id="newcost">New recurring cost</button><button class="ghost" id="newinc">Income</button><button class="ghost" id="bank">Bank statement</button><button class="ghost" id="sort">Arrange</button><button class="ghost" id="look" hidden>Month in review</button><button class="ghost" id="check">Evening check-in</button></div>
   <div class="acts only-save"><button class="main" id="newgoal"><span>New savings goal</span></button></div>
   <div class="acts only-inv"><button class="main" id="ivgo2"><span>Mark as sent</span></button><button class="ghost" id="newinv"><span>Investing plan</span></button></div>
   <dl class="facts" id="facts"></dl>
@@ -344,10 +344,10 @@ form:has(.err:not([hidden])) .sum{display:none}
   <input class="huge" id="bamt" aria-label="Amount" inputmode="decimal" autocomplete="off" placeholder="0.00">
   <div class="cash" id="cash" aria-hidden="true"></div>
   <button type="button" class="hint fut" id="bfut" aria-pressed="false" hidden></button>
-  <div class="two"><label>What was it?<input id="bwhat" autocomplete="off" maxlength="120" placeholder="Optional" list="bwhats"></label><datalist id="bwhats"></datalist><label>Date<input id="bdate" type="date"></label></div>
+  <div class="two"><label>What was it?<input id="bwhat" autocomplete="off" maxlength="120" placeholder="Optional" list="bwhats"></label><datalist id="bwhats"></datalist><label>Date<input id="bdate" type="date"></label><label hidden>Save it in<select id="bgoal"></select></label></div>
   <dl class="sum" id="bsum"></dl><p class="hint" id="bhint" hidden></p><p class="hint" id="btwin" hidden></p>
   <p class="err" id="berr" role="alert" hidden></p>
-  <div class="foot"><button class="main" id="bgo"><span>Subtract it</span></button><button type="button" class="ghost" id="bback"></button><button type="button" class="ghost" id="bskip" hidden>Invest it</button><button type="button" class="ghost" id="bwait" hidden>Wait a day</button><button type="button" class="ghost" id="bfav" aria-label="Favourite" hidden></button><button type="button" class="ghost del" id="bdel"><span>Delete</span></button></div>
+  <div class="foot"><button class="main" id="bgo"><span>Subtract it</span></button><button type="button" class="ghost" id="bback"></button><button type="button" class="main" id="bsave" hidden><span></span></button><button type="button" class="main" id="binv" hidden><span>Invest it</span></button><button type="button" class="ghost" id="bskip" hidden>Not bought</button><button type="button" class="ghost" id="bwait" hidden>Wait a day</button><button type="button" class="ghost" id="bfav" aria-label="Favourite" hidden></button><button type="button" class="ghost del" id="bdel"><span>Delete</span></button></div>
 </form></dialog>
 
 <dialog id="denv" aria-labelledby="et"><form id="fenv" novalidate>
@@ -414,8 +414,9 @@ form:has(.err:not([hidden])) .sum{display:none}
   <div class="head"><h2 id="wt"></h2><button type="button" class="ghost" data-x>Cancel</button></div>
   <p class="huge" id="wamt"></p>
   <p class="hint" id="wsay"></p>
+  <label id="wpick"><select id="wgoal" aria-label="Savings goal"></select></label>
   <p class="err" id="werr" role="alert" hidden></p>
-  <div class="foot"><button type="button" class="main" id="winv"><span>Invest it</span></button><button type="button" class="main" id="wbuy"><span>Buy it</span></button><button type="button" class="ghost del" id="wdrop"><span>Drop it</span></button></div>
+  <div class="foot"><button type="button" class="main" id="wsave"><span></span></button><button type="button" class="main" id="winv"><span>Invest it</span></button><button type="button" class="main" id="wbuy"><span>Buy it</span></button><button type="button" class="ghost del" id="wdrop"><span>Drop it</span></button></div>
 </form></dialog>
 <dialog id="ddrop" aria-labelledby="dt">
   <h2 id="dt">Dropbox</h2>
@@ -651,7 +652,7 @@ function drawMoves(){
     const h=v.choice,was=h&&monName(h.month,{month:'long'});
     if(h?.over)t.append(el('span','',nameOf(h.cat)),' ',el('small','',T`was over in ${was}`));
     else if(h&&h.to===h.cat)t.append(el('span','',nameOf(h.cat)),' ',el('small','',T`kept from ${was}`));
-    else t.append(el('span','',nameOf(h?h.cat:v.from)),' ',el('small','',h?T`left from ${was}, to`:T('to')),' ',el('span','',nameOf(v.to)));
+    else t.append(el('span','',nameOf(h?h.cat:v.from)),' ',el('small','',h?T`left from ${was}, to`:T('to')),' ',el('span','',nameOf(v.to)),...(v.what?[' ',el('small','',T`instead of ${v.what}`)]:[]));
     btn.append(t,el('span','amt',v.cents<0?'−'+money(-v.cents):money(v.cents)));btn.onclick=()=>h?openCarry(h):openMove(v.to,false,v);btn.disabled=!!h&&!cats.some(c=>c.id===h.cat);li.append(btn);return li}))}
 
 function options(sel,first,list=cats){
@@ -661,7 +662,7 @@ function options(sel,first,list=cats){
 // The title names the envelope instead of asking, when it is already known or there is only one
 function picker(sel,title,known){
   const ask=!known&&$(sel).options.length>1,c=cats.find(c=>c.id===$(sel).value);$(sel).parentNode.hidden=!ask;
-  if(!ask&&c)$(title).textContent=sel==='bcat'&&!editBuy&&!refund?T`Log a purchase in ${c.name}`:$(title).textContent+T(' in ')+c.name;else if(sel==='bcat')$(title).textContent=editBuy?(refund?T('Edit refund in'):T('Edit purchase in')):refund?T('Refund in'):T('Purchase in')}
+  if(!ask&&c)$(title).textContent=sel==='bcat'&&skipping?T`Not bought from ${c.name}`:sel==='bcat'&&!editBuy&&!refund?T`Log a purchase in ${c.name}`:$(title).textContent+T(' in ')+c.name;else if(sel==='bcat'&&!skipping)$(title).textContent=editBuy?(refund?T('Edit refund in'):T('Edit purchase in')):refund?T('Refund in'):T('Purchase in')}
 
 const facts=rows=>rows.flatMap(([t,v,cls])=>[el('dt',cls,t),el('dd',cls,v)]);
 function draw(){
@@ -900,10 +901,10 @@ $('rback').onclick=()=>{if(cameIn)history.back();else{history.replaceState(null,
 slides.forEach(s=>s.querySelector('.stripe').onclick=e=>{e.stopPropagation();if(document.body.classList.contains('reviewing'))$('rback').click();else if(rev){printing=cameIn=true;location.hash='review'}});
 
 // ---- purchases
-function openBuy(b,cat,tap){
+function openBuy(b,cat,tap,skip){
   // A payment from the phone is filled in, and asks for the envelope unless its shop is known
   paying=tap||null;catChosen=false;sure='';const in_=tap&&wl.dayOf(tap.at),knows=tap&&wl.learned(all,tap.what,id=>takes(id,in_.slice(0,7))),open_=cats.filter(c=>!shut(c,tap?in_.slice(0,7):month)||c.id===(b?b.cat:cat));
-  editBuy=b||null;dateTouched=!!b||!!tap;options($('bcat'),tap&&!knows&&open_.length>1?T('Choose'):'',open_);
+  editBuy=b||null;skipping=!!skip;dateTouched=!!b||!!tap;options($('bcat'),tap&&!knows&&open_.length>1?T('Choose'):'',open_);
   refund=!!b&&b.cents<0;buyKnown=cat;futOn=false;$('bdel').hidden=!b&&!tap;$('bback').hidden=!!b||!!tap;
   $('bamt').value=b?plain(Math.abs(b.cents)):'';$('bwhat').value=b?b.what:'';$('bdate').value=b?b.date:today();
   const same=tap&&twinOf(tap);$('btwin').hidden=!same;$('bdel').firstChild.textContent=same?T('Already logged'):T('Delete');drawFav();
@@ -927,6 +928,7 @@ $('bwhat').addEventListener('input',()=>{
   const k=norm($('bwhat').value),cat=$('bcat').value,last=k&&all.filter(b=>b.cat===cat&&norm(b.what)===k&&b.cents>0===!refund).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at)[0];
   if(last){$('bamt').value=plain(Math.abs(last.cents));sum();showCash()}});
 function buyWords(){
+  if(skipping){$('bt').textContent=T('Not bought');picker('bcat','bt',buyKnown);return}
   const b=editBuy;$('bt').textContent=refund?(b?T('Edit refund'):T('Refund')):b?T('Edit purchase'):T('Log a purchase');
   $('bgo').firstChild.textContent=b?T('Save changes'):refund?T('Put it back'):T('Subtract it');$('bback').textContent=refund?T('Purchase instead'):T('Refund instead');picker('bcat','bt',buyKnown)}
 // ---- the money of the open envelope
@@ -990,24 +992,47 @@ function showCash(){
   const rest=(d.id==='dbuy'?$('fbuy'):d).scrollHeight-box.offsetHeight,room=viewH()-20-rest-(d.id==='dbuy'?peekH:0);
   cash.lay(box,cur!=='EUR'?0:amt?(futOn&&amt.id==='bamt'?later(parse(amt.value)||0):parse(amt.value)||0):Math.max(0,carry.cents),Math.max(0,room))}
 // What the typed amount could become if it were invested instead. A tap shows it as notes.
-let futOn=false;
+let futOn=false,skipping=false;
 const later=c=>iv.rough(iv.future(c,iv.rateOf(invPlan),iv.yearsOf(invPlan)));
 function fut(){
   const a=parse($('bamt').value)||0,on=!refund&&a>0&&!paying;if(!on)futOn=false;
   $('bfut').hidden=!on;$('bfut').setAttribute('aria-pressed',futOn);
   if(on)$('bfut').textContent=T`Invested instead: about ${money(later(a),true)} in ${iv.yearsOf(invPlan)} years`;
-  // After a tap on that line, and from a large amount on by itself, the window offers to invest it or to wait a day
-  const think=on&&!editBuy&&($('bdate').value||today()).slice(0,7)===month&&(futOn||a>=iv.waitFrom(invPlan));
-  $('bskip').hidden=$('bwait').hidden=!think;$('bback').hidden=!!editBuy||!!paying||think}
+  // From a large amount on, or after a tap on that line, the window offers not to buy it or to wait a day
+  const here=!refund&&!paying&&!editBuy&&($('bdate').value||today()).slice(0,7)===month,think=here&&a>0&&(futOn||a>=iv.waitFrom(invPlan));
+  for(const i of['bsave','binv'])$(i).hidden=!skipping;
+  $('fbuy').classList.toggle('skip',skipping);$('bgo').hidden=skipping;$('bdate').parentNode.hidden=skipping;if(!skipping)$('bgoal').parentNode.hidden=true;
+  $('bskip').hidden=$('bwait').hidden=skipping||!think;$('bback').hidden=skipping||!!editBuy||!!paying||think}
 // What an envelope can give in the month on screen
 const freeNow=c=>c.goal?mv.spare(flow(),spentOf(c.id),c.id,month):given(c)-spent(c.id);
 const typedBuy=()=>{const cents=parse($('bamt').value),c=cats.find(c=>c.id===$('bcat').value);if(!c){fail('berr',T('Choose an envelope.'));return{}}if(!cents){fail('berr',T`Enter an amount, such as ${plain(1250)}.`);$('bamt').focus();return{}}return{cents,c,what:$('bwhat').value.trim()}};
-// Not bought: the amount leaves the envelope all the same and goes to investing
-$('bskip').onclick=async()=>{
-  const{cents,c,what}=typedBuy();if(!c)return;
-  if(cents>freeNow(c)){fail('berr',T`There is only ${money(Math.max(0,freeNow(c)),true)} in ${c.name} to invest.`);return}
-  const id=base.moves.doc().id,v={from:c.id,to:iv.INVEST,cents,month,at:Date.now(),...(what?{what}:{})};
-  if(await save($('bskip'),'berr',()=>putMove(id,v))){$('dbuy').close();toast(T`${money(cents,true)} from ${c.name} goes to investing instead`,()=>base.moves.doc(id).delete())}};
+// ---- not bought: the amount leaves its envelope all the same, and goes to a savings goal or to investing.
+// The purchase window does this with two other buttons, opened as such or turned into it with what was typed
+const potsFor=cat=>cats.filter(c=>c.goal&&c.id!==cat&&takes(c.id,month));
+// The goal that was filled last is offered first. With a single one there is nothing to choose, without one it is made first
+function pots(sel,btn,cat){
+  const list=potsFor(cat),was=$(sel).value,has_=id=>list.some(g=>g.id===id),last=[...moves].sort((a,b)=>b.at-a.at).find(v=>has_(v.to))?.to;
+  $(sel).replaceChildren(...list.map(g=>new Option(T`${g.name}, ${money(held(g),true)} saved`,g.id)));
+  $(sel).value=has_(was)?was:last||list[0]?.id||'';$(sel).parentNode.hidden=list.length<2;$(btn).firstChild.textContent=list.length?T('Save it'):T('New goal')}
+// After the window for a new goal the one before it opens again, also when no goal was made
+let comeBack=null;
+$('denv').addEventListener('close',()=>{const f=comeBack;comeBack=null;f?.()});
+const goalFirst=(d,f)=>{comeBack=f;$(d).close();openEnv(null,true)};
+// `id` is the waiting purchase it comes from, if any: trying again after a failure cannot count it twice
+async function keepMoney({btn,err,dlg,c,cents,what,to,w}){
+  if(cents>freeNow(c)){fail(err,T`There is only ${money(Math.max(0,freeNow(c)),true)} left in ${c.name}.`);return}
+  const id=w?.id||base.moves.doc().id,v={from:c.id,to,cents,month,at:Date.now(),...(what?{what}:{})};
+  if(await save($(btn),err,async()=>{await putMove(id,v);if(w)await base.waits.doc(id).delete()})){
+    $(dlg).close();toast(to===iv.INVEST?T`${money(cents,true)} from ${c.name} goes to investing instead`:T`${money(cents,true)} from ${c.name} saved for ${nameOf(to)} instead`,async()=>{if(w)await putWait(w);await base.moves.doc(id).delete()})}}
+const skipBuy=()=>openBuy(null,null,null,true);
+$('nobuy').onclick=skipBuy;
+$('bskip').onclick=()=>{skipping=true;futOn=false;fail('berr');buyWords();sum();showCash();$('bamt').focus()};
+function keepTyped(btn,to){const{cents,c,what}=typedBuy();if(c)return keepMoney({btn,err:'berr',dlg:'dbuy',c,cents,what,to})}
+$('binv').onclick=()=>keepTyped('binv',iv.INVEST);
+$('bsave').onclick=()=>{
+  const to=$('bgoal').value;if(to)return keepTyped('bsave',to);
+  const known=buyKnown,f=['bcat','bamt','bwhat'].map(i=>[i,$(i).value]);
+  goalFirst('dbuy',()=>{openBuy(null,known,null,true);for(const[i,v]of f)$(i).value=v;buyWords();sum();showCash()})};
 // Not bought yet: it waits in a list and nothing leaves the envelope
 $('bwait').onclick=async()=>{
   const{cents,c,what}=typedBuy();if(!c)return;
@@ -1016,14 +1041,15 @@ $('bwait').onclick=async()=>{
 $('bfut').onclick=()=>{futOn=!futOn;fut();showCash()};
 function sum(){
   fut();
-  const c=cats.find(c=>c.id===$('bcat').value),d=$('bdate').value||today(),same=!!c?.goal||d.slice(0,7)===month;
+  if(skipping)pots('bgoal','bsave',$('bcat').value);
+  const c=cats.find(c=>c.id===$('bcat').value),d=$('bdate').value||today(),same=skipping||!!c?.goal||d.slice(0,7)===month;
   $('bsum').hidden=!same||!c;$('bhint').hidden=same;
   inside=wasIn=c?has(c):0; // what its envelope on this page would hold; a date in another month leaves it as it is
   if(!same)$('bhint').textContent=T`This comes out of the ${monName(d.slice(0,7))} envelope.`;
   if(!c||!same){drawPurse();return}
   const l=c.goal?held(c,editBuy?.id,d.slice(0,7)):has(c,editBuy?.id),a=parse($('bamt').value)||0;
   wasIn=l;inside=l-(refund?-a:a);drawPurse();
-  $('bsum').replaceChildren(...sumRows(l,refund?T('This refund'):T('This purchase'),refund?-a:a,c.goal&&T('More than saved')))}
+  $('bsum').replaceChildren(...sumRows(l,refund?T('This refund'):skipping?T('Not spent'):T('This purchase'),refund?-a:a,c.goal&&T('More than saved')))}
 function sumRows(l,what,a,over){
   const r=l-a,row=(t,v,cls)=>{const d=el('div',cls);d.append(el('dt','',t),el('dd','',v));return d};
   return[row(T('In envelope'),money(l)),row(what,(a<0?'+ ':'− ')+money(Math.abs(a))),row(r<0?over||T('Over budget'):T('Left after'),money(Math.abs(r)),'r'+(r<0?' bad':''))]}
@@ -1038,7 +1064,7 @@ const buyDoc=id=>base.buys.doc(id),envDoc=id=>base.cats.doc(id);
 const body=({id,...r})=>r;
 
 $('fbuy').onsubmit=async e=>{
-  e.preventDefault();
+  e.preventDefault();if(skipping)return; // saved or invested: the return key cannot know which
   const cents=parse($('bamt').value),cat=$('bcat').value,date=dateTouched&&$('bdate').value||today();
   if(!cat){fail('berr',T('Choose an envelope.'));return}
   if(!cents){fail('berr',T`Enter an amount, such as ${plain(1250)}.`);$('bamt').focus();return}
@@ -1340,7 +1366,7 @@ $('fmove').onsubmit=async e=>{
   const cents=parse($('vamt').value),[from,to]=ends(),old=move.edit;if(!from||!to)return;
   if(!cents){fail('verr',T`Enter an amount, such as ${plain(2000)}.`);$('vamt').focus();return}
   if(cents>free(from)){fail('verr',T`There is only ${money(Math.max(0,free(from)),true)} to take out of ${from.name}.`);$('vamt').focus();return}
-  const id=old?.id||base.moves.doc().id,v={from:from.id,to:to.id,cents,month:old?.month||month,at:old?.at||Date.now()};
+  const id=old?.id||base.moves.doc().id,v={from:from.id,to:to.id,cents,month:old?.month||month,at:old?.at||Date.now(),...(old?.what?{what:old.what}:{})};
   if(await save($('vgo'),'verr',()=>putMove(id,v))){
     $('dmove').close();toast(T`${money(cents,true)} moved from ${from.name} to ${to.name}`,()=>old?putMove(id,old):base.moves.doc(id).delete())}};
 $('vdel').onclick=async()=>{const v=move.edit;if(await save($('vdel'),'verr',()=>base.moves.doc(v.id).delete())){$('dmove').close();toast(T('Move deleted'),()=>putMove(v.id,v))}};
@@ -1491,15 +1517,11 @@ function openWait(w){
   wait=w;const c=cats.find(c=>c.id===w.cat),y=iv.yearsOf(invPlan);
   $('wt').textContent=w.what||T`Waiting in ${nameOf(w.cat)}`;$('wamt').textContent=money(w.cents,true);
   $('wsay').textContent=T`Waiting since ${asDate(new Date(w.at).toLocaleDateString('sv')).toLocaleDateString(lang,{weekday:'long',day:'numeric',month:'long'})}. Invested instead: about ${money(later(w.cents),true)} in ${y} years.`;
-  $('winv').disabled=$('wbuy').disabled=!c||shut(c,month);fail('werr',c&&!shut(c,month)?'':T('Its envelope is gone. Drop it, or log the purchase in another envelope.'));
+  pots('wgoal','wsave',w.cat);$('wsave').disabled=$('winv').disabled=$('wbuy').disabled=!c||shut(c,month);fail('werr',c&&!shut(c,month)?'':T('Its envelope is gone. Drop it, or log the purchase in another envelope.'));
   $('dwait').showModal()}
-$('winv').onclick=async()=>{
-  const w=wait,c=cats.find(c=>c.id===w.cat);
-  if(w.cents>freeNow(c)){fail('werr',T`There is only ${money(Math.max(0,freeNow(c)),true)} in ${c.name} to invest.`);return}
-  // The move and the purchase take the id of the waiting one, so trying again after a failure cannot count it twice
-  const id=w.id,v={from:c.id,to:iv.INVEST,cents:w.cents,month,at:Date.now(),...(w.what?{what:w.what}:{})};
-  if(await save($('winv'),'werr',async()=>{await putMove(id,v);await base.waits.doc(w.id).delete()})){
-    $('dwait').close();toast(T`${money(w.cents,true)} from ${c.name} goes to investing instead`,async()=>{await putWait(w);await base.moves.doc(id).delete()})}};
+const keepWaited=(btn,to)=>{const w=wait;return keepMoney({btn,err:'werr',dlg:'dwait',c:cats.find(c=>c.id===w.cat),cents:w.cents,what:w.what,to,w})};
+$('winv').onclick=()=>keepWaited('winv',iv.INVEST);
+$('wsave').onclick=()=>{const w=wait,to=$('wgoal').value;if(to)return keepWaited('wsave',to);goalFirst('dwait',()=>openWait(w))};
 $('wbuy').onclick=async()=>{
   const w=wait,id=w.id,d={cat:w.cat,cents:w.cents,what:w.what||'',date:today(),month:thisMonth(),at:Date.now()};
   if(await save($('wbuy'),'werr',async()=>{await buyDoc(id).set(d);await base.waits.doc(w.id).delete()})){
@@ -1762,11 +1784,11 @@ function straight(){
 // ---- keep what is being typed when the page updates itself
 let typed=null;
 const FIELDS=['bamt','bcat','bwhat','bdate','ename','eamt'];
-window.claude?.hot?.snapshot(()=>({month,dlg:$('dbuy').open?'buy':$('denv').open?'env':'',buy:editBuy,refund,env:editEnv?.id,goal:asGoal,touched:dateTouched,f:FIELDS.map(i=>$(i).value),setup:cats.length?[]:Array.from({length:rowsN},(_,i)=>[$('sn'+i).value,$('sa'+i).value])}));
+window.claude?.hot?.snapshot(()=>({month,dlg:$('dbuy').open?'buy':$('denv').open?'env':'',buy:editBuy,refund,skipping,env:editEnv?.id,goal:asGoal,touched:dateTouched,f:FIELDS.map(i=>$(i).value),setup:cats.length?[]:Array.from({length:rowsN},(_,i)=>[$('sn'+i).value,$('sa'+i).value])}));
 function restore(){
   const h=typed;typed=null;if(!h)return;
   if(!cats.length){(h.setup||[]).forEach(([n,a],i)=>{if(i>=rowsN)addRow();$('sn'+i).value=n;$('sa'+i).value=a});return}
-  if(h.dlg==='buy'){openBuy(h.buy);if(!h.buy&&h.refund){refund=true;buyWords()}}else if(h.dlg==='env')openEnv(h.env,h.goal);else return;
+  if(h.dlg==='buy'){openBuy(h.buy,null,null,h.skipping);if(!h.buy&&h.refund){refund=true;buyWords()}}else if(h.dlg==='env')openEnv(h.env,h.goal);else return;
   FIELDS.forEach((i,k)=>$(i).value=h.f[k]);dateTouched=h.touched;if(h.dlg==='buy')sum()}
 speak();
 const start=d=>{if(d?.month){typed=d;month=d.month}draw();connect().catch(dead)};
