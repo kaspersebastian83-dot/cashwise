@@ -59,6 +59,7 @@ An iPhone automation (Shortcuts, "Transaction") writes one small text file per p
 - **Never twice:** a line's id comes from its day, amount, name and text, and its purchase takes that id, so an overlapping file changes nothing. Lines are also paired one to one with purchases typed in or brought by Apple Pay: same amount, booked from a day before to seven days after. With a similar name the line is only counted as known, otherwise it is listed as probably staying out. A waiting Apple Pay payment becomes the purchase itself, and gets its amount from the bank if the phone had none. Later Apple Pay payments and typed purchases are checked against what the bank brought.
 - **Recurring costs** are taken out by the app already, so their bill stays out: by amount or name, from the second time on without asking.
 - **Not spending:** transfers between one's own accounts (Trade Republic as recipient, the owner's name or account number from ING's file, or a pair across two files), and at Trade Republic everything but cards, transfers and fees. Money coming in is only listed as a refund if the shop is known.
+- **Stocks:** lines that say they are for securities are not listed. Any other line with the amount and about the day of a stock noted under Investing is listed as probably staying out, or only counted if it has the stock's name. When a stock is added whose amount a statement already brought as spending, the window says so first.
 - **Left open:** a line without an envelope is not saved and comes up again with the next file. A line left out, or a purchase deleted later, stays away.
 
 ## Tests
@@ -82,7 +83,7 @@ The English texts stay in the code. `lang.js` holds the German for each one, key
 | `envelopes` | `lists/envelopes` | `name`, `budgets`, `order`, `tint`, `rest` (the rule for its leftover), for a savings goal `goal`, and `closed` once it is closed |
 | `purchases` | `lists/purchases` | `cat` (envelope id), `cents` (negative for a refund), `what`, `date`, `month`, `at`, and `shop` as Apple Pay named it |
 | `settings['recurring:<id>']` | `lists/recurring` | `what`, `terms`, `at` |
-| `settings['move:<id>']` | `lists/moves` | `from`, `to` (envelope ids), `cents`, `month`, `at`, and `what` when it was a purchase that was not made |
+| `settings['move:<id>']` | `lists/moves` | `from`, `to` (envelope ids), `cents`, `month`, `at`, and `what` when it was a purchase that was not made; for a stock also `date`, and `what` is its name |
 | `settings['carry:<month>_<envelope id>']` | `lists/carry` | `cat`, `month`, `to`, `at`, `over` when the month ended over its budget, and `cents` once the envelope is deleted |
 | `settings.main` | `settings` | `currency` |
 | `settings.income` | `income` | `months`: what comes in each month, from that month until a later one |
@@ -114,7 +115,8 @@ The app moves no money and knows no broker. It holds a plan and counts what was 
 
 - The monthly amount is planned before the budgets: income is compared with the budgets and this amount together.
 - What is invested on top is a move, or a carry-over choice, whose `to` is `invest` instead of an envelope. It leaves its envelope like any other move. A device on an older version shows it as going to a deleted envelope.
-- "Sent" writes the month's whole amount, the monthly one and what came on top, into `sent`. "Invested so far" is the sum of `sent`.
+- "Sent" writes the month's whole amount, the monthly one and what came on top, into `sent`. "Invested so far" is the sum of `sent` and of the stocks bought now and then.
+- **Stocks bought now and then** ("Add stock" under the black card, `dstock`) are moves whose `to` is `stock`, with the day as `date`. They count as invested at once, on top of the plan: they neither tick off a month nor change what it asks for, and the years ahead do not take them for something that comes every month. `from` is empty for extra money, which touches no envelope. It can also be an envelope or goal, never for more than it holds, or `invest` for money that was waiting to be invested, which then no longer waits. A device on an older version shows such a move as going to a deleted envelope and leaves it out of the invested total. In euros, the stock's own notes and coins fall from the card into the pot (`plant()` in `garden.js`), at most nine.
 - A purchase that is not made can be saved or invested instead. "Not bought" stands next to "Log a purchase", and in the purchase window next to "Wait a day"; both lead to the purchase window with "Save it" and "Invest it" (`skipping` in the page). It writes a move from the envelope the purchase would have come out of, to a savings goal or to `invest`, with `what` when a description was typed. It can't be more than the envelope still holds. A move to `invest` can only be deleted.
 - From the amount in `waitFrom` (100 unless changed) the purchase window offers to wait a day. A waiting purchase takes nothing out of its envelope. It is then bought, saved or invested instead, or dropped.
 - After a month with money left, the leftover window offers to lower that budget by half of what was left, in whole fives, and to raise the monthly amount by the same. Stopping a recurring cost with "Invest it instead" does the same with its monthly part, and a rise in income offers half of the rise.

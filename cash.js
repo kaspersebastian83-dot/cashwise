@@ -54,6 +54,9 @@ ${two ? `<g fill="${rim[2]}" fill-opacity=".7">${stars(20, 20, 15.8, 1.5)}</g><c
 <g text-anchor="middle" font-family="-apple-system,Inter,Arial,sans-serif" font-weight="700"><text x="20" y="${two ? 25 : 24}" font-size="${two ? 19 : 18}" fill="#fff" fill-opacity=".7" dx=".5" dy=".6">${n}</text><text x="20" y="${two ? 25 : 24}" font-size="${two ? 19 : 18}" fill="${ink}">${n}</text><text x="20" y="${two ? 30.6 : 31.5}" font-size="${two ? 4.6 : 5.6}" fill="${ink}">${two ? 'EURO' : 'CENT'}</text></g></svg>`;
 }
 
+// The largest pieces of an amount as single drawings, to let them fall: {svg, w, h} in px
+export const drawings = (cents, most) => pieces(cents).slice(0, most).map(v => NOTES[v] ? { note: true, svg: note(v), w: NOTES[v][0] * NOTE_PX, h: NOTES[v][1] * NOTE_PX } : { svg: coin(v), w: COINS[v][0] * COIN_PX, h: COINS[v][0] * COIN_PX });
+
 // Shows a list of {v, x, y, turn} in `box`, drawn at `scale` or at a piece's own `size`. Pieces that were already lying there stay, so only what was
 // added drops in. With `takeOut`, what is gone is lifted out instead of disappearing.
 function show(box, list, scale, takeOut) {

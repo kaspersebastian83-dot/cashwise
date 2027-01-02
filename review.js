@@ -44,7 +44,7 @@ export function statement({own,goals,opening,budget,due,flows,buys,month,today})
   for(const v of flows){
     if(v.month!==month||v.choice)continue;
     const to=mine.has(v.to),from=mine.has(v.from);if(to===from)continue;
-    out.push({kind:to?'in':'out',date:dayOf(v.at),cents:to?v.cents:-v.cents,cat:to?v.to:v.from,other:to?v.from:v.to,at:v.at})}
+    out.push({kind:to?'in':'out',date:v.date||dayOf(v.at),cents:to?v.cents:-v.cents,cat:to?v.to:v.from,other:to?v.from:v.to,at:v.at})}
   const line=b=>({kind:'buy',date:b.date,cents:-b.cents,what:b.what,cat:b.cat,at:b.at});
   const ordered=l=>l.sort((a,b)=>a.date.localeCompare(b.date)||(a.at||0)-(b.at||0)),late=b=>running&&b.date>today;
   const entries=ordered([...out,...buys.filter(b=>mine.has(b.cat)&&!late(b)).map(line)]);

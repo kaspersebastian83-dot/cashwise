@@ -7,6 +7,9 @@
 import{BANK,shopKey,learned,amountOf,dayOf}from'./wallet.js';
 import{termIn}from'./plan.js';
 
+// Words that only stand on lines for securities, as at a bank that also keeps the depot
+const SECURITIES=/\bwertpapier(?:e|kauf|verkauf|abrechnung|sparplan|order|gesch(?:ä|ae)ft|gutschrift)?\b/i;
+
 // ---- reading the file
 // Banks write UTF-8 or the older Windows letters
 export function decode(bytes){
@@ -121,7 +124,7 @@ export function readStatement(text,cur='EUR'){
       // Card payments often carry the day of the payment, which is earlier than the day it was booked. ING leaves out the year
       const short=purpose.match(/KAUFUMSATZ\s*(\d\d)\.(\d\d)/),y=+date.slice(0,4),of=y=>short?readDate(`${short[1]}.${short[2]}.${y}`):'';
       const paid=readDate(purpose.match(/\b\d{4}-\d\d-\d\d(?=T\d\d[:.]\d\d)/)?.[0]||'')||(of(y)>date?of(y-1):of(y)),gap=paid&&date?daysFrom(paid,date):-1;
-      lines.push({...line(seen,date,cents,name,purpose,date),date:gap>=0&&gap<=10?paid:date,cur:c.own||get(r,'cur').replace('€','EUR')||cur,wait,card:/KAUFUMSATZ|^VISA /i.test(name+' '+purpose),iban:''})}
+      lines.push({...line(seen,date,cents,name,purpose,date),date:gap>=0&&gap<=10?paid:date,cur:c.own||get(r,'cur').replace('€','EUR')||cur,wait,card:/KAUFUMSATZ|^VISA /i.test(name+' '+purpose),iban:'',...(SECURITIES.test([name,kind,purpose].join(' '))?{skip:'invest'}:{})})}
     // Some credit cards write what was paid without a minus
     if(lines.length>2&&lines.every(l=>l.cents>0))for(const l of lines)l.cents*=-1;
     return{lines,own:owner(rows.slice(0,at))}}
@@ -163,10 +166,10 @@ export function ownMoves(files,own){
 
 // Sorts the lines against what is in the app. `done` are the records of lines that were left out before.
 // Each row: {line, cat, what, out, why, match, tap}. `out` is left out unless someone chooses otherwise, `why` says for
-// what reason: 'buy' (a purchase like it is here), 'cost' (a recurring cost, which the app takes out itself) or 'before'
-// (this name was left out last time). `tap` is the Apple Pay payment this line belongs to.
+// what reason: 'buy' (a purchase like it is here), 'stock' (a stock like it was noted under Investing), 'cost' (a recurring
+// cost, which the app takes out itself) or 'before' (this name was left out last time). `tap` is the Apple Pay payment this line belongs to.
 // What needs no question is only counted in `here`, and comes back in `known` to be remembered.
-export function sortOut(files,{buys,taps,costs,done,cur,from,usable}){
+export function sortOut(files,{buys,taps,costs,done,cur,from,usable,stocks=[]}){
   const own=ownMoves(files,done.map(d=>d.id)),lines=[...new Map(files.flatMap(f=>f.lines).map(l=>[l.id,l])).values()];
   const rows=[],known=[],count={own:0,invest:0,back:0,here:0,income:0,wait:0,early:0,foreign:0};
   const ids=new Set(lines.map(l=>l.id)),decided=new Set([...done.map(d=>d.id),...buys.map(b=>b.id)]),used=new Set(done.map(d=>d.as).filter(Boolean));
@@ -195,6 +198,9 @@ export function sortOut(files,{buys,taps,costs,done,cur,from,usable}){
   const fits=(r,x)=>x.cents===r.cents&&(x.id.startsWith(BANK)?x.date===r.line.date&&about(r,x):near(x.date,r.line.date));
   const all=[...was,...waiting];
   pair(all,(r,x)=>fits(r,x)&&about(r,x));
+  // A stock that was noted under Investing is no spending. Under its own name that needs no question
+  const bought=stocks.map(s=>({...s,type:'stock'}));
+  pair(bought,(r,x)=>fits(r,x)&&about(r,x));
   // Recurring costs are taken out every month without a purchase, so their bill must not be one
   for(const r of open){
     if(r.match||r.cents<=0)continue;
@@ -205,6 +211,7 @@ export function sortOut(files,{buys,taps,costs,done,cur,from,usable}){
         return used.has(id)||!((t.total||t.cents)===r.cents||named||before)?null:{type:'cost',id,what:c.what,sure:before||named&&(t.total||t.cents)===r.cents,n:before*4+named*2+((t.total||t.cents)===r.cents)}}).filter(Boolean).sort((a,b)=>b.n-a.n)[0];
       if(hit){r.match=hit;used.add(hit.id);break}}}
   pair(all,fits);
+  pair(bought,fits);
   // A payment whose amount the phone did not get: the bank knows it
   pair(waiting.filter(t=>t.cents===null),(r,x)=>r.cents>0&&near(x.date,r.line.date)&&about(r,x));
   for(const{line,cents,match:m}of open){

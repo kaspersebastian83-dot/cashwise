@@ -878,6 +878,64 @@ step('another file is refused, and the statement window fits small phones in Ger
     const fits=await page.evaluate(()=>{const d=document.querySelector('#dbank'),l=document.querySelector('#baroll'),b=document.querySelector('#bago').getBoundingClientRect();return[d.scrollWidth<=d.clientWidth+1,l.scrollWidth<=l.clientWidth+1,d.scrollHeight<=d.clientHeight+1,b.bottom<=innerHeight,l.clientHeight>150]});
     assert.deepEqual(fits,[true,true,true,true,true],String(viewport.width));await page.context().close()}});
 
+const invCard=async page=>{await page.click('#deck button.inv');await settle(page)};
+const stocksOf=async page=>Object.entries((await stored(page)).settings).filter(([k,v])=>k.startsWith('move:')&&v.to==='stock'&&!v.gone).map(([,v])=>v);
+step('a stock bought now and then counts as invested, falls into the pot, and leaves the plan alone',async()=>{
+  const page=await open(phone);await settle(page);await invCard(page);
+  await page.click('#newstock');assert.equal(await page.evaluate(()=>document.activeElement.id),'yamt');
+  await page.fill('#yamt','325,50');await page.fill('#ywhat','Muster AG');assert.match(await page.textContent('#yfut'),/about 864\s€ in 20 years/);
+  await page.click('#ygo');await page.waitForSelector('.drop svg');assert.equal(await page.locator('.drop i').count(),5,'its notes and its coin');
+  await page.waitForFunction(()=>{const r=document.querySelector('#plant').getBoundingClientRect();return r.top+r.height*.78<innerHeight-40});
+  await page.waitForFunction(()=>!document.querySelector('.drop'));await settle(page);
+  assert.match(await page.textContent('#gworth'),/725,50/);assert.match(await page.textContent('#sub3'),/400\s€ to send in February/);
+  assert.match(await page.textContent('#facts'),/Stocks bought in February325,50/);assert.match(await page.textContent('#moved'),/On top of the plan\s*Muster AG bought on 14\/02325,50/);
+  assert.deepEqual((await stored(page)).settings.invest.sent,{'2027-01':40000});
+  // Nothing left an envelope, so the silver card neither lists it nor changes
+  await page.click('#deck button');await settle(page);assert.equal(await page.locator('#total number-flow').evaluate(e=>e.value),473.44);assert.doesNotMatch(await page.textContent('#moved'),/Muster/);
+  assert.match(await page.textContent('.slide.spend .glance'),/of 725,50\s€ invested/);
+  // Ticking off the month counts the plan only
+  await invCard(page);await page.click('#ivgo2');await page.waitForFunction(()=>!document.querySelector('.drop'));await settle(page);
+  assert.equal((await stored(page)).settings.invest.sent['2027-02'],40000);assert.match(await page.textContent('#gworth'),/1\.125,50/);
+  await page.locator('#moves .buy').click();await page.click('#ydel');await settle(page);assert.equal((await stocksOf(page)).length,0);
+  await page.click('#tundo');await settle(page);assert.equal((await stocksOf(page))[0].cents,32550);
+  await page.context().close()});
+
+step('a stock can be paid from an envelope, or with money that waited to be invested',async()=>{
+  const data=sample();data.settings['move:w']={from:'groceries',to:'invest',cents:6000,month:'2027-02',at:9,t:1};
+  const page=await open(phone,{data});await settle(page);await invCard(page);
+  await page.click('#newstock');assert.match(await page.textContent('#yhint'),/60\s€ still waits/);
+  await page.fill('#yamt','60');await page.selectOption('#yfrom','invest');assert.equal(await page.isVisible('#yhint'),false);
+  await page.click('#ygo');await settle(page);assert.match(await page.textContent('#sub3'),/^400\s€ to send/);
+  await page.waitForFunction(()=>!document.querySelector('.drop'));
+  await page.click('#newstock');await page.fill('#yamt','500');await page.selectOption('#yfrom','groceries');await page.click('#ygo');assert.match(await page.textContent('#yerr'),/only 118,43\s€ left in Groceries/);
+  await page.fill('#yamt','100');await page.fill('#ydate','2027-02-20');await page.click('#ygo');assert.match(await page.textContent('#yerr'),/not one ahead/);
+  await page.fill('#ydate','2027-02-13');await page.selectOption('#yfrom','groceries');await page.click('#ygo');await settle(page);
+  await page.click('#deck button');await settle(page);assert.match(await page.locator('#envs .tap').first().getAttribute('aria-label'),/18,43/);
+  assert.match(await page.textContent('#moves'),/Stock bought on 13\/02, from Groceries100,00/);
+  await page.locator('#moves .buy',{hasText:'from Groceries'}).click();await page.fill('#yamt','110');await page.click('#ygo');await settle(page);
+  assert.match(await page.locator('#envs .tap').first().getAttribute('aria-label'),/8,43/);
+  await page.context().close()});
+
+step('a bank statement does not count a stock again, in whichever order they come',async()=>{
+  const page=await open(phone);await settle(page);await invCard(page);
+  await page.click('#newstock');await page.fill('#yamt','325,50');await page.fill('#ywhat','Muster AG');await page.click('#ygo');await settle(page);await page.waitForFunction(()=>!document.querySelector('.drop'));
+  await page.click('#deck button');await page.click('#more');await load(page,[['14.02.27','Broker Beispiel','-325,50'],['12.02.27','Edeka Muster','-18,45']]);
+  assert.match(await page.textContent('#balist'),/Broker Beispiel325,50.*Muster AG, bought on 14\/02\?/);assert.equal(await page.locator('#balist li',{hasText:'Broker'}).locator('select').inputValue(),'out');
+  // The other way round: spending the statement brought is noticed when the stock is added
+  await page.locator('#balist li',{hasText:'Edeka'}).locator('select').selectOption('groceries');await page.click('#bago');await settle(page);
+  await invCard(page);await page.click('#newstock');await page.fill('#yamt','18,45');await page.fill('#ydate','2027-02-12');await page.click('#ygo');
+  assert.match(await page.textContent('#yerr'),/already brought 18,45\s€ as spending/);await page.click('#ygo');await settle(page);assert.equal((await stocksOf(page)).length,2);
+  await page.context().close()});
+
+step('the stock window and its button fit small phones, in both languages',async()=>{
+  await Promise.all(['en','de'].map(async lang=>{
+    const page=await open({...phone,viewport:{width:320,height:700}},{lang});await settle(page);await invCard(page);
+    const b=await page.evaluate(()=>['ivgo2','newstock','newinv'].map(i=>document.getElementById(i).getBoundingClientRect()).map(r=>[r.left,r.right,r.top]));
+    for(let i=1;i<3;i++)assert.ok(b[i][0]>=b[i-1][1]||b[i][2]>b[i-1][2]+30,'the buttons do not touch');
+    await page.click('#newstock');await page.fill('#yamt','1250');await page.setViewportSize({width:320,height:340});await page.waitForTimeout(300);
+    assert.ok(await page.evaluate(()=>{const d=document.querySelector('#dstock');return d.scrollHeight<=d.clientHeight&&d.scrollWidth<=d.clientWidth}),lang);
+    await page.context().close()}))});
+
 // `smoke.mjs 2/4` runs the second of four parts, so that the parts can run side by side; words run the steps whose name has them
 const pick=process.argv[2]||'',part=pick.match(/^(\d+)\/(\d+)$/);
 let failed=0;

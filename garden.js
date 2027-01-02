@@ -148,6 +148,23 @@ export async function water(box, drop) {
   }));
 }
 
+// The same with real money, for a stock that was bought: `list` are its notes and coins (drawings() in cash.js). A note
+// slides out flat, sways down like paper, turns upright over the pot and is planted
+const NOTE = .62;
+export async function plant(box, drop, list) {
+  if (calm()) return;
+  const mid = box.clientWidth / 2, gap = Math.min(230, 1500 / list.length);
+  await Promise.all(list.map(({ note, svg, w, h }, i) => {
+    const e = document.createElement('i'), way = i % 2 ? 1 : -1, size = note ? NOTE : .95, dx = [-9, 11, -2, 17, -16, 5, -20, 22, 0][i % 9];
+    e.style.cssText = `width:${w}px;height:${h}px`; e.innerHTML = svg; box.append(e);
+    const at = (x, y, turn, s = size) => `translate(${(mid + x - w / 2).toFixed(1)}px,${(y - h / 2).toFixed(1)}px) rotate(${turn}deg) scale(${s})`;
+    const frames = note
+      ? [{ transform: at(dx * 1.6, -h * size / 2, 0), easing: 'cubic-bezier(.3,0,.5,1)' }, { transform: at(dx * 1.6, h * size * .42, way * 2), offset: .26, easing: 'ease-in-out' }, { transform: at(way * 46, drop * .4, way * -16), offset: .5, easing: 'ease-in-out' }, { transform: at(way * -12 + dx, drop - w * size * .72, way * 78), offset: .76, easing: 'cubic-bezier(.4,0,.8,.6)' }, { transform: at(dx * .8, drop + w * size * .6, way * 90, size * .92) }]
+      : [{ transform: at(dx, -20, 0), easing: 'cubic-bezier(.3,0,.5,1)' }, { transform: at(dx, 13, 0), offset: .36, easing: 'cubic-bezier(.55,0,.85,.5)' }, { transform: at(dx, drop + 24, 200 * way) }];
+    return e.animate(frames, { duration: note ? 1500 : 950, delay: i * gap, fill: 'both' }).finished.catch(() => {});
+  }));
+}
+
 // ---- a glass jar
 // Where the coins lie, from the bottom up and in each row from the middle outwards, so that the heap is always a heap
 const COINS = (() => {
