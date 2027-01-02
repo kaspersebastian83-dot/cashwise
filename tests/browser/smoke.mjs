@@ -682,7 +682,9 @@ step('the check-in opens by itself once an evening and lists what was logged tod
   assert.equal(await page.locator('#chlist .buy').count(),2);assert.match(await page.textContent('#chsum'),/27,65/);
   await page.click('#tundo');await settle(page);assert.equal(await page.locator('#chlist .buy').count(),1);
   await page.click('#chlist .buy');assert.equal(await page.inputValue('#bamt'),'23,15');await page.click('#dbuy [data-x]');await page.waitForSelector('#dcheck[open]');
-  await page.click('#chok');assert.match(await page.textContent('#ttext'),/Done for today/);assert.equal(await page.isVisible('#toast'),true);
+  await page.click('#chok');assert.match(await page.textContent('#ttext'),/Done for today/);
+  // The note leaves the closed window with its close event, which comes a moment after the click
+  await page.waitForSelector('#toast',{state:'visible',timeout:5000});
   await back(page);assert.equal(await page.isVisible('#dcheck'),false,'not twice an evening');
   await page.clock.setSystemTime(new Date('2027-02-15T20:30:00+01:00'));await back(page);assert.equal(await page.isVisible('#dcheck'),true);
   assert.match(await page.textContent('#chlist'),/Nothing logged today yet/);
