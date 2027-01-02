@@ -775,6 +775,58 @@ step('the tour and the check-in fit on small phones, in German too',async()=>{
     await back(page);assert.equal(await page.isVisible('#dcheck'),true);assert.deepEqual(await fits(),[true,true,true,true],viewport.width+' check-in');
     await page.context().close()}});
 
+// A made-up statement in the columns of a Sparkasse file
+const statement=rows=>({name:'umsaetze.csv',mimeType:'text/csv',buffer:Buffer.from('"Auftragskonto";"Buchungstag";"Buchungstext";"Verwendungszweck";"Beguenstigter/Zahlungspflichtiger";"Betrag";"Waehrung";"Info"\r\n'+rows.map(([d,n,a,t='',i='Umsatz gebucht'])=>`"DE00";"${d}";"KARTENZAHLUNG";"${t}";"${n}";"${a}";"EUR";"${i}"\r\n`).join(''),'latin1')});
+const LINES=[['13.02.27','Schuhhaus Muster','-49,99'],['12.02.27','PayPal Europe S.a.r.l. et Cie S.C.A','-12,99','1001/PP.1.PP/. Musikdienst, Ihr Einkauf bei Musikdienst'],['12.02.27','EDEKA MUSTERMANN//BERLIN/DE','-18,45'],['11.02.27','Online Buchladen GmbH','-34,90'],['10.02.27','Online Buchladen GmbH','-9,90'],['08.02.27','Edeka','-56,40'],['03.02.27','Hausverwaltung Muster','-950,00','Miete Februar'],['01.02.27','Arbeitgeber AG','2.600,00','Gehalt'],['14.02.27','Tankstelle','-60,00','','Umsatz vorgemerkt'],['30.12.26','Alter Laden','-5,00']];
+const load=async(page,rows)=>{if(!await page.isVisible('#newinc'))await page.click('#more');await page.click('#bank');await page.setInputFiles('#bafile',Array.isArray(rows[0])?statement(rows):rows);await page.waitForFunction(()=>!document.querySelector('#baout').hidden||document.querySelector('#balist li'))};
+const fromBank=async page=>Object.entries((await stored(page)).purchases).filter(([id,r])=>id.startsWith('bank-')&&!r.gone).map(([,r])=>[r.what,r.cat,r.cents]).sort();
+
+step('a bank statement brings only what is missing, once, and can be undone',async()=>{
+  const page=await open(phone);await load(page,LINES);
+  const picks=()=>page.locator('#balist select').evaluateAll(l=>l.map(s=>[s.parentNode.querySelector('span').textContent,s.value]));
+  assert.deepEqual(await picks(),[['Musikdienst',''],['Online Buchladen',''],['Online Buchladen',''],['Edeka Mustermann','groceries'],['Schuhhaus Muster','out'],['Hausverwaltung Muster','out']]);
+  assert.match(await page.textContent('#baout'),/1 already in Cashwise, 1 with money coming in, 1 not booked yet, 1 from before January 2027/);
+  if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/en.png'});
+  await page.locator('#balist select').nth(1).selectOption('fun');assert.equal((await picks())[2][1],'fun');
+  assert.match(await page.textContent('#bago'),/Take in 3 purchases/);assert.match(await page.textContent('#basay'),/1 without an envelope/);
+  await page.click('#bago');await settle(page);
+  const three=[['Edeka Mustermann','groceries',1845],['Online Buchladen','fun',3490],['Online Buchladen','fun',990]];assert.deepEqual(await fromBank(page),three);
+  // The same file again: only what was left open is asked, and what was left out is not
+  await load(page,LINES);assert.deepEqual(await picks(),[['Musikdienst','']]);await page.click('#dbank [data-x]');
+  await page.click('#tundo');await settle(page);assert.deepEqual(await fromBank(page),[]);
+  await load(page,LINES);assert.equal((await picks()).length,6);
+  await page.context().close()});
+
+step('ING and Trade Republic are read together, and own transfers and securities stay out',async()=>{
+  const csv=(name,text)=>({name,mimeType:'text/csv',buffer:Buffer.from(text,'latin1')});
+  const ing=csv('ing.csv','Umsatzanzeige;Datei erstellt am: 14.02.2027\n\nIBAN;DE00 1111 2222 3333 4444 55\nKunde;Erika Beispiel\n\nBuchung;Wertstellungsdatum;Auftraggeber/Empfänger;Buchungstext;Verwendungszweck;Saldo;Währung;Betrag;Währung\n'+[['11.02.2027','VISA BAECKEREI KRUME','NR XXXX 1234 MUSTERSTADT DE KAUFUMSATZ 09.02 4.20 123456 ARN000','-4,20'],['05.02.2027','Trade Republic Bank GmbH','Sparen','-400,00'],['04.02.2027','Stromwerk AG','Abschlag','-85,00']].map(([d,n,t,a])=>`${d};${d};${n};Lastschrift;${t};900,00;EUR;${a};EUR\n`).join(''));
+  const q=r=>r.map(c=>`"${c}"`).join(',')+'\n',row=(d,c,t,n,a,x='')=>q([d+'T10:00:00Z',d,'DEFAULT',c,t,'',n,'','','',a,'','','EUR','','','',x,'id'+a,'','','','']);
+  const tr=csv('tr.csv',q('datetime,date,account_type,category,type,asset_class,name,symbol,shares,price,amount,fee,tax,currency,original_amount,original_currency,fx_rate,description,transaction_id,counterparty_name,counterparty_iban,payment_reference,mcc_code'.split(','))+row('2027-02-10','CASH','CARD_TRANSACTION','Edeka Nord','-21.500000')+row('2027-02-05','CASH','TRANSFER_INBOUND','','400.000000','Incoming transfer from Erika Beispiel')+row('2027-02-06','TRADING','BUY','World ETF','-400.000000'));
+  const page=await open(phone,{lang:'de'});await load(page,[ing,tr]);
+  if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/both.png'});
+  assert.deepEqual(await page.locator('#balist li').evaluateAll(l=>l.map(x=>[x.querySelector('span').textContent,x.querySelector('small').textContent,x.querySelector('select').value])),[['Baeckerei Krume','09.02.',''],['Edeka Nord','10.02.','groceries'],['Stromwerk','04.02., Fixkosten Electricity?','out']]);
+  assert.match(await page.textContent('#baout'),/2 zwischen deinen Konten, 1 für Wertpapiere/);
+  await page.click('#bago');await settle(page);assert.deepEqual(await fromBank(page),[['Edeka Nord','groceries',2150]]);
+  assert.ok(!JSON.stringify(await stored(page)).includes('Beispiel'));await page.context().close()});
+
+step('a purchase the bank brought stays away once it is deleted, and typing it in asks',async()=>{
+  const page=await open(phone);await load(page,[['12.02.27','Edeka Muster','-18,45']]);await page.click('#bago');await settle(page);
+  await page.click('#log');await page.fill('#bamt','18,45');await page.fill('#bdate','2027-02-11');await page.click('#bgo');
+  assert.match(await page.textContent('#berr'),/bank statement already brought/);await page.click('#dbuy [data-x]');
+  await page.locator('#buys .buy',{hasText:'Edeka Muster'}).click();await page.click('#bdel');await settle(page);
+  await load(page,[['12.02.27','Edeka Muster','-18,45']]);assert.equal(await page.locator('#balist li').count(),0);assert.match(await page.textContent('#basay'),/Nothing new/);
+  await page.context().close()});
+
+step('another file is refused, and the statement window fits small phones in German',async()=>{
+  for(const viewport of[{width:320,height:568},{width:390,height:664}]){
+    const page=await open({...phone,viewport},{lang:'de'});await page.click('#more');await page.click('#bank');
+    if(process.env.SHOTS)await page.screenshot({path:`${process.env.SHOTS}/start-${viewport.width}.png`});
+    await page.setInputFiles('#bafile',{name:'x.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.7')});await page.waitForSelector('#baerr:not([hidden])');
+    await page.click('#dbank [data-x]');await load(page,LINES);
+    if(process.env.SHOTS)await page.screenshot({path:`${process.env.SHOTS}/de-${viewport.width}.png`});
+    const fits=await page.evaluate(()=>{const d=document.querySelector('#dbank'),l=document.querySelector('#baroll'),b=document.querySelector('#bago').getBoundingClientRect();return[d.scrollWidth<=d.clientWidth+1,l.scrollWidth<=l.clientWidth+1,d.scrollHeight<=d.clientHeight+1,b.bottom<=innerHeight,l.clientHeight>150]});
+    assert.deepEqual(fits,[true,true,true,true,true],String(viewport.width));await page.context().close()}});
+
 // `smoke.mjs 2/4` runs the second of four parts, so that the parts can run side by side; words run the steps whose name has them
 const pick=process.argv[2]||'',part=pick.match(/^(\d+)\/(\d+)$/);
 let failed=0;
