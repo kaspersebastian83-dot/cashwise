@@ -113,8 +113,9 @@ body:not([data-kind=save]) .only-save,body:not([data-kind=inv]) .only-inv,:is([d
 #fcost .foot:has(#cinv:not([hidden])) .main{flex-basis:100%}@media(max-width:360px){#fbuy .foot:has(#bskip:not([hidden])) .main{flex-basis:100%}}
 dialog .check{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:13px;color:var(--soft)}dialog .check input{all:revert;flex:none;width:20px;height:20px;margin:0;accent-color:var(--ink)}#ksum{column-gap:4px}#ksum div:last-child{margin-left:auto}#ksum dt{overflow-wrap:anywhere}#fcarry .main span{padding:0 8px}
 #goals .envs{margin-top:20px}
-.bar2{height:5px;margin:9px 0 0;border-radius:9px;background:var(--fill);overflow:hidden}.bar2::before{content:"";display:block;height:100%;border-radius:inherit;width:calc(var(--l)*100%);background:var(--ink);transition:width .8s cubic-bezier(.3,.9,.3,1)}
-.env.goal .tap{height:296px}
+/* A savings goal is a glass jar with its figures under it */
+.env.goal .tap{height:330px;border-radius:0;text-align:center}.env.goal .tap::after,.goal :is(.back,.note,.money){display:none}.jar{position:absolute;inset:0 0 auto}.jar svg{display:block;width:min(100%,176px);margin:0 auto}
+.goal .edit{padding:0 7px}.goal .fw{inset:auto 0 0;height:146px;filter:none}.goal .front{background:none;clip-path:none;padding:0 4px}.goal .tap:active .front{background:none}.goal .front .of{margin-inline:auto}.env.goal.near .jar{translate:0 -6px}.jar{transition:translate .2s ease-out}
 .front .done{margin-top:8px;color:#1d6b3a;background:#e2f4e7;border-radius:99px;padding:1px 9px;margin-left:-9px}
 /* Favourites: one line that slides sideways. What Apple Pay brought and has no envelope yet stands above the envelopes */
 #favs{display:flex;gap:8px;margin:0 calc(-1*max(4vw,16px)) 28px;padding:2px max(4vw,16px);overflow-x:auto;scrollbar-width:none}#favs::-webkit-scrollbar{display:none}
@@ -196,7 +197,13 @@ form:has(.err:not([hidden])) .sum{display:none}
 .plot i{font-style:normal;display:block;line-height:13px}.plot .was{color:#6b6b72}
 .post{display:grid;grid-template-columns:6ch minmax(0,1fr) auto;column-gap:1ch}.post>*{overflow-wrap:anywhere}.post>:last-child{white-space:nowrap}
 .paper .red{color:var(--over)}#rposts small{display:block;font-size:inherit;color:#5f5f66}#rposts .gap{margin-top:19px}
-.years{margin:12px 0 0}.years svg{display:block;width:100%;height:120px;overflow:visible}.years .axis{display:flex;justify-content:space-between;margin:4px 0 0;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}.years .key{margin:8px 0 0;font-variant-numeric:tabular-nums}.years p:first-child{margin:0 0 8px}#grow{max-width:640px;margin:0 auto}#grow svg{height:190px}#gworth{font-size:24px;line-height:1.3}
+.years{margin:12px 0 0}.years svg{display:block;width:100%;height:120px;overflow:visible}.years .axis{display:flex;justify-content:space-between;margin:4px 0 0;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}.years .key{margin:8px 0 0;font-variant-numeric:tabular-nums}.years p:first-child{margin:0 0 8px}
+/* The tree under the black card, and the slider that lets the years go by */
+#grow{max-width:440px;margin:0 auto}#gworth{margin:0;font-size:clamp(19px,6.2vw,24px);line-height:1.3;text-align:center}#plant{display:block;width:100%;border-radius:20px}#plant canvas{display:block;width:360px;max-width:100%;margin:0 auto}
+#gfig .axis{display:flex;justify-content:space-between;margin:0;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}#gfig .key{justify-content:space-between;margin:10px 0 0;font-variant-numeric:tabular-nums}#gfig .key span::before{background:linear-gradient(100deg,#dfe9dd,#6d8a75 60%,#45614e)}#gfig .key span+span::before{background:linear-gradient(100deg,#c9c9d2,#1d1d21 70%)}
+#gyear{-webkit-appearance:none;appearance:none;display:block;height:44px;min-height:44px;padding:0;border:0;background:none;touch-action:pan-y}#gyear::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--ink) var(--y,0%),#dcdcd6 var(--y,0%))}#gyear::-moz-range-track{height:6px;border-radius:9px;background:#dcdcd6}
+#gyear::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-13px;border-radius:50%;background:var(--chrome);box-shadow:0 0 0 3px #fff inset,0 0 0 1px #0003,0 3px 10px #0000003d}#gyear::-moz-range-thumb{width:32px;height:32px;border:0;border-radius:50%;background:#b9b9c0;box-shadow:0 0 0 3px #fff inset,0 0 0 1px #0003}
+.drop{position:absolute;z-index:3;overflow:clip;pointer-events:none}.drop i{position:absolute;left:0;top:0;width:40px;height:40px}.drop svg{display:block;filter:drop-shadow(0 2px 3px #0003)}
 .key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;color:var(--soft)}.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;background:var(--ink)}.key span+span::before{background:#b4b4ae}
 @media(hover:hover){.pill button:hover,button.pill:hover,.buy:hover{background:var(--fill)}.main:hover{background-position:80% 75%}.ghost:hover,.edit:hover{color:var(--ink)}}
 @media(max-width:520px){nav{grid-template-columns:auto 1fr}nav .pill:first-child{grid-column:1}}
@@ -288,7 +295,7 @@ form:has(.err:not([hidden])) .sum{display:none}
   <div class="deck" id="deck" hidden><p id="tip" aria-hidden="true"></p><button aria-label="Spending card" aria-pressed="true"><i></i></button><button class="save" aria-label="Savings card" aria-pressed="false"><i></i></button><button class="inv" aria-label="Investing card" aria-pressed="false"><i></i></button></div>
   <div class="acts" id="acts" hidden><button class="main" id="log"><span>Log a purchase</span></button><button class="ghost" id="more" aria-expanded="false" aria-controls="facts">More</button><i class="brk"></i><button class="ghost" id="new">New envelope</button><button class="ghost" id="newcost">New recurring cost</button><button class="ghost" id="newinc">Income</button><button class="ghost" id="sort">Arrange</button><button class="ghost" id="look" hidden>Month in review</button><button class="ghost" id="check">Evening check-in</button></div>
   <div class="acts only-save"><button class="main" id="newgoal"><span>New savings goal</span></button></div>
-  <div class="acts only-inv"><button class="main" id="ivgo2"><span>Mark as sent</span></button><button class="ghost" id="newinv">Investing plan</button></div>
+  <div class="acts only-inv"><button class="main" id="ivgo2"><span>Mark as sent</span></button><button class="ghost" id="newinv"><span>Investing plan</span></button></div>
   <dl class="facts" id="facts"></dl>
 </header>
 <form id="setup" hidden novalidate>
@@ -317,8 +324,9 @@ form:has(.err:not([hidden])) .sum{display:none}
 <section id="inv" aria-label="Investing" hidden><button id="iopen"><span class="big" id="ivamt"></span><span class="sub" id="ivsay"></span></button><button class="main" id="ivgo"><span>Sent</span></button></section>
 <ul class="envs" id="envs"></ul>
 <section id="goals" class="only-save" hidden><h2>Savings</h2><ul class="envs" id="jars"></ul></section>
-<section id="grow" class="only-inv" aria-label="The years ahead"><p class="sub" id="gnone">Set what you invest each month, and see here what it could grow to.</p>
-  <figure class="years" id="gfig" hidden><p id="gworth"></p><svg viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true"><path id="gall"/><path id="gpaid"/></svg><p class="axis"><span>Today</span><span id="gmid"></span><span id="gend"></span></p><p class="key" id="gkey"></p></figure><p class="hint" id="ghint"></p></section>
+<section id="grow" class="only-inv" aria-label="The years ahead"><p id="gworth"></p>
+  <button id="plant" aria-label="Investing plan"><canvas aria-hidden="true"></canvas></button>
+  <div id="gfig"><input type="range" id="gyear" min="0" max="30" value="0" aria-label="Years ahead"><p class="axis"><span>Today</span><span id="gmid"></span><span id="gend"></span></p><p class="key" id="gkey"></p></div><p class="hint" id="ghint"></p></section>
 <section id="log-area" hidden>
   <div id="held" hidden><div class="bar"><h2><span id="wn"></span>Waiting</h2></div><ul id="waits"></ul></div>
   <div id="fixed" hidden><div class="bar"><h2><span id="fn"></span>Recurring costs</h2></div><ul id="costs"></ul></div>
@@ -574,11 +582,12 @@ function drawEnvs(){
   const each=(c,i,box)=>{
     let n=nodes.get(c.id);
     if(!n){
-      const li=el('li','env'),tap=el('button','tap'),note=el('span','note'),money=el('span','money'),fw=el('span','fw'),front=el('span','front'),name=el('span','name'),left=el('span','left'),num=el('number-flow'),of=el('span','of'),edit=el('button','edit',T('Edit')),move=el('button','edit move'),pace=el('span','of'),bar=el('span','bar2');
-      left.append(num);front.append(name,left,of,bar,pace);fw.append(front);tap.append(el('span','back'),note,money,fw);li.append(tap,move,edit);
+      const li=el('li','env'),tap=el('button','tap'),note=el('span','note'),money=el('span','money'),fw=el('span','fw'),front=el('span','front'),name=el('span','name'),left=el('span','left'),num=el('number-flow'),of=el('span','of'),edit=el('button','edit',T('Edit')),move=el('button','edit move'),pace=el('span','of');
+      left.append(num);front.append(name,left,of,pace);fw.append(front);tap.append(el('span','back'),note,money,fw);li.append(tap,move,edit);
       tap.onclick=()=>c.goal?openMove(c.id):openBuy(null,c.id);edit.onclick=()=>openEnv(c.id);move.onclick=()=>openMove(c.id,!!c.goal);
-      nodes.set(c.id,n={li,tap,note,money,name,num,of,pace,edit,move,bar})}
-    const g=c.goal,b=g?g.cents:given(c),f=g?0:fixed(c.id),l=has(c),p=!g&&month===thisMonth()?plan.pace({budget:b,fixed:f,spent:bought(c.id)},today()):null;
+      nodes.set(c.id,n={li,tap,note,money,name,num,of,pace,edit,move})}
+    const g=c.goal;if(g&&!n.jar&&garden){const box=el('span','jar');n.tap.prepend(box);n.jar=garden.jar(box)}
+    const b=g?g.cents:given(c),f=g?0:fixed(c.id),l=has(c),p=!g&&month===thisMonth()?plan.pace({budget:b,fixed:f,spent:bought(c.id)},today()):null;
     const level=b>0?Math.max(0,Math.min(1,l/b)):0;n.li.style.setProperty('--l',level);
     n.li.classList.toggle('out',l<0);n.li.classList.toggle('goal',!!g);
     n.name.textContent=c.name;
@@ -586,7 +595,7 @@ function drawEnvs(){
     const until=p&&(p.perDay?T`${daily(p.perDay)} a day until the ${nth(p.last)}`:T`Nothing until the ${nth(p.last)}`);
     n.pace.textContent=!p?(l===0&&f?T('Recurring costs only'):''):p.fast&&p.perDay?T`Too fast: ${daily(p.perDay)} a day`:until;n.pace.className=p?.fast?'of fast':'of';n.pace.hidden=!n.pace.textContent;
     n.tap.setAttribute('aria-label',T`${c.name}: ${money(Math.abs(l))} ${l<0?T('over'):T('left of')} ${money(b,true)}. ${p?(p.fast?T('Spending too fast. '):'')+until+'. ':''}Log a purchase`);
-    n.bar.hidden=!g;n.move.textContent=g?T('Take out'):l<0?T('Cover it'):T('Move');n.move.hidden=g?l<=0:cats.length<2;
+    n.jar?.(level,drawn===month);n.move.textContent=g?T('Take out'):l<0?T('Cover it'):T('Move');n.move.hidden=g?l<=0:cats.length<2;
     n.move.setAttribute('aria-label',g?T`Take money out of ${c.name}`:l<0?T`Cover ${c.name}`:T`Move money into or out of ${c.name}`);
     if(g){
       n.of.textContent=l<0?T`over, goal ${money(b,true)}`:T`${Math.floor(level*100)}% of ${money(b,true)}`;const m=month>=thisMonth()?mv.monthly(g,l,month):null,when=g.by&&monName(g.by,{month:'long',...(g.by.slice(0,4)===month.slice(0,4)?{}:{year:'numeric'})});
@@ -595,7 +604,7 @@ function drawEnvs(){
     n.edit.setAttribute('aria-label',T`Edit ${c.name}`);
     if(box.children[i]!==n.li)box.insertBefore(n.li,box.children[i]||null);
     // Euros are drawn as what is left in notes and coins, other currencies as the chrome card
-    n.note.hidden=!!cash&&cur==='EUR';n.holds=holdsOf(c);if(cash&&n.money.clientWidth)cash.fill(n.money,...n.holds,drawn===month);
+    n.note.hidden=!!cash&&cur==='EUR';n.holds=holdsOf(c);if(cash&&!g&&n.money.clientWidth)cash.fill(n.money,...n.holds,drawn===month);
     if(purse?.n===n&&purse.back)cash.fill(purse.money,...n.holds,true)};
   if(drawn!==month&&purse?.back)stow();
   list.forEach((c,i)=>each(c,i,$('envs')));pots.forEach((c,i)=>each(c,i,$('jars')))}
@@ -695,12 +704,25 @@ function drawSave(){
     [pair((net<0?'−':'')+money(Math.abs(net),true),T`put aside in ${name}`),pair(money(lack,true),T('still to save'))]);
   if(at===1)$('facts').replaceChildren(...facts([[T('Saved'),money(all,true)],[T`Put aside in ${name}`,(net<0?'−':'')+money(Math.abs(net),true)],[T('Still to save'),money(lack,true)]]))}
 // The black card: what was sent to the broker, and under it the years ahead
+// The years are let go by with the slider. At 0 the tree is what was really paid in
+let garden=null,tree=null,grown=null;
+function drawTree(quick){
+  const{all,per,rate,far}=grown,none=!all&&!per,s=$('gyear');s.max=far;if(none)s.value=0;
+  const n=+s.value,p=iv.project(all,per,rate,far)[n],gain=p.worth-p.paid,year=+today().slice(0,4),worth=money(n?iv.rough(p.worth):all,true);
+  $('gworth').textContent=none?T('Plant your money tree'):n?T`About ${worth} in ${n} years`:all?T`Today: ${worth}`:T('The first shoot is up');
+  $('gfig').hidden=none;$('gmid').textContent=year+Math.round(far/2);$('gend').textContent=year+far;s.style.setProperty('--y',n/far*100+'%');s.setAttribute('aria-valuetext',$('gworth').textContent);
+  $('gkey').replaceChildren(el('span','',T`Growth ${money(n?iv.rough(gain):0,true)}`),el('span','',T`Paid in ${money(n?iv.rough(p.paid):all,true)}`));
+  $('ghint').textContent=none?T('Tap the seed and choose what you invest each month. Then drag through the years and see what it could grow to.'):n?T`With ${money(per,true)} a month and ${dec(rate)}% growth a year. That is an assumption, not a promise.`:T('Drag to let the years go by. The trunk is what you paid in, the leaves are what it could earn.');
+  if(!garden)return;tree||=garden.tree($('plant').firstChild);tree.show(none?0:garden.woodOf(p.paid),garden.leavesOf(p.paid,gain),quick)}
+$('gyear').oninput=()=>drawTree(true);
 function drawGrow(){
   const all=iv.total(invPlan),base=iv.baseIn(invPlan,month),per=base+iv.extraAvg(invPlan),m=invNow(),n=iv.streak(invPlan,month),y=iv.yearsOf(invPlan),rate=iv.rateOf(invPlan),name=long(month),open=month<=thisMonth()?m.open:0;
   faceNum('total3',all,T(' invested'));
   $('sub3').textContent=open?T`${money(open,true)} to send in ${name}`:n>1?T`${n} months in a row`:m.sent?T`${name} is sent`:all||per?T('so far'):T('No plan yet');
-  const end=years('g',all,per,rate,y),sent=Object.entries(invPlan.sent||{}).filter(([,c])=>c>0).sort(([a],[b])=>b.localeCompare(a));
-  $('gnone').hidden=!!(all||per);$('ghint').textContent=all||per?T`With ${money(per,true)} a month and ${dec(rate)}% growth a year. That is an assumption, not a promise.`:'';
+  const end=iv.project(all,per,rate,y)[y],sent=Object.entries(invPlan.sent||{}).filter(([,c])=>c>0).sort(([a],[b])=>b.localeCompare(a));
+  // Without a plan, setting one is all there is to do here, so it is the main button; later it is a quiet one
+  const first=!all&&!per&&!m.open,words=first?T('Set monthly amount'):T('Investing plan');$('newinv').className=first?'main':'ghost';$('newinv').firstChild.textContent=words;$('plant').setAttribute('aria-label',words);
+  grown={all,per,rate,far:Math.max(30,y)};if(at===2)drawTree();
   rear(2,sent.length?sent.map(([k,c])=>[monName(k),money(c,true),()=>{if(k!==month)go(k);openInv()}]):[[T('Nothing sent yet.')]],
     [pair(money(m.sent,true),m.open?T`of ${money(m.due,true)} invested`:T`invested in ${name}`),pair(money(iv.rough(end.worth),true),T`possible in ${y} years`)]);
   if(at===2)$('facts').replaceChildren(...facts([[T('Every month'),money(base,true)],[T('Invested so far'),money(all,true)],...(m.extra?[[T`On top in ${name}`,money(m.extra,true)]]:[]),...(n?[[T('In a row'),n===1?T('1 month'):T`${n} months`]]:[])]))}
@@ -906,6 +928,8 @@ const viewH=()=>window.visualViewport?.height||innerHeight;
 const calmly=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const stow=()=>{if(!purse)return;purse.box.remove();purse.n?.money.classList.remove('away');purse=null};
 // Where the envelope is, if its opening is on the screen
+// A jar is glass and has no notes to take out
+const paper=id=>{const n=nodes.get(id);return n?.li.classList.contains('goal')?null:n};
 const spot=n=>{const r=n?.li.isConnected&&n.li.getBoundingClientRect();return r&&r.width&&r.top+OPENING[0]>0&&r.top+OPENING[0]<innerHeight?r:null};
 // Everything below the envelope's opening is behind its front. x and y: where the envelope is, seen from `box`
 const behind=(box,x,y,w)=>{const[a,b]=OPENING.map(o=>y+o+'px');box.style.clipPath=`polygon(-3000px -3000px,3000px -3000px,3000px ${a},${x+w}px ${a},${x+w/2}px ${b},${x}px ${a},-3000px ${a})`};
@@ -920,12 +944,12 @@ function peekRoom(){
 function drawPurse(){
   if(!purse||purse.back)return;
   const cat=$('bcat').value,same=cat===purse.cat;
-  if(!same){purse.n?.money.classList.remove('away');purse.cat=cat;purse.n=nodes.get(cat);purse.n?.money.classList.add('away')}
+  if(!same){purse.n?.money.classList.remove('away');purse.cat=cat;purse.n=paper(cat);purse.n?.money.classList.add('away')}
   cash.peek(purse.money,Math.max(0,inside),peekH,$('fbuy').clientWidth-28,same)}
 const still=box=>box.querySelectorAll('svg').forEach(s=>s.style.animation='none');
 function takeMoney(){
   stow();peekFor='';if(!cash||cur!=='EUR'){peekRoom();return}
-  const cat=$('bcat').value,n=nodes.get(cat),at=spot(n),box=el('span','purse'),money=el('span','money');
+  const cat=$('bcat').value,n=paper(cat),at=spot(n),box=el('span','purse'),money=el('span','money');
   box.append(money);box.style.width=(n?.li.offsetWidth||170)+'px';$('dbuy').prepend(box);
   if(n){cash.fill(money,...n.holds);still(money);n.money.classList.add('away')}
   money.getBoundingClientRect();purse={box,money,n,cat};if(at)box.classList.add('rising');peekRoom();
@@ -1294,24 +1318,31 @@ const putInvest=p=>base.invest.set(p);
 const addBase=(m,cents)=>putInvest(iv.setBase(invPlan,m,Math.max(0,iv.baseIn(invPlan,m)+cents)));
 const invNow=()=>iv.monthOf(invPlan,flow(),month);
 function drawInv(){
-  const m=month<=thisMonth()?invNow():null,on=!!m?.open;$('inv').hidden=$('ivgo2').hidden=!on;$('newinv').classList.toggle('lone',!on);if(!on)return;
+  const m=month<=thisMonth()?invNow():null,on=!!m?.open;$('inv').hidden=$('ivgo2').hidden=!on;if(!on)return;
   const name=long(month);$('ivamt').textContent=money(m.open,true);
   $('ivsay').textContent=m.sent?T`more to invest in ${name}`:m.extra&&m.base?T`to invest in ${name}: ${money(m.base,true)} and ${money(m.extra,true)} on top`:m.extra?T`on top, to invest in ${name}`:T`to invest in ${name}`}
 $('ivgo').onclick=$('ivgo2').onclick=async()=>{
-  const was=invPlan,m=invNow(),at=month;if(!m.open||saving)return;
+  const was=invPlan,m=invNow(),when=month,wet=at===2&&tree;if(!m.open||saving)return;
+  // The tree waits for the coins
+  if(wet){$('gyear').value=0;tree.hold(true)}
   // Undo takes back this month's tick only, so a change made to the plan in between stays
-  try{await putInvest(iv.mark(was,at,m.due));toast(T`${money(m.open,true)} marked as sent`,()=>putInvest(iv.mark(invPlan,at,m.sent)))}catch(e){toast(why(e))}};
+  try{await putInvest(iv.mark(was,when,m.due));toast(T`${money(m.open,true)} marked as sent`,()=>putInvest(iv.mark(invPlan,when,m.sent)));if(wet)await pour()}catch(e){toast(why(e))}finally{if(wet)tree.hold(false)}};
+// Coins slide out of the black card and fall into the soil. If the pot is out of sight, they have nowhere to fall
+async function pour(){
+  const c=$('card').getBoundingClientRect(),p=$('plant').firstChild.getBoundingClientRect(),soil=p.top+p.height*garden.SOIL/garden.HIGH;
+  if(at!==2||soil>innerHeight-20||soil<c.bottom+40)return;
+  const box=el('div','drop');box.style.cssText=`left:${p.left+scrollX}px;top:${c.bottom+scrollY}px;width:${p.width}px;height:${soil+4-c.bottom}px`;document.body.append(box);
+  try{await garden.water(box,soil-c.bottom)}finally{box.remove()}}
 const dec=v=>String(v).replace('.',comma?',':'.');
-// The years ahead as a picture, in the window (`n`) and under the black card (`g`)
-function years(k,all,per,rate,n){
-  const pts=iv.project(all,per,rate,n),end=pts[n],top=Math.max(1,end.worth),e=i=>$(k+i);e('fig').hidden=!(all||per);
+// The years ahead as a picture in the window
+function years(all,per,rate,n){
+  const pts=iv.project(all,per,rate,n),end=pts[n],top=Math.max(1,end.worth),e=i=>$('n'+i);e('fig').hidden=!(all||per);
   const area=f=>'M0 120'+pts.map((p,i)=>`L${(i/n*320).toFixed(1)} ${(120-p[f]/top*116).toFixed(1)}`).join('')+'L320 120Z';
   e('all').setAttribute('d',area('worth'));e('paid').setAttribute('d',area('paid'));e('all').setAttribute('fill','#161615');e('paid').setAttribute('fill','#b4b4ae');
   const year=+today().slice(0,4);e('mid').textContent=year+Math.round(n/2);e('end').textContent=year+n;
   e('worth').textContent=T`About ${money(iv.rough(end.worth),true)} in ${n} years`;
   e('key').replaceChildren(el('span','',T`Growth ${money(iv.rough(end.worth-end.paid),true)}`),el('span','',T`Paid in ${money(iv.rough(end.paid),true)}`));
-  e('fig').setAttribute('aria-label',T`About ${money(iv.rough(end.worth),true)} in ${n} years: ${money(iv.rough(end.paid),true)} paid in and ${money(iv.rough(end.worth-end.paid),true)} growth, at ${dec(rate)}% a year with ${money(per,true)} a month`);
-  return end}
+  e('fig').setAttribute('aria-label',T`About ${money(iv.rough(end.worth),true)} in ${n} years: ${money(iv.rough(end.paid),true)} paid in and ${money(iv.rough(end.worth-end.paid),true)} growth, at ${dec(rate)}% a year with ${money(per,true)} a month`);}
 function openInv(){
   const b=iv.baseIn(invPlan,month);$('nbase').value=b?plain(b):'';$('nrate').value=dec(iv.rateOf(invPlan));$('nyears').value=iv.yearsOf(invPlan);$('nwait').value=plain(iv.waitFrom(invPlan));
   fail('nerr');invSum();$('dinv').showModal();if(!b)$('nbase').focus()}
@@ -1321,7 +1352,7 @@ function invSum(){
   $('nsum').hidden=!$('nsum').children.length;$('nnot').hidden=!m.sent;
   // The years ahead as a picture, from what is typed: what is paid in, and what it could grow to on top
   const typed=$('nbase').value.trim(),per=(typed?parse(typed)||0:0)+iv.extraAvg(invPlan),r=Number($('nrate').value.trim().replace(',','.')),yy=Number($('nyears').value.trim());
-  years('n',all,per,r>0&&r<=30?r:iv.rateOf(invPlan),Number.isInteger(yy)&&yy>0&&yy<=60?yy:y);
+  years(all,per,r>0&&r<=30?r:iv.rateOf(invPlan),Number.isInteger(yy)&&yy>0&&yy<=60?yy:y);
   $('nhint').textContent=T`What you send to your broker each month, from ${monName(month)}. It is planned before your budgets, and what you invest on top is counted here. From the second amount on, a purchase offers to wait a day. The growth is an assumption, not a promise.`}
 $('finv').onsubmit=async e=>{
   e.preventDefault();
@@ -1332,7 +1363,7 @@ $('finv').onsubmit=async e=>{
   if(!waitFrom){fail('nerr',T('Enter the amount from which a purchase should make you think twice, such as 100.'));$('nwait').focus();return}
   if(await save($('ngo'),'nerr',()=>putInvest({...iv.setBase(invPlan,month,cents),rate,years,waitFrom})))$('dinv').close()};
 $('nnot').onclick=async()=>{const was=invPlan,at=month,sent=iv.sentIn(was,at);if(await save($('nnot'),'nerr',()=>putInvest(iv.mark(was,at,0)))){$('dinv').close();toast(T`${long(at)} is not marked as sent any more`,()=>putInvest(iv.mark(invPlan,at,sent)))}};
-$('iopen').onclick=$('newinv').onclick=()=>openInv();
+$('iopen').onclick=$('newinv').onclick=$('plant').onclick=()=>openInv();
 for(const i of['nbase','nrate','nyears'])$(i).addEventListener('input',()=>{fail('nerr');invSum()});
 
 // ---- purchases that wait: after a day they are decided, and the best answer comes first
@@ -1498,7 +1529,7 @@ let slow=setTimeout(()=>say(T('Your saved budget is taking a while to load. Stil
 const fresh=s=>{if(!s.metadata.fromCache){clearTimeout(slow);say('')}};
 const rows=s=>s.docs.map(d=>({...d.data(),id:d.id}));
 async function connect(){
-  [plan,mv,cr,iv,wl,cash,rev]=await Promise.all([import('./plan.js'),import('./moves.js'),import('./carry.js'),import('./invest.js'),import('./wallet.js'),import('./cash.js').catch(()=>null),import('./review.js').catch(()=>null)]);
+  [plan,mv,cr,iv,wl,cash,rev,garden]=await Promise.all([import('./plan.js'),import('./moves.js'),import('./carry.js'),import('./invest.js'),import('./wallet.js'),import('./cash.js').catch(()=>null),import('./review.js').catch(()=>null),import('./garden.js').catch(()=>null)]);
   if(!window.claude?.use)return openHere();
   const user=await window.claude?.use?.('user'),db=await window.claude?.use?.('db'),id=await user?.id();
   if(!db||!id){clearTimeout(slow);$('sub').textContent='';say(T('Your budget can only be saved when you are signed in to Claude. Sign in, then reopen this page.'));return}
