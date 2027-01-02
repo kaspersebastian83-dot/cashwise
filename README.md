@@ -69,11 +69,11 @@ The English texts stay in the code. `lang.js` holds the German for each one, key
 
 | In the browser and Dropbox | In Claude, under `data/users/<id>` | Contents |
 | --- | --- | --- |
-| `envelopes` | `lists/envelopes` | `name`, `budgets`, `order`, `tint`, for a savings goal `goal`, and `closed` once it is closed |
+| `envelopes` | `lists/envelopes` | `name`, `budgets`, `order`, `tint`, `rest` (the rule for its leftover), for a savings goal `goal`, and `closed` once it is closed |
 | `purchases` | `lists/purchases` | `cat` (envelope id), `cents` (negative for a refund), `what`, `date`, `month`, `at`, and `shop` as Apple Pay named it |
 | `settings['recurring:<id>']` | `lists/recurring` | `what`, `terms`, `at` |
 | `settings['move:<id>']` | `lists/moves` | `from`, `to` (envelope ids), `cents`, `month`, `at` |
-| `settings['carry:<month>_<envelope id>']` | `lists/carry` | `cat`, `month`, `to`, `at`, and `cents` once the envelope is deleted |
+| `settings['carry:<month>_<envelope id>']` | `lists/carry` | `cat`, `month`, `to`, `at`, `over` when the month ended over its budget, and `cents` once the envelope is deleted |
 | `settings.main` | `settings` | `currency` |
 | `settings.income` | `income` | `months`: what comes in each month, from that month until a later one |
 | `settings.invest` | `invest` | `months`: what goes to the broker each month, from that month until a later one; `sent`: what was marked as sent for a month; `rate`, `years` and `waitFrom` |
@@ -89,9 +89,11 @@ The English texts stay in the code. `lang.js` holds the German for each one, key
 - A move is one record that both envelopes work their amount out from. Syncing cannot apply it twice or to one envelope only. It stays when one of its envelopes is deleted and keeps counting for the other.
 - `goal` is `{cents, since}`: the amount to reach and the first month, with `by` (a month) when it has a date. A goal has empty `budgets` and holds its money across months: all that was moved in, less what was moved out or spent from it as normal purchases.
 - A carry-over choice says where the money left in envelope `cat` at the end of `month` goes: `to` is the same envelope or a savings goal, and it arrives in the month after. There is one record per envelope and month, so two devices cannot carry it twice. The amount is not stored but worked out from that month, so a purchase added or changed there later still counts. Only when the envelope is deleted is the amount written down, as `cents`, so that the goal keeps it.
+- `rest` maps a month (`YYYY-MM`) to where the leftover goes from that month until a later one: the envelope's own id, a savings goal, `invest`, or `ask` to ask every month. The first answer to the leftover question is saved as the rule, and "Left at month's end" in the envelope's window changes it. What a rule carries is worked out (`auto` in `carry.js`) and never written. A choice for a single month comes before the rule. When the goal it points to is deleted or closed, what it already put there is written down as choices, and the app asks again. A device on an older version ignores `rest` and keeps asking.
+- A choice with `over` belongs to a month that ended over its budget. With `to` set to the envelope, the missing amount comes out of its next month; with an empty `to`, the next month starts fresh. This is asked every time and has no rule. An older version carries nothing for it.
 - Income is only compared with the budgets. It fills no envelope.
 - Recurring costs, moves and carry-over choices sit among the settings because the first version of `sync.js` drops kinds it does not know, and a device may still be running it.
-- Budgets restart every month. Money left over is carried only once there is a choice for it; until then the app asks. An overspent envelope carries nothing.
+- Budgets restart every month. Money left over, or missing, is carried only once there is a rule or a choice for it; until then the app asks. At the start of a month a note says once per device what the rules did (`cashwise:carried`).
 
 Keep these names when editing, or existing entries will stop showing.
 

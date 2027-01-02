@@ -27,6 +27,7 @@ export const serialize=data=>JSON.stringify(stable(data));
 
 const GOOD={
   envelopes:r=>typeof r.name==='string'&&isObject(r.budgets)&&Object.entries(r.budgets).every(([m,c])=>/^\d{4}-\d\d$/.test(m)&&Number.isFinite(c))&&
+    (r.rest===undefined||isObject(r.rest)&&Object.entries(r.rest).every(([m,to])=>/^\d{4}-\d\d$/.test(m)&&typeof to==='string'))&&
     (r.goal===undefined||isObject(r.goal)&&Number.isFinite(r.goal.cents)&&/^\d{4}-\d\d$/.test(r.goal.since)),
   purchases:r=>Number.isFinite(r.cents)&&typeof r.cat==='string'&&typeof r.what==='string'&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&r.month===r.date.slice(0,7),
   settings:(r,id)=>id.startsWith(MOVE)?typeof r.from==='string'&&typeof r.to==='string'&&Number.isFinite(r.cents)&&/^\d{4}-\d\d$/.test(r.month):
