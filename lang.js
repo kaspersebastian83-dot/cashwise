@@ -172,4 +172,12 @@ window.CASHWISE_DE={
 'Done for today.':'Fertig für heute.','Done for today. {} a day until the {}.':'Fertig für heute. {} am Tag bis zum {}','Opens by itself':'Öffnet sich von selbst','from {}':'ab {}','never':'nie',
 'Remind me every evening':'Jeden Abend erinnern','Tell Siri once: “Remind me about Cashwise every day at {}”.':'Sag einmal zu Siri: „Erinnere mich jeden Tag um {} an Cashwise“.',
 'Or add a daily reminder in the Reminders app. When it comes up, open Cashwise from your Home Screen and this window is there.':'Oder leg in der App „Erinnerungen“ eine tägliche Erinnerung an. Wenn sie kommt, öffne Cashwise vom Home-Bildschirm, und dieses Fenster ist da.',
+// ---- stocks bought now and then
+'Bought a stock':'Aktie gekauft','Edit stock':'Aktie ändern','Which one?':'Welche?','Paid with':'Bezahlt mit','Add stock':'Aktienkauf','Paid with extra money':'Mit extra Geld bezahlt','Add to my investments':'Zu meinen Investitionen','Stock':'Aktie','Stocks':'Aktien','Stock deleted':'Aktie gelöscht','Changes saved':'Änderungen gespeichert',
+'On top of the plan':'Zusätzlich zum Plan','bought on {}':'gekauft am {}','bought on {}, from {}':'gekauft am {}, aus {}','Stocks bought in {}':'Aktien gekauft im {}','From what waits to be invested, {}':'Aus dem noch zu Investierenden, {}',
+'Could be about {} in {} years':'Könnten in {1} Jahren etwa {0} sein','{} invested':'{} investiert','{} invested in {}':'{} in {} investiert',
+'{} still waits to be invested. If you bought it with that, choose it here, or it counts twice.':'{} sind noch zu investieren. Hast du sie damit gekauft, wähle das hier aus, sonst zählt es doppelt.',
+'Choose the day you bought it, not one ahead.':'Wähle den Tag des Kaufs, keinen künftigen.','Only {} waits to be invested in {}.':'Im {1} sind nur noch {0} zu investieren.',
+'The bank statement already brought {} as spending, from {} in {}. If that is this stock, delete that purchase. Tap again to add the stock.':'Der Kontoauszug hat schon {} als Ausgabe eingetragen, von {} in {}. Ist das diese Aktie, lösche die Ausgabe. Tippe noch einmal, um die Aktie einzutragen.',
+'{}, bought on {}?':'{}, gekauft am {}?','stock bought on {}?':'Aktie, gekauft am {}?',
 };

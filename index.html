@@ -206,6 +206,7 @@ form:has(.err:not([hidden])) .sum{display:none}
 #gyear{-webkit-appearance:none;appearance:none;display:block;height:44px;min-height:44px;padding:0;border:0;background:none;touch-action:pan-y}#gyear::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--ink) var(--y,0%),#dcdcd6 var(--y,0%))}#gyear::-moz-range-track{height:6px;border-radius:9px;background:#dcdcd6}
 #gyear::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-13px;border-radius:50%;background:var(--chrome);box-shadow:0 0 0 3px #fff inset,0 0 0 1px #0003,0 3px 10px #0000003d}#gyear::-moz-range-thumb{width:32px;height:32px;border:0;border-radius:50%;background:#b9b9c0;box-shadow:0 0 0 3px #fff inset,0 0 0 1px #0003}
 .drop{position:absolute;z-index:3;overflow:clip;pointer-events:none}.drop i{position:absolute;left:0;top:0;width:40px;height:40px}.drop svg{display:block;filter:drop-shadow(0 2px 3px #0003)}
+#ycash{margin-bottom:2px}#dstock p.fut{margin-top:0}#dstock #ypick{margin-top:6px}#dstock .foot{margin-top:6px}#dstock .hint{margin-top:4px}.only-inv{column-gap:14px}.acts.only-inv .main{flex:1 0 auto}.only-inv .main span{padding:0 8px;white-space:nowrap}
 .key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;color:var(--soft)}.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;background:var(--ink)}.key span+span::before{background:#b4b4ae}
 @media(hover:hover){.pill button:hover,button.pill:hover,.buy:hover{background:var(--fill)}.main:hover{background-position:80% 75%}.ghost:hover,.edit:hover{color:var(--ink)}}
 @media(max-width:520px){nav{grid-template-columns:auto 1fr}nav .pill:first-child{grid-column:1}}
@@ -297,7 +298,7 @@ form:has(.err:not([hidden])) .sum{display:none}
   <div class="deck" id="deck" hidden><p id="tip" aria-hidden="true"></p><button aria-label="Spending card" aria-pressed="true"><i></i></button><button class="save" aria-label="Savings card" aria-pressed="false"><i></i></button><button class="inv" aria-label="Investing card" aria-pressed="false"><i></i></button></div>
   <div class="acts" id="acts" hidden><button class="main" id="log"><span>Log a purchase</span></button><button class="ghost" id="nobuy">Not bought</button><button class="ghost" id="more" aria-expanded="false" aria-controls="facts">More</button><i class="brk"></i><button class="ghost" id="new">New envelope</button><button class="ghost" id="newcost">New recurring cost</button><button class="ghost" id="newinc">Income</button><button class="ghost" id="bank">Bank statement</button><button class="ghost" id="sort">Arrange</button><button class="ghost" id="look" hidden>Month in review</button><button class="ghost" id="check">Evening check-in</button></div>
   <div class="acts only-save"><button class="main" id="newgoal"><span>New savings goal</span></button></div>
-  <div class="acts only-inv"><button class="main" id="ivgo2"><span>Mark as sent</span></button><button class="ghost" id="newinv"><span>Investing plan</span></button></div>
+  <div class="acts only-inv"><button class="main" id="ivgo2"><span>Mark as sent</span></button><button class="ghost" id="newstock"><span>Add stock</span></button><button class="ghost" id="newinv"><span>Investing plan</span></button></div>
   <dl class="facts" id="facts"></dl>
 </header>
 <form id="setup" hidden novalidate>
@@ -332,7 +333,7 @@ form:has(.err:not([hidden])) .sum{display:none}
 <section id="log-area" hidden>
   <div id="held" hidden><div class="bar"><h2><span id="wn"></span>Waiting</h2></div><ul id="waits"></ul></div>
   <div id="fixed" hidden><div class="bar"><h2><span id="fn"></span>Recurring costs</h2></div><ul id="costs"></ul></div>
-  <div id="moved" hidden><div class="bar"><h2><span id="mn"></span>Moved</h2></div><ul id="moves"></ul></div>
+  <div id="moved" hidden><div class="bar"><h2><span id="mn"></span><span id="mt">Moved</span></h2></div><ul id="moves"></ul></div>
   <div class="bar" id="finds"><h2><span id="n"></span>Purchases</h2><div class="find"><input id="q" type="search" placeholder="Search all months" aria-label="Search purchases in all months"><select id="fcat" aria-label="Show envelope"></select></div></div>
   <ul id="buys"></ul>
 </section>
@@ -409,6 +410,17 @@ form:has(.err:not([hidden])) .sum{display:none}
   <p class="hint" id="nhint"></p>
   <p class="err" id="nerr" role="alert" hidden></p>
   <div class="foot"><button class="main" id="ngo"><span>Save</span></button><button type="button" class="ghost" id="nnot">Not sent yet</button></div>
+</form></dialog>
+<dialog id="dstock" aria-labelledby="yt"><form id="fstock" novalidate>
+  <div class="head"><h2 id="yt">Bought a stock</h2><button type="button" class="ghost" data-x>Cancel</button></div>
+  <input class="huge" id="yamt" aria-label="Amount" inputmode="decimal" autocomplete="off" placeholder="0.00">
+  <div class="cash" id="ycash" aria-hidden="true"></div>
+  <p class="hint fut" id="yfut" hidden></p>
+  <div class="two"><label>Which one?<input id="ywhat" autocomplete="off" maxlength="120" placeholder="Optional" list="ywhats"></label><datalist id="ywhats"></datalist><label>Date<input id="ydate" type="date"></label></div>
+  <label id="ypick"><select id="yfrom" aria-label="Paid with"></select></label>
+  <p class="hint" id="yhint" hidden></p>
+  <p class="err" id="yerr" role="alert" hidden></p>
+  <div class="foot"><button class="main" id="ygo"><span></span></button><button type="button" class="ghost del" id="ydel"><span>Delete</span></button></div>
 </form></dialog>
 <dialog id="dwait" aria-labelledby="wt"><form id="fwait" novalidate>
   <div class="head"><h2 id="wt"></h2><button type="button" class="ghost" data-x>Cancel</button></div>
@@ -544,7 +556,7 @@ function parse(s){
 // Typed amounts use the same decimal sign as the amounts on the page
 const comma=(1.5).toLocaleString().includes(',');
 const plain=c=>(c/100).toFixed(2).replace('.',comma?',':'.');
-for(const i of['bamt','eamt','camt','vamt','iamt','nbase'])$(i).placeholder=plain(0);
+for(const i of['bamt','eamt','camt','vamt','iamt','nbase','yamt'])$(i).placeholder=plain(0);
 // A budget holds from the month it was set until a later month changes it
 // A closed envelope keeps its past and gets nothing from the month it was closed in
 const shut=(c,m)=>!!c.closed&&c.closed<=m;
@@ -642,18 +654,19 @@ function drawCosts(){
     t.append(el('span','',r.what),' ',el('small','',(cats.find(c=>c.id===r.cat)?.name||T('Deleted envelope'))+(r.every===3?T`, ${money(r.total,true)} every 3 months`:T`, ${money(r.every===12?r.total:r.cents*12,true)} a year`)));
     btn.append(t,el('span','amt','−'+money(r.cents)));btn.onclick=()=>openCost(r.id);li.append(btn);return li}))}
 
-const nameOf=id=>id===iv?.INVEST?T('Investing'):cats.find(c=>c.id===id)?.name||T('Deleted envelope');
+const nameOf=id=>id===iv?.INVEST?T('Investing'):id===iv?.STOCK?T('Stocks'):cats.find(c=>c.id===id)?.name||T('Deleted envelope');
 const isGoal=id=>!!cats.find(c=>c.id===id)?.goal,toGoal=v=>isGoal(v.to)||isGoal(v.from);
 function drawMoves(){
-  const list=[...moves,...book().carried].filter(v=>v.month===month&&(!at||(at===1?toGoal(v):v.to===iv.INVEST))).sort((a,b)=>(b.choice||b).at-(a.choice||a).at);
-  $('moved').hidden=!list.length;$('mn').textContent=list.length;
+  const list=[...moves,...book().carried].filter(v=>v.month===month&&(at===1?toGoal(v):at?v.to===iv.INVEST||v.to===iv.STOCK:v.to!==iv.STOCK||!!v.from&&v.from!==iv.INVEST)).sort((a,b)=>(b.choice||b).at-(a.choice||a).at);
+  $('moved').hidden=!list.length;$('mn').textContent=list.length;$('mt').textContent=at===2?T('On top of the plan'):T('Moved');
   $('moves').replaceChildren(...list.map(v=>{
     const li=el('li'),btn=el('button','buy'),t=el('span');
     const h=v.choice,was=h&&monName(h.month,{month:'long'});
-    if(h?.over)t.append(el('span','',nameOf(h.cat)),' ',el('small','',T`was over in ${was}`));
+    if(v.to===iv.STOCK)t.append(el('span','',v.what||T('Stock')),' ',el('small','',!v.from?T`bought on ${dated(v.date)}`:T`bought on ${dated(v.date)}, from ${nameOf(v.from)}`));
+    else if(h?.over)t.append(el('span','',nameOf(h.cat)),' ',el('small','',T`was over in ${was}`));
     else if(h&&h.to===h.cat)t.append(el('span','',nameOf(h.cat)),' ',el('small','',T`kept from ${was}`));
     else t.append(el('span','',nameOf(h?h.cat:v.from)),' ',el('small','',h?T`left from ${was}, to`:T('to')),' ',el('span','',nameOf(v.to)),...(v.what?[' ',el('small','',T`instead of ${v.what}`)]:[]));
-    btn.append(t,el('span','amt',v.cents<0?'−'+money(-v.cents):money(v.cents)));btn.onclick=()=>h?openCarry(h):openMove(v.to,false,v);btn.disabled=!!h&&!cats.some(c=>c.id===h.cat);li.append(btn);return li}))}
+    btn.append(t,el('span','amt',v.cents<0?'−'+money(-v.cents):money(v.cents)));btn.onclick=()=>h?openCarry(h):openFlow(v);btn.disabled=!!h&&!cats.some(c=>c.id===h.cat);li.append(btn);return li}))}
 
 function options(sel,first,list=cats){
   const v=sel.value,o=list.map(c=>new Option(c.name,c.id));if(first)o.unshift(new Option(first,''));
@@ -699,11 +712,11 @@ function rear(k,lines,pairs){
   slides[k].querySelector('.sign').replaceChildren(...rows);slides[k].querySelector('.glance').replaceChildren(...pairs)}
 function drawRear(p){
   // All that was spent, from savings goals too, as in the month in review
-  const out=[...buys,...due()].reduce((s,x)=>s+x.cents,0),name=long(month),m=iv.monthOf(invPlan,flow(),month);
+  const out=[...buys,...due()].reduce((s,x)=>s+x.cents,0),name=long(month),m=iv.monthOf(invPlan,flow(),month),own=iv.stocks(moves,month);
   const last=[...buys].sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at).map(b=>[b.what||nameOf(b.cat),b.cents<0?'+'+money(-b.cents):'−'+money(b.cents),()=>openBuy(b)]);
   const end=asDate(nextMonth(month));end.setDate(0);
   rear(0,last.length?last:[[T`Nothing bought in ${name} yet.`]],[month===thisMonth()?pair(daily(p?.perDay||0),T`a day until the ${nth(end.getDate())}`):pair(money(out,true),T`spent in ${name}`),
-    pair(money(m.sent,true),m.open?T`of ${money(m.due,true)} invested`:T`invested in ${name}`)]);
+    pair(money(m.sent+own,true),m.open?T`of ${money(m.due+own,true)} invested`:T`invested in ${name}`)]);
   $('flip').hidden=$('deck').hidden=false}
 const faceNum=(id,c,word)=>{const e=$(id);if(!e.firstChild)e.append(el('number-flow'),el('span'));roll(e.firstChild,Math.abs(c));e.lastChild.textContent=word};
 // The gold card: what is in all savings goals, and what went in and out of them this month
@@ -712,10 +725,10 @@ function drawSave(){
   const list=flow().filter(v=>v.month===month&&toGoal(v)).sort((a,b)=>(b.choice||b).at-(a.choice||a).at),net=list.reduce((s,v)=>s+(isGoal(v.to)&&isGoal(v.from)?0:signed(v)),0);
   const lack=pots.reduce((s,g)=>s+Math.max(0,g.goal.cents-held(g)),0);
   faceNum('total2',all,all<0?T(' over'):T(' saved'));$('sub2').textContent=!pots.length?T('No savings goal yet'):pots.length===1?T`for ${pots[0].name}`:T`for ${pots.length} goals`;
-  rear(1,list.length?list.map(v=>{const h=v.choice,inn=isGoal(v.to);return[inn?T`From ${nameOf(h?h.cat:v.from)}`:T`To ${nameOf(v.to)}`,(inn?'+':'−')+money(v.cents),()=>h?openCarry(h):openMove(v.to,false,v)]}):[[T`Nothing put aside in ${name} yet.`]],
+  rear(1,list.length?list.map(v=>{const h=v.choice,inn=isGoal(v.to);return[inn?T`From ${nameOf(h?h.cat:v.from)}`:T`To ${nameOf(v.to)}`,(inn?'+':'−')+money(v.cents),()=>h?openCarry(h):openFlow(v)]}):[[T`Nothing put aside in ${name} yet.`]],
     [pair((net<0?'−':'')+money(Math.abs(net),true),T`put aside in ${name}`),pair(money(lack,true),T('still to save'))]);
   if(at===1)$('facts').replaceChildren(...facts([[T('Saved'),money(all,true)],[T`Put aside in ${name}`,(net<0?'−':'')+money(Math.abs(net),true)],[T('Still to save'),money(lack,true)]]))}
-// The black card: what was sent to the broker, and under it the years ahead
+// The black card: what was sent to the broker and bought now and then, and under it the years ahead
 // The years are let go by with the slider. At 0 the tree is what was really paid in
 let garden=null,tree=null,grown=null;
 function drawTree(quick){
@@ -727,17 +740,22 @@ function drawTree(quick){
   $('ghint').textContent=none?T('Tap the seed and choose what you invest each month. Then drag through the years and see what it could grow to.'):n?T`With ${money(per,true)} a month and ${dec(rate)}% growth a year. That is an assumption, not a promise.`:T('Drag to let the years go by. The trunk is what you paid in, the leaves are what it could earn.');
   if(!garden)return;tree||=garden.tree($('plant').firstChild);tree.show(none?0:garden.woodOf(p.paid),garden.leavesOf(p.paid,gain),quick)}
 $('gyear').oninput=()=>drawTree(true);
+const paidIn=()=>iv.total(invPlan)+iv.stocks(moves);
 function drawGrow(){
-  const all=iv.total(invPlan),base=iv.baseIn(invPlan,month),per=base+iv.extraAvg(invPlan),m=invNow(),n=iv.streak(invPlan,month),y=iv.yearsOf(invPlan),rate=iv.rateOf(invPlan),name=long(month),open=month<=thisMonth()?m.open:0;
+  const own=iv.stocks(moves,month),all=paidIn(),base=iv.baseIn(invPlan,month),per=base+iv.extraAvg(invPlan),m=invNow(),n=iv.streak(invPlan,month),y=iv.yearsOf(invPlan),rate=iv.rateOf(invPlan),name=long(month),open=month<=thisMonth()?m.open:0;
   faceNum('total3',all,T(' invested'));
   $('sub3').textContent=open?T`${money(open,true)} to send in ${name}`:n>1?T`${n} months in a row`:m.sent?T`${name} is sent`:all||per?T('so far'):T('No plan yet');
-  const end=iv.project(all,per,rate,y)[y],sent=Object.entries(invPlan.sent||{}).filter(([,c])=>c>0).sort(([a],[b])=>b.localeCompare(a));
+  const end=iv.project(all,per,rate,y)[y],
+    // A month that was sent stands above the stocks bought in it
+    sent=[...Object.entries(invPlan.sent||{}).filter(([,c])=>c>0).map(([k,c])=>[k+'-32',monName(k),c,()=>{if(k!==month)go(k);openInv()}]),...moves.filter(v=>v.to===iv.STOCK).map(v=>[v.date,v.what||T('Stock'),v.cents,()=>openStock(v)])].sort(([a],[b])=>b.localeCompare(a));
   // Without a plan, setting one is all there is to do here, so it is the main button; later it is a quiet one
   const first=!all&&!per&&!m.open,words=first?T('Set monthly amount'):T('Investing plan');$('newinv').className=first?'main':'ghost';$('newinv').firstChild.textContent=words;$('plant').setAttribute('aria-label',words);
+  // With the month sent, noting a stock is what is left to do here
+  $('newstock').className=!first&&!open?'main':'ghost';
   grown={all,per,rate,far:Math.max(30,y)};if(at===2)drawTree();
-  rear(2,sent.length?sent.map(([k,c])=>[monName(k),money(c,true),()=>{if(k!==month)go(k);openInv()}]):[[T('Nothing sent yet.')]],
-    [pair(money(m.sent,true),m.open?T`of ${money(m.due,true)} invested`:T`invested in ${name}`),pair(money(iv.rough(end.worth),true),T`possible in ${y} years`)]);
-  if(at===2)$('facts').replaceChildren(...facts([[T('Every month'),money(base,true)],[T('Invested so far'),money(all,true)],...(m.extra?[[T`On top in ${name}`,money(m.extra,true)]]:[]),...(n?[[T('In a row'),n===1?T('1 month'):T`${n} months`]]:[])]))}
+  rear(2,sent.length?sent.map(([,t,c,f])=>[t,money(c,true),f]):[[T('Nothing sent yet.')]],
+    [pair(money(m.sent+own,true),m.open?T`of ${money(m.due+own,true)} invested`:T`invested in ${name}`),pair(money(iv.rough(end.worth),true),T`possible in ${y} years`)]);
+  if(at===2)$('facts').replaceChildren(...facts([[T('Every month'),money(base,true)],[T('Invested so far'),money(all,true)],...(m.extra?[[T`On top in ${name}`,money(m.extra,true)]]:[]),...(own?[[T`Stocks bought in ${name}`,money(own,true)]]:[]),...(n?[[T('In a row'),n===1?T('1 month'):T`${n} months`]]:[])]))}
 
 let turned=false;const angles=[0,0,0];
 // It turns away under the finger: pressing the right half sends the right edge back, the left half the left edge
@@ -988,7 +1006,10 @@ function putBack(from){
 // The typed amount as notes and coins, as large as fits above the keyboard. Only euros are drawn.
 function showCash(){
   if($('dbuy').open)peekRoom();
-  const[d,box,amt]=[['dmove','vcash','vamt'],['dcarry','kcash'],['dbuy','cash','bamt']].map(x=>x.map($)).find(([d])=>d.open)||[];if(!cash||!d)return;
+  const[d,box,amt]=[['dmove','vcash','vamt'],['dstock','ycash','yamt'],['dcarry','kcash'],['dbuy','cash','bamt']].map(x=>x.map($)).find(([d])=>d.open)||[];if(!d)return;
+  // With little room above the keyboard the line about the years gives way first
+  if(d.id==='dstock'){$('yfut').hidden=!parse(amt.value);if(d.scrollHeight-box.offsetHeight>viewH()-12)$('yfut').hidden=true}
+  if(!cash)return;
   const rest=(d.id==='dbuy'?$('fbuy'):d).scrollHeight-box.offsetHeight,room=viewH()-20-rest-(d.id==='dbuy'?peekH:0);
   cash.lay(box,cur!=='EUR'?0:amt?(futOn&&amt.id==='bamt'?later(parse(amt.value)||0):parse(amt.value)||0):Math.max(0,carry.cents),Math.max(0,room))}
 // What the typed amount could become if it were invested instead. A tap shows it as notes.
@@ -1144,12 +1165,12 @@ $('bafile').onchange=async()=>{
     if(!$('dbank').open)return;
     if(!got){fail('baerr',T`No dates and amounts were found in ${f.name}. It has to be a CSV file with your transactions, not a PDF or a ZIP.`);return}
     files.push(got)}
-  sheet=bk.sortOut(files,{buys:all,taps:openTaps(),costs,done:banks,cur,from:firstMonth()+'-01',usable:takes});
+  sheet=bk.sortOut(files,{buys:all,taps:openTaps(),costs,done:banks,cur,from:firstMonth()+'-01',usable:takes,stocks:moves.filter(v=>v.to===iv.STOCK)});
   // Whose accounts these are is remembered as a fingerprint, for the day only one of the files is read
   sheet.own=[...new Set(files.flatMap(f=>f.own))].filter(id=>!banks.some(b=>b.id===id));
   for(const r of sheet.rows){r.to=r.out?'out':r.cat;r.part=r.out?2:r.cat?1:0}
   drawBank()};
-const bankWhy=r=>r.why==='cost'?T`recurring cost ${r.match.what}?`:r.why==='before'?T('left out last time'):r.why==='buy'?T`same as ${r.match.what||nameOf(r.match.cat)}, ${dated(r.match.date)}?`:r.tap?T('paid with Apple Pay'):r.cents<0?T('refund'):'';
+const bankWhy=r=>r.why==='cost'?T`recurring cost ${r.match.what}?`:r.why==='before'?T('left out last time'):r.why==='stock'?(r.match.what?T`${r.match.what}, bought on ${dated(r.match.date)}?`:T`stock bought on ${dated(r.match.date)}?`):r.why==='buy'?T`same as ${r.match.what||nameOf(r.match.cat)}, ${dated(r.match.date)}?`:r.tap?T('paid with Apple Pay'):r.cents<0?T('refund'):'';
 function drawBank(){
   const{rows,count:n}=sheet,some=rows.length>0;
   $('basay').textContent=some?'':T('Nothing new on this statement.');$('basay').hidden=some;
@@ -1465,11 +1486,59 @@ $('ivgo').onclick=$('ivgo2').onclick=async()=>{
   // Undo takes back this month's tick only, so a change made to the plan in between stays
   try{await putInvest(iv.mark(was,when,m.due));toast(T`${money(m.open,true)} marked as sent`,()=>putInvest(iv.mark(invPlan,when,m.sent)));if(wet)await pour()}catch(e){toast(why(e))}finally{if(wet)tree.hold(false)}};
 // Coins slide out of the black card and fall into the soil. If the pot is out of sight, they have nowhere to fall
-async function pour(){
+async function pour(cents){
   const c=$('card').getBoundingClientRect(),p=$('plant').firstChild.getBoundingClientRect(),soil=p.top+p.height*garden.SOIL/garden.HIGH;
   if(at!==2||soil>innerHeight-20||soil<c.bottom+40)return;
   const box=el('div','drop');box.style.cssText=`left:${p.left+scrollX}px;top:${c.bottom+scrollY}px;width:${p.width}px;height:${soil+4-c.bottom}px`;document.body.append(box);
-  try{await garden.water(box,soil-c.bottom)}finally{box.remove()}}
+  // A stock in euros falls as its own notes and coins
+  try{await(cents&&cash&&cur==='EUR'?garden.plant(box,soil-c.bottom,cash.drawings(cents,9)):garden.water(box,soil-c.bottom))}finally{box.remove()}}
+
+// ---- stocks bought now and then, outside the plan: a move to STOCK, which counts as invested at once
+let stock=null;
+const openFlow=v=>v.to===iv.STOCK?openStock(v):openMove(v.to,false,v);
+// What an envelope or goal still holds in a month, and what of the month's money on top still waits, without the stock being edited
+function canPay(from,m){
+  const not=stock?.id,c=cats.find(c=>c.id===from);
+  if(from===iv.INVEST)return iv.waitingIn(invPlan,flow(not),m);
+  return!c||!takes(from,m)?0:c.goal?mv.spare(flow(not),spentOf(c.id),c.id,m):(not?bookOf(moves.filter(v=>v.id!==not)):book()).left(c,m)}
+const stockDay=()=>$('ydate').value||today();
+function payers(was=$('yfrom').value){
+  const m=stockDay().slice(0,7),wait=canPay(iv.INVEST,m),list=[new Option(T('Paid with extra money'),'')];
+  if(wait>0||was===iv.INVEST)list.push(new Option(T`From what waits to be invested, ${money(Math.max(0,wait),true)}`,iv.INVEST));
+  for(const c of cats){const n=canPay(c.id,m);if(n>0||c.id===was)list.push(new Option(`${T('From')} ${c.name}, ${money(Math.max(0,n),true)} ${c.goal?T('saved'):T('left')}`,c.id))}
+  // An envelope that was deleted since stays what it was
+  if(was&&!list.some(o=>o.value===was))list.push(new Option(nameOf(was),was));
+  $('yfrom').replaceChildren(...list);$('yfrom').value=was}
+function openStock(v){
+  stock=v||null;sure='';$('yt').textContent=v?T('Edit stock'):T('Bought a stock');$('ygo').firstChild.textContent=v?T('Save changes'):T('Add to my investments');$('ydel').hidden=!v;
+  $('yamt').value=v?plain(v.cents):'';$('ywhat').value=v?.what||'';$('ydate').value=v?v.date:today();$('ydate').max=today();payers(v?.from||'');
+  $('ywhats').replaceChildren(...[...new Set([...moves].filter(x=>x.to===iv.STOCK&&x.what).sort((a,b)=>b.at-a.at).map(x=>x.what))].slice(0,12).map(w=>new Option(w)));
+  fail('yerr');stockSum();$('dstock').showModal();showCash();$('yamt').focus()}
+function stockSum(){
+  const a=parse($('yamt').value)||0,from=$('yfrom').value,wait=from?0:canPay(iv.INVEST,stockDay().slice(0,7)),n=iv.yearsOf(invPlan);
+  if(a)$('yfut').textContent=T`Could be about ${money(later(a),true)} in ${n} years`;
+  $('yhint').hidden=!(wait>0);if(wait>0)$('yhint').textContent=T`${money(wait,true)} still waits to be invested. If you bought it with that, choose it here, or it counts twice.`}
+for(const i of['yamt','yfrom','ydate'])$(i).addEventListener('input',()=>{fail('yerr');if(i==='ydate')payers();stockSum();showCash()});
+$('newstock').onclick=()=>openStock();
+$('fstock').onsubmit=async e=>{
+  e.preventDefault();if(saving)return;
+  const cents=parse($('yamt').value),what=$('ywhat').value.trim(),date=stockDay(),m=date.slice(0,7),from=$('yfrom').value,old=stock;
+  if(!cents){fail('yerr',T`Enter an amount, such as ${plain(25000)}.`);$('yamt').focus();return}
+  if(date>today()){fail('yerr',T('Choose the day you bought it, not one ahead.'));return}
+  const same=old&&old.from===from&&old.month===m&&cents<=old.cents,most=from?canPay(from,m):0;
+  if(from&&!same&&cents>most){fail('yerr',from===iv.INVEST?T`Only ${money(Math.max(0,most),true)} waits to be invested in ${long(m)}.`:T`There is only ${money(Math.max(0,most),true)} left in ${nameOf(from)}.`);$('yamt').focus();return}
+  // A statement may have brought the same money as spending before
+  const twice=!old&&wl.brought(all.filter(wl.fromBank),[],date,cents,cur);
+  if(twice&&sure!==date+cents){sure=date+cents;fail('yerr',T`The bank statement already brought ${money(cents)} as spending, from ${twice.what||T('Unknown shop')} in ${nameOf(twice.cat)}. If that is this stock, delete that purchase. Tap again to add the stock.`);return}
+  const id=old?.id||base.moves.doc().id,v={from,to:iv.STOCK,cents,month:m,date,at:old?.at||Date.now(),...(what?{what}:{})},wet=!old&&at===2&&tree;
+  if(wet){$('gyear').value=0;tree.hold(true)}
+  try{
+    if(!await save($('ygo'),'yerr',()=>putMove(id,v)))return;
+    $('dstock').close();toast(old?T('Changes saved'):what?T`${money(cents,true)} invested in ${what}`:T`${money(cents,true)} invested`,()=>old?putMove(id,old):base.moves.doc(id).delete());
+    if(wet)await pour(cents)}
+  finally{if(wet)tree.hold(false)}};
+$('ydel').onclick=async()=>{const v=stock;if(await save($('ydel'),'yerr',()=>base.moves.doc(v.id).delete())){$('dstock').close();toast(T('Stock deleted'),()=>putMove(v.id,v))}};
+
 const dec=v=>String(v).replace('.',comma?',':'.');
 // The years ahead as a picture in the window
 function years(all,per,rate,n){
@@ -1484,8 +1553,8 @@ function openInv(){
   const b=iv.baseIn(invPlan,month);$('nbase').value=b?plain(b):'';$('nrate').value=dec(iv.rateOf(invPlan));$('nyears').value=iv.yearsOf(invPlan);$('nwait').value=plain(iv.waitFrom(invPlan));
   fail('nerr');invSum();$('dinv').showModal();if(!b)$('nbase').focus()}
 function invSum(){
-  const all=iv.total(invPlan),n=iv.streak(invPlan,month),m=invNow(),y=iv.yearsOf(invPlan),row=(t,v)=>{const d=el('div');d.append(el('dt','',t),el('dd','',v));return d};
-  $('nsum').replaceChildren(...[all&&row(T('Invested so far'),money(all,true)),n&&row(T('In a row'),n===1?T('1 month'):T`${n} months`),m.extra&&row(T`On top in ${long(month)}`,money(m.extra,true))].filter(Boolean));
+  const own=iv.stocks(moves,month),all=paidIn(),n=iv.streak(invPlan,month),m=invNow(),y=iv.yearsOf(invPlan),row=(t,v)=>{const d=el('div');d.append(el('dt','',t),el('dd','',v));return d};
+  $('nsum').replaceChildren(...[all&&row(T('Invested so far'),money(all,true)),n&&row(T('In a row'),n===1?T('1 month'):T`${n} months`),m.extra&&row(T`On top in ${long(month)}`,money(m.extra,true)),own&&row(T`Stocks bought in ${long(month)}`,money(own,true))].filter(Boolean));
   $('nsum').hidden=!$('nsum').children.length;$('nnot').hidden=!m.sent;
   // The years ahead as a picture, from what is typed: what is paid in, and what it could grow to on top
   const typed=$('nbase').value.trim(),per=(typed?parse(typed)||0:0)+iv.extraAvg(invPlan),r=Number($('nrate').value.trim().replace(',','.')),yy=Number($('nyears').value.trim());

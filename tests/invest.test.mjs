@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {extraAvg,project,futureEach,waitFrom,ready,step,share,DAY,INVEST,future,rough,rateOf,yearsOf,baseIn,extraIn,monthOf,total,streak,setBase,mark} from '../invest.js';
+import {STOCK,stocks,waitingIn,extraAvg,project,futureEach,waitFrom,ready,step,share,DAY,INVEST,future,rough,rateOf,yearsOf,baseIn,extraIn,monthOf,total,streak,setBase,mark} from '../invest.js';
 
 test('an amount grows by the rate every year',()=>{
   assert.equal(future(6000,5,20),15920);
@@ -66,4 +66,17 @@ test('the years ahead add the monthly amount and let it grow',()=>{
 test('what goes in on top is averaged over the months that were sent',()=>{
   assert.equal(extraAvg({months:{'2027-01':40000},sent:{'2027-01':40000,'2027-02':46000}}),3000);
   assert.equal(extraAvg({months:{'2027-01':40000},sent:{'2027-01':30000}}),0);assert.equal(extraAvg({}),0);
+});
+test('a stock bought now and then counts at once and leaves the plan as it is',()=>{
+  const plan={months:{'2027-01':40000},sent:{'2027-01':40000}},top={from:'fun',to:INVEST,cents:6000,month:'2027-02'};
+  const extra={from:'',to:STOCK,cents:32550,month:'2027-02',date:'2027-02-14'},early={from:'fun',to:STOCK,cents:5000,month:'2027-01',date:'2027-01-03'};
+  const flows=[top,extra,early];
+  assert.equal(stocks(flows),37550);assert.equal(stocks(flows,'2027-02'),32550);
+  assert.deepEqual(monthOf(plan,flows,'2027-02'),monthOf(plan,[top],'2027-02'));
+  assert.equal(total(plan),40000);assert.equal(extraAvg(plan),0);
+  // Paid with what was waiting: that money is not asked for again
+  assert.equal(waitingIn(plan,flows,'2027-02'),6000);
+  const used=[...flows,{from:INVEST,to:STOCK,cents:6000,month:'2027-02',date:'2027-02-14'}];
+  assert.equal(monthOf(plan,used,'2027-02').due,40000);assert.equal(waitingIn(plan,used,'2027-02'),0);
+  assert.equal(waitingIn(mark(plan,'2027-02',46000),flows,'2027-02'),0,'what was sent no longer waits');
 });

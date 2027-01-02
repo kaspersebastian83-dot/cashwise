@@ -7,7 +7,11 @@
 //
 // What is invested on top of the monthly amount are moves and carried leftovers whose `to` is INVEST.
 // They leave their envelope like any other move, so nothing is counted twice.
-export const INVEST='invest',RATE=5,YEARS=20,WAIT_FROM=10000,DAY=864e5;
+//
+// A stock bought now and then is a move, too, whose `to` is STOCK, with the day as `date`. It is already invested, so
+// it asks for nothing to be sent and never changes what the plan asks for. Its `from` is empty for extra money, an
+// envelope or goal, or INVEST for money that was waiting to be invested: that then no longer waits.
+export const INVEST='invest',STOCK='stock',RATE=5,YEARS=20,WAIT_FROM=10000,DAY=864e5;
 
 const num=(v,most,or)=>Number.isFinite(+v)&&+v>0&&+v<=most?+v:or;
 export const rateOf=plan=>num(plan?.rate,30,RATE),yearsOf=plan=>Math.round(num(plan?.years,60,YEARS));
@@ -27,6 +31,10 @@ export function monthOf(plan,flows,month){
   return{base,extra,due,sent,open:Math.max(0,due-sent)}}
 // Everything marked as sent up to `month`
 export const total=(plan,month='9999-12')=>Object.entries(plan?.sent||{}).reduce((s,[m,c])=>m<=month?s+(c||0):s,0);
+// What was bought outside the plan: in `month`, or in all
+export const stocks=(flows,month)=>flows.reduce((s,v)=>s+(v.to===STOCK&&(!month||v.month===month)?v.cents:0),0);
+// How much of the money that came on top in `month` still waits to be sent, and could pay for a stock
+export const waitingIn=(plan,flows,month)=>{const m=monthOf(plan,flows,month);return Math.min(m.extra,m.open)};
 const before=month=>{const[y,m]=month.split('-').map(Number);return m===1?`${y-1}-12`:`${y}-${String(m-1).padStart(2,'0')}`};
 // Months in a row with something sent, ending with `month`; a month that is still open does not break the row
 export function streak(plan,month){
@@ -54,7 +62,8 @@ export function step(left,budget){const s=Math.floor(left/2/500)*500;return s>=5
 // Half of a rise in income, in whole units
 export const share=rise=>Math.floor(rise/2/100)*100;
 
-// What went in on top of the monthly amount, on average over the months marked as sent
+// What went in on top of the monthly amount, on average over the months marked as sent. Stocks bought now and then are
+// left out: one large purchase must not look like something that happens every month
 export function extraAvg(plan){
   const sent=Object.entries(plan?.sent||{}).filter(([,c])=>c>0);
   return sent.length?Math.round(sent.reduce((s,[m,c])=>s+Math.max(0,c-baseIn(plan,m)),0)/sent.length):0}

@@ -103,3 +103,14 @@ test('money between the two accounts is not spent, also when only one file is re
   const own=ing.own.map(id=>({id,at:1}));
   for(const x of[{counterparty_iban:'DE00 1111 2222 3333 4444 55'},{counterparty_name:'BEISPIEL ERIKA'},{description:'Outgoing transfer for Erika Beispiel (DE00111122223333444455)'}]){
     const r=sort({files:[readStatement(TR(out('2027-01-28',x)))]},{done:own});assert.deepEqual([r.rows.length,r.count.own],[0,1])}});
+test('a stock noted under Investing is not spent a second time',()=>{
+  const stocks=[{id:'s1',cents:32550,what:'Muster AG',date:'2027-01-12'},{id:'s2',cents:20000,what:'',date:'2027-01-12'}];
+  const ls=spkFile(['13.01.27','Muster AG','-325,50'],['13.01.27','Broker Beispiel','-200,00'],['13.01.27','Rewe','-20,00']);
+  const r=sort(ls,{stocks});
+  assert.equal(r.count.here,1);assert.deepEqual(r.known.map(k=>k.as),['s1']);
+  assert.deepEqual(r.rows.map(row),[['Broker Beispiel','',true,'stock'],['Rewe','',false,'']]);
+  // Once left out, it stays away
+  assert.equal(sort(ls,{stocks,done:[{id:r.rows[0].line.id,as:'s2'},...r.known]}).rows.length,1)});
+test('a bank that keeps the depot, too, names its securities, and they are not spending',()=>{
+  const ing='Umsatzanzeige;Datei erstellt am: 20.01.2027\n\nBuchung;Wertstellungsdatum;Auftraggeber/Empfänger;Buchungstext;Verwendungszweck;Saldo;Währung;Betrag;Währung\n12.01.2027;12.01.2027;Bank;Wertpapierkauf;ISIN DE0000000000 Muster;900,00;EUR;-325,50;EUR\n12.01.2027;12.01.2027;Laden;Lastschrift;Papier;900,00;EUR;-3,20;EUR\n';
+  const r=sort(lines(ing));assert.equal(r.count.invest,1);assert.deepEqual(r.rows.map(x=>x.what),['Laden'])});
