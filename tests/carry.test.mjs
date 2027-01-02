@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {book,choiceId,monthAfter} from '../carry.js';
+import {ASK,book,choiceId,monthAfter,ruleIn,setRule} from '../carry.js';
 import {movedIn,saved} from '../moves.js';
 import {createStore,merge,parseFile,serialize} from '../sync.js';
 
@@ -56,4 +56,46 @@ test('a closed envelope gets no budget from the month it was closed in, and keep
   assert.equal(b.left(cats[0],'2027-02'),6000);
   assert.equal(b.left(cats[0],'2027-03'),0);
   assert.deepEqual(b.waiting('2027-05'),[{cat:'fun',month:'2027-01',cents:10000},{cat:'fun',month:'2027-02',cents:6000}]);
+});
+
+const ruled=(c,rest)=>({...c,rest}),carriedTo=b=>b.carried.map(v=>[v.choice.cat,v.choice.month,v.to,v.cents]);
+test('a rule carries the leftover of every month that has ended, without asking',()=>{
+  const cats=[ruled(food,{'2027-01':'food'}),ruled(fun,{'2027-01':'trip','2027-02':'invest'}),trip],b=of({cats,now:'2027-03',buys:[buy('food',36200,'2027-01')]});
+  assert.deepEqual(carriedTo(b),[['food','2027-01','food',3800],['fun','2027-01','trip',10000],['food','2027-02','food',43800],['fun','2027-02','invest',10000]]);
+  assert.deepEqual(b.waiting('2027-03'),[]);assert.deepEqual(of({cats,now:'2027-01'}).carried,[],'not before the month has ended');
+});
+test('a choice for one month comes before the rule, and ASK or a deleted goal asks',()=>{
+  const one=of({cats:[ruled(fun,{'2027-01':'fun'}),trip],now:'2027-03',choices:[choose('fun','2027-01','trip')]});
+  assert.deepEqual(carriedTo(one),[['fun','2027-01','trip',10000],['fun','2027-02','fun',10000]]);
+  for(const to of[ASK,'gone'])assert.deepEqual(of({cats:[ruled(fun,{'2027-01':to}),trip],now:'2027-02'}).waiting('2027-02').map(w=>w.cents),[10000]);
+  assert.equal(of({cats:[ruled(fun,{'2027-01':'trip'}),{...trip,closed:'2027-02'}],now:'2027-02'}).carried.length,0,'nothing goes into a closed goal');
+});
+test('a closed envelope does not keep its leftover month after month',()=>{
+  const b=of({cats:[{...ruled(fun,{'2027-01':'fun'}),closed:'2027-02'}],now:'2027-04'});
+  assert.deepEqual(carriedTo(b),[['fun','2027-01','fun',10000]]);assert.deepEqual(b.waiting('2027-04').map(w=>w.month),['2027-02']);
+});
+test('a new rule settles what waits and leaves what an earlier rule did',()=>{
+  assert.deepEqual(setRule({},'invest','2027-03',['2027-01']),{'2027-01':'invest'});
+  assert.deepEqual(setRule({rest:{'2027-01':'food'}},'invest','2027-03'),{'2027-01':'food','2027-03':'invest'});
+  const rest=setRule({rest:{'2027-01':'gone','2027-02':'food'}},'invest','2027-04',['2027-01']);
+  assert.deepEqual(['2027-01','2027-02','2027-03','2027-04','2027-09'].map(m=>ruleIn({rest},m)),['invest','food','food','invest','invest']);
+});
+test('what is missing waits for an answer and then comes out of the next month',()=>{
+  const buys=[buy('fun',15900,'2027-01')],cats=[ruled(fun,{'2027-01':'fun'})],now='2027-02';
+  assert.deepEqual(of({cats,buys,now}).waiting(now),[{cat:'fun',month:'2027-01',cents:-5900}],'a rule never takes it by itself');
+  const debt=of({cats,buys,now,choices:[choose('fun','2027-01','fun',{over:true})]});
+  assert.equal(debt.left(fun,now),4100);assert.equal(movedIn(debt.carried,'fun',now),-5900);assert.deepEqual(debt.waiting(now),[]);
+  const fresh=of({cats,buys,now,choices:[choose('fun','2027-01','',{over:true})]});
+  assert.equal(fresh.left(fun,now),10000);assert.deepEqual(fresh.waiting(now),[]);
+});
+test('a late purchase or refund that turns the month around brings up the other question',()=>{
+  const now='2027-02',cats=[fun];
+  assert.deepEqual(of({cats,now,buys:[buy('fun',12000,'2027-01')],choices:[choose('fun','2027-01')]}).waiting(now).map(w=>w.cents),[-2000]);
+  assert.deepEqual(of({cats,now,buys:[buy('fun',7000,'2027-01')],choices:[choose('fun','2027-01','fun',{over:true})]}).waiting(now).map(w=>w.cents),[3000]);
+});
+test('an envelope closed by the next month has nothing to take it from',()=>
+  assert.deepEqual(of({cats:[{...fun,closed:'2027-02'}],now:'2027-02',buys:[buy('fun',12000,'2027-01')]}).waiting('2027-02'),[]));
+test('a file with rules is read, and a broken rule is refused',()=>{
+  const file=rest=>JSON.stringify({v:1,envelopes:{fun:{...fun,rest,t:1}},purchases:{},settings:{}});
+  assert.ok(parseFile(file({'2027-01':'invest'})));assert.throws(()=>parseFile(file({'2027-01':5})));
 });

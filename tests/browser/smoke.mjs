@@ -256,7 +256,7 @@ step('German shows German texts, and the language can be switched',async()=>{
   await page.context().close()});
 
 step('the monthly investing is ticked off once it is sent',async()=>{
-  const data=sample();delete data.settings['carry:2027-01_fun'];for(const id of['groceries','eating','transport','home','clothes','fun'])data.settings['carry:2027-01_'+id]={cat:id,month:'2027-01',to:id,at:9,t:1};
+  const data=sample();delete data.settings['carry:2027-01_fun'];for(const id of['groceries','eating','transport','home','clothes','fun'])data.settings['carry:2027-01_'+id]={cat:id,month:'2027-01',to:id,at:9,t:1,...(id==='clothes'?{over:true,to:''}:{})};
   const page=await open(phone,{data});await settle(page);
   assert.equal(await page.isVisible('#rest'),false);
   assert.match(await page.locator('#inv').innerText(),/400\s€\s+to invest in February\s+Sent/);
@@ -323,14 +323,81 @@ step('money left over at the end of a month can go to investing',async()=>{
   assert.equal(await page.isVisible('#inv'),false,'the leftover is decided first');
   await page.click('#lgo');
   for(let i=0;i<4;i++){await page.waitForTimeout(450);await page.click('#kinv');await settle(page)}
-  assert.equal(await page.isVisible('#dcarry'),false);
-  assert.match(await page.locator('#toast').innerText(),/325,67\s€ to invest/);
+  await page.waitForTimeout(450);await page.click('#kfresh');await settle(page);assert.equal(await page.isVisible('#dcarry'),false);
+  assert.match(await page.locator('#toast').innerText(),/325,67\s€ to invest, started fresh/);
   assert.match(await page.locator('#inv').innerText(),/725,67\s€\s+to invest in February: 400\s€ and 325,67\s€ on top/);
   assert.match(await page.textContent('#moves'),/left from January, to Investing/);
   assert.match(await page.locator('#envs .tap').first().getAttribute('aria-label'),/178,43/,'the envelope starts the month with its own budget only');
   await page.click('#ivgo');await settle(page);
   assert.equal(await page.locator('#total3 number-flow').evaluate(e=>e.value),1125.67);assert.equal(await page.textContent('#sub3'),'2 months in a row');
   await page.context().close()});
+
+// Answers the whole strip: groceries, eating out, transport, home and then clothes, which went over
+const answer=async(page,list)=>{await page.click('#lgo');for(const b of list){await page.waitForTimeout(450);await page.click(b);await settle(page)}};
+step('an envelope asks about its leftover once, and its rule does it from then on',async()=>{
+  const page=await open(phone);await settle(page);
+  assert.match(await page.textContent('#lsay'),/left over from January in 4 envelopes, and 59\s€ over/);
+  await page.click('#lgo');assert.match(await page.textContent('#kwhen'),/Your answer counts for every month/);await page.click('#klater');
+  const before=await stored(page);
+  await answer(page,['#kkeep','#kinv','#ksave','#kkeep','#kfresh']);
+  assert.equal(await page.isVisible('#rest'),false);
+  let data=await stored(page);
+  assert.deepEqual(['groceries','eating','transport','home','clothes'].map(c=>data.envelopes[c].rest),[{'2027-01':'groceries'},{'2027-01':'invest'},{'2027-01':'holiday'},{'2027-01':'home'},undefined]);
+  // Undo takes back the answers and the rules
+  await page.click('#tundo');await settle(page);data=await stored(page);
+  assert.ok(['groceries','transport','home','eating'].every(c=>!('rest'in data.envelopes[c])));assert.match(await page.textContent('#lsay'),/in 4 envelopes/);
+  assert.deepEqual(Object.keys(data.settings).filter(k=>!data.settings[k].gone).sort(),Object.keys(before.settings).sort());
+  await answer(page,['#kkeep','#kinv','#ksave','#kkeep','#kfresh']);data=await stored(page);await page.context().close();
+  // March: what was left in February is where the rules say, and a note says so once
+  const march=await open(phone,{data,now:'2027-03-02T10:00:00+01:00'});await settle(march);
+  assert.match(await march.textContent('#ttext'),/From February: 589,60\s€ kept, 41\s€ saved/);
+  assert.match(await march.textContent('#lsay'),/^left over from February in Clothes and Fun, and 17\s€ over/,'only envelopes without a rule ask');
+  assert.match(await march.locator('#envs .tap').first().getAttribute('aria-label'),/709,60/);
+  const now=await stored(march);assert.equal(Object.keys(now.settings).some(k=>k.startsWith('carry:2027-02')),false,'nothing is written');
+  // One month can still go elsewhere, and the rule stays
+  await march.locator('#moves .buy',{hasText:'Groceries kept from February'}).click();assert.match(await march.textContent('#kwhen'),/Only February changes/);
+  await march.waitForTimeout(450);await march.click('#kinv');await settle(march);
+  assert.match(await march.locator('#envs .tap').first().getAttribute('aria-label'),/450\s€/);assert.deepEqual((await stored(march)).envelopes.groceries.rest,{'2027-01':'groceries'});
+  await march.click('#tundo');await settle(march);assert.match(await march.locator('#envs .tap').first().getAttribute('aria-label'),/709,60/);
+  // Deleting the goal keeps what went there and asks again
+  await march.click('#deck .save');await march.locator('#jars .edit:not(.move)').click();await march.click('#edel');await march.click('#edel');await settle(march);
+  let after=await stored(march);assert.equal(after.settings['carry:2027-02_transport'].to,'holiday');assert.equal(after.settings['carry:2027-02_transport'].auto,undefined);
+  await march.click('#tundo');await settle(march);after=await stored(march);assert.ok(after.settings['carry:2027-02_transport'].gone);assert.ok(!after.envelopes.holiday.gone);
+  await march.context().close()});
+
+step('overspending can come out of the next month of the same envelope',async()=>{
+  const page=await open(phone);await settle(page);
+  await answer(page,['#kkeep','#kkeep','#kkeep','#kkeep']);
+  assert.equal(await page.textContent('#kt'),'Over in Clothes');assert.match(await page.textContent('#ksum'),/Clothes in February50,01\s€ → -8,99\s€/);
+  assert.equal(await page.isVisible('#kkeep'),false);assert.equal(await page.textContent('#kdebt'),'Take it from February');
+  await page.click('#kdebt');await settle(page);
+  const clothes=page.locator('#envs .tap[aria-label^="Clothes"]');assert.match(await clothes.getAttribute('aria-label'),/8,99\s€ over 41\s€/);
+  assert.match(await page.textContent('#moves'),/Clothes was over in January−59,00/);
+  // It can be changed afterwards
+  await page.locator('#moves .buy',{hasText:'was over in'}).click();await page.waitForTimeout(450);assert.equal(await page.isDisabled('#kdebt'),true);
+  await page.click('#kfresh');await settle(page);assert.match(await clothes.getAttribute('aria-label'),/50,01\s€ left of 100/);assert.equal(await page.isVisible('#rest'),false);
+  await page.click('#tundo');await settle(page);assert.match(await clothes.getAttribute('aria-label'),/8,99\s€ over 41\s€/);
+  await page.context().close()});
+
+step('the rule can be set and changed in the envelope window',async()=>{
+  const page=await open(phone);await settle(page);
+  const edit=async v=>{await page.locator('#envs .edit:not(.move)').first().click();const was=await page.inputValue('#erest');await page.selectOption('#erest',v);await page.click('#ego');await settle(page);return was};
+  assert.equal(await edit('invest'),'');
+  assert.match(await page.textContent('#lsay'),/in 3 envelopes/,'what still waited follows the rule');assert.match(await page.textContent('#moves'),/Groceries left from January, to Investing81,17/);
+  assert.equal(await edit('ask'),'invest');assert.deepEqual((await stored(page)).envelopes.groceries.rest,{'2027-01':'invest','2027-02':'ask'});
+  assert.match(await page.textContent('#moves'),/to Investing81,17/,'January stays as it was');
+  // Ask every month: an answer is not made a rule
+  await page.context().close();
+  const data=sample();data.envelopes.groceries.rest={'2027-01':'ask'};const ask=await open(phone,{data});await ask.click('#lgo');
+  assert.equal(await ask.textContent('#kt'),'Left in Groceries');assert.doesNotMatch(await ask.textContent('#kwhen'),/every month/);
+  await ask.waitForTimeout(450);await ask.click('#kkeep');await settle(ask);assert.deepEqual((await stored(ask)).envelopes.groceries.rest,{'2027-01':'ask'});
+  await ask.context().close();
+  // A new envelope can have its rule from the start, and a savings goal has none
+  const fresh=await open(phone);await fresh.click('#more');await fresh.click('#new');await fresh.fill('#ename','Books');await fresh.fill('#eamt','30');await fresh.selectOption('#erest','own');
+  assert.ok((await fresh.locator('#denv').boundingBox()).height<=460);await fresh.click('#ego');await settle(fresh);
+  const[id,books]=Object.entries((await stored(fresh)).envelopes).find(([,e])=>e.name==='Books');assert.deepEqual(books.rest,{'2027-02':id});
+  await fresh.click('#deck .save');await fresh.click('#newgoal');assert.equal(await fresh.isVisible('#erest'),false);
+  await fresh.context().close()});
 
 step('the purchase window says what the amount could become',async()=>{
   const page=await open(phone);
