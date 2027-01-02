@@ -18,8 +18,8 @@ const SIGN_IN_MS=20*60000,CHANGE_DELAY_MS=1000,RECHECK_MS=180000,RETRY_MS=45000,
 const KINDS=['envelopes','purchases','settings'];
 // Recurring costs, moves and carry-over choices are kept among the settings, under ids that start with these. The first version
 // of this file merges only the three kinds above, so on a device still running it a fourth kind would get lost.
-const RECURRING='recurring:',MOVE='move:',CARRY='carry:',WAIT='wait:',TAP='tap:',FAV='fav:';
-const KEPT_IN_SETTINGS={recurring:RECURRING,moves:MOVE,carry:CARRY,waits:WAIT,taps:TAP,favs:FAV};
+const RECURRING='recurring:',MOVE='move:',CARRY='carry:',WAIT='wait:',TAP='tap:',FAV='fav:',BANK='bank:';
+const KEPT_IN_SETTINGS={recurring:RECURRING,moves:MOVE,carry:CARRY,waits:WAIT,taps:TAP,favs:FAV,banks:BANK};
 const isObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const empty=()=>({v:1,envelopes:{},purchases:{},settings:{}});
 const stable=v=>Array.isArray(v)?v.map(stable):isObject(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;

@@ -96,6 +96,17 @@ window.CASHWISE_DE={
 // ---- first visit
 'Eating out':'Essen gehen','Transport':'Unterwegs','Home':'Zuhause','Clothes':'Kleidung','Fun':'Freizeit','Per month':'Pro Monat','Category {}':'Kategorie {}','Monthly budget {}':'Budget pro Monat {}',
 'Check the amount for {}.':'Prüfe den Betrag für {}.','Name the category for {}.':'Gib der Kategorie für {} einen Namen.','Enter a monthly amount for at least one category.':'Gib für mindestens eine Kategorie einen Betrag pro Monat ein.',
+// ---- bank statement
+'Bank statement':'Bankumsätze','Choose the file':'Datei auswählen',
+'Brings in what Apple Pay misses, and nothing twice. ING: export the transactions as CSV in online banking. Trade Republic: in your profile under “Account statements”, “Transaction export”. Choose one file or both; they are only read on this device.':'Holt herein, was Apple Pay nicht erfasst, und nichts doppelt. ING: Umsätze im Online-Banking als CSV exportieren. Trade Republic: im Profil unter „Kontoauszüge“, „Transaktionsexport“. Wähle eine Datei oder beide. Sie werden nur auf diesem Gerät gelesen.',
+'No dates and amounts were found in {}. It has to be a CSV file with your transactions, not a PDF or a ZIP.':'In {} wurden keine Tage und Beträge gefunden. Es muss eine CSV-Datei mit deinen Umsätzen sein, kein PDF und kein ZIP.',
+'{} between your accounts':'{} zwischen deinen Konten','{} for securities and interest':'{} für Wertpapiere und Zinsen','{} paid and refunded':'{} bezahlt und erstattet',
+'Nothing new on this statement.':'Auf diesem Kontoauszug ist nichts Neues.','Choose an envelope':'Umschlag wählen','Goes to its envelope':'Kommt in den Umschlag','Probably stays out':'Bleibt wohl draußen','Leave out':'Weglassen',
+'recurring cost {}?':'Fixkosten {}?','left out last time':'letztes Mal weggelassen','same as {}, {}?':'dasselbe wie {}, {}?','paid with Apple Pay':'mit Apple Pay bezahlt','Envelope for {}, {}':'Umschlag für {}, {}',
+'{} already in Cashwise':'{} schon in Cashwise','{} with money coming in':'{} mit Geldeingang','{} not booked yet':'{} noch nicht gebucht','{} from before {}':'{} aus der Zeit vor {}','{} in another currency':'{} in anderer Währung','Not listed: {}.':'Nicht aufgeführt: {}.',
+'{} without an envelope. They come up again next time if you leave them.':'{} ohne Umschlag. Was du offen lässt, kommt beim nächsten Mal wieder.',
+'Take in 1 purchase':'1 Ausgabe übernehmen','Take in {} purchases':'{} Ausgaben übernehmen','1 purchase taken in':'1 Ausgabe übernommen','{} purchases taken in':'{} Ausgaben übernommen',
+'The bank statement already brought {} from {}. Tap again if this is another purchase.':'{} von {} kam schon mit dem Kontoauszug. Tippe noch einmal, wenn es eine andere Ausgabe ist.',
 // ---- saving, Dropbox and backup
 'The connection to your saved budget was lost. Reopen this page to carry on.':'Die Verbindung zu deinem Budget ist abgerissen. Öffne die Seite neu, um weiterzumachen.','Your saved budget is taking a while to load. Still trying.':'Dein Budget lädt gerade etwas länger. Es wird weiter versucht.','Your budget can only be saved when you are signed in to Claude. Sign in, then reopen this page.':'Dein Budget kann nur gespeichert werden, wenn du bei Claude angemeldet bist. Melde dich an und öffne die Seite neu.',
 'Last synced {}.':'Zuletzt abgeglichen {}.','Not synced yet.':'Noch nicht abgeglichen.','Sync with Dropbox':'Mit Dropbox abgleichen','Syncing…':'Gleicht ab …','Dropbox: not synced':'Dropbox: nicht abgeglichen','Synced with Dropbox':'Mit Dropbox abgeglichen',

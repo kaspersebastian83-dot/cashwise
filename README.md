@@ -2,7 +2,7 @@
 
 A personal budget tracker. Give each category a monthly budget, log each purchase, and the amount is subtracted from what is left in that category.
 
-The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `plan.js` works out recurring costs and the daily pace, `moves.js` works out money moved between envelopes and savings goals, `carry.js` works out what is left at the end of a month and where it goes, `cash.js` draws typed amounts and what is left in each envelope as euro notes and coins, also while that money stands behind the purchase window, `review.js` adds up the month in review and its account statement, `invest.js` works out the investing plan and what money could become, `garden.js` draws the tree under the black card and the jars of the savings goals, `wallet.js` reads what Apple Pay brought and works out learned envelopes and favourites, `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open at once and without internet.
+The page is `index.html`: HTML, CSS and plain JavaScript, with no build step. `plan.js` works out recurring costs and the daily pace, `moves.js` works out money moved between envelopes and savings goals, `carry.js` works out what is left at the end of a month and where it goes, `cash.js` draws typed amounts and what is left in each envelope as euro notes and coins, also while that money stands behind the purchase window, `review.js` adds up the month in review and its account statement, `invest.js` works out the investing plan and what money could become, `garden.js` draws the tree under the black card and the jars of the savings goals, `wallet.js` reads what Apple Pay brought and works out learned envelopes and favourites, `bank.js` reads bank statements and finds what is new on them, `sync.js` stores the budget and syncs it through Dropbox, and `sw.js` lets the app open at once and without internet.
 
 The rolling amounts use [NumberFlow](https://github.com/barvian/number-flow) 0.6.2 (MIT). It is pasted in minified, in the first `<script>` of the page, so the app needs nothing else to load. To update it, bundle `import NumberFlow from 'number-flow'` with esbuild (`--bundle --minify --format=iife`) and replace that script.
 
@@ -27,7 +27,7 @@ Three cards lie side by side at the top, and the page below belongs to the one i
 
 **On the web:** https://kaspersebastian83-dot.github.io/cashwise/. GitHub Pages publishes `main`, so a merge updates the site. The budget is saved in the browser. After connecting Dropbox, every device shows the same one.
 
-**In Claude:** the same `index.html` also runs as a private Claude artifact and then saves in the artifact's own database, without `sync.js` and without Dropbox. The two do not share entries. A push does not update the artifact; it has to be republished, with `plan.js`, `moves.js`, `carry.js`, `invest.js`, `cash.js`, `review.js`, `wallet.js`, `lang.js` and `fonts/courier-prime.woff2` next to `index.html`.
+**In Claude:** the same `index.html` also runs as a private Claude artifact and then saves in the artifact's own database, without `sync.js` and without Dropbox. The two do not share entries. A push does not update the artifact; it has to be republished, with `plan.js`, `moves.js`, `carry.js`, `invest.js`, `cash.js`, `review.js`, `wallet.js`, `bank.js`, `lang.js` and `fonts/courier-prime.woff2` next to `index.html`.
 
 ## Dropbox sync
 
@@ -50,6 +50,16 @@ An iPhone automation (Shortcuts, "Transaction") writes one small text file per p
 - **Left open:** a missing amount or another currency has to be typed in. Payments online or with the plastic card do not run the automation.
 
 **Favourites** are purchases typed in three times for the same amount within 90 days, and those marked with the star in the edit window. A tap logs one. The star also takes one away for good.
+
+## Bank statements
+
+"Bank statement" under "More" reads one or several CSV files on the device (`bank.js`, `dbank` in the page) and lists what is not in the app yet. Nothing is saved before the button is pressed.
+
+- **Files:** ING's "Umsatzanzeige" (Windows letters, nothing quoted, ten or so lines above the columns) and Trade Republic's "Transaktionsexport". Columns are found by name, so other banks' CSV files mostly work too. PDF, ZIP, CAMT and MT940 do not. The tests use made-up files only; never add a real statement, this repository is public.
+- **Never twice:** a line's id comes from its day, amount, name and text, and its purchase takes that id, so an overlapping file changes nothing. Lines are also paired one to one with purchases typed in or brought by Apple Pay: same amount, booked from a day before to seven days after. With a similar name the line is only counted as known, otherwise it is listed as probably staying out. A waiting Apple Pay payment becomes the purchase itself, and gets its amount from the bank if the phone had none. Later Apple Pay payments and typed purchases are checked against what the bank brought.
+- **Recurring costs** are taken out by the app already, so their bill stays out: by amount or name, from the second time on without asking.
+- **Not spending:** transfers between one's own accounts (Trade Republic as recipient, the owner's name or account number from ING's file, or a pair across two files), and at Trade Republic everything but cards, transfers and fees. Money coming in is only listed as a refund if the shop is known.
+- **Left open:** a line without an envelope is not saved and comes up again with the next file. A line left out, or a purchase deleted later, stays away.
 
 ## Tests
 
@@ -78,6 +88,7 @@ The English texts stay in the code. `lang.js` holds the German for each one, key
 | `settings.income` | `income` | `months`: what comes in each month, from that month until a later one |
 | `settings.invest` | `invest` | `months`: what goes to the broker each month, from that month until a later one; `sent`: what was marked as sent for a month; `rate`, `years` and `waitFrom` |
 | `settings['tap:<id>']` | `lists/taps` | `paid` (the amount as the phone wrote it), `what`, `at`, `ask` once it must not be sorted by itself |
+| `settings['bank:<id>']` | `lists/banks` | a statement line that was left out: `what`, `at`, and `as`, the purchase or `cost:<id>:<month>` it belongs to. Ids with `own-` are fingerprints of the owner's name and account number |
 | `settings['fav:<id>']` | `lists/favs` | `cat`, `what`, `cents`, `on`, `at` |
 | `settings['wait:<id>']` | `lists/waits` | `cat`, `cents`, `what`, `at`: a purchase that waits a day |
 

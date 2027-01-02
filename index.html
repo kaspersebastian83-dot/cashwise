@@ -154,6 +154,8 @@ dialog select{padding-right:34px;text-overflow:ellipsis;background:url("data:ima
 .cash{position:relative;height:0;pointer-events:none}.cash i,.money i{position:absolute;font-style:normal;left:0;top:0;transform-origin:0 0}.cash svg,.money svg{display:block;box-shadow:0 1px 1px #0003,0 3px 8px #0000002e}.bill svg{border-radius:2px}.coin svg{border-radius:50%}
 @media(prefers-reduced-motion:no-preference){.cash{transition:height .2s ease-out}.cash i{transition:transform .2s ease-out}.money i{transition:transform .8s cubic-bezier(.3,.9,.3,1)}.cash svg,.money svg{animation:drop .28s cubic-bezier(.2,.9,.3,1.2)}@keyframes drop{from{opacity:0;translate:0 -22px}}}
 /* The money of the envelope that is open stands behind the top edge of the purchase window, so the window itself is only a frame and its form the sheet */
+#dbank[open]{display:flex;flex-direction:column;overflow:hidden}#dbank .head,#dbank .foot{flex:none}#baroll{overflow:auto;overscroll-behavior:contain;margin:0 -20px;padding:0 20px}#balist ul{list-style:none;margin:0;padding:0}#balist h3{font:inherit;font-size:13px;color:var(--soft);margin:14px 0 2px}
+#balist li{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}#balist li>*{flex:none;overflow-wrap:anywhere}#balist li>span:first-child{flex:1 1 calc(100% - 124px)}#balist small{flex:1 1 calc(100% - 172px);font-size:13px;color:var(--soft)}#balist select{width:auto;max-width:160px;min-height:44px;height:44px;margin:0;border:0;border-radius:99px;background-color:var(--fill);padding:0 32px 0 14px}#balist .off>span{color:var(--soft)}
 #dbuy{overflow:visible;max-height:none;padding:0;border:0;background:none;box-shadow:none;isolation:isolate}
 #bamt{height:62px}#fbuy{max-height:calc(100dvh - 24px - 2*var(--peek,0px));overflow:auto;border:1px solid var(--line);border-radius:24px;padding:6px 20px 14px;background:#fff;box-shadow:0 24px 60px #0000002b,0 -3px 7px #00000014}
 .purse{position:absolute;z-index:-1;left:50%;top:calc(-1*var(--peek,0px));height:276px;translate:-50% 0;pointer-events:none}.env>.purse{z-index:4;inset:0;width:auto;translate:none}
@@ -293,7 +295,7 @@ form:has(.err:not([hidden])) .sum{display:none}
     </div></div></div>
   </div>
   <div class="deck" id="deck" hidden><p id="tip" aria-hidden="true"></p><button aria-label="Spending card" aria-pressed="true"><i></i></button><button class="save" aria-label="Savings card" aria-pressed="false"><i></i></button><button class="inv" aria-label="Investing card" aria-pressed="false"><i></i></button></div>
-  <div class="acts" id="acts" hidden><button class="main" id="log"><span>Log a purchase</span></button><button class="ghost" id="more" aria-expanded="false" aria-controls="facts">More</button><i class="brk"></i><button class="ghost" id="new">New envelope</button><button class="ghost" id="newcost">New recurring cost</button><button class="ghost" id="newinc">Income</button><button class="ghost" id="sort">Arrange</button><button class="ghost" id="look" hidden>Month in review</button><button class="ghost" id="check">Evening check-in</button></div>
+  <div class="acts" id="acts" hidden><button class="main" id="log"><span>Log a purchase</span></button><button class="ghost" id="more" aria-expanded="false" aria-controls="facts">More</button><i class="brk"></i><button class="ghost" id="new">New envelope</button><button class="ghost" id="newcost">New recurring cost</button><button class="ghost" id="newinc">Income</button><button class="ghost" id="bank">Bank statement</button><button class="ghost" id="sort">Arrange</button><button class="ghost" id="look" hidden>Month in review</button><button class="ghost" id="check">Evening check-in</button></div>
   <div class="acts only-save"><button class="main" id="newgoal"><span>New savings goal</span></button></div>
   <div class="acts only-inv"><button class="main" id="ivgo2"><span>Mark as sent</span></button><button class="ghost" id="newinv"><span>Investing plan</span></button></div>
   <dl class="facts" id="facts"></dl>
@@ -429,6 +431,14 @@ form:has(.err:not([hidden])) .sum{display:none}
   <div class="foot"><button type="button" class="ghost" id="kbcsv">Purchases as a table</button><button type="button" class="ghost" id="kbload">Restore a backup</button></div>
   <input type="file" id="kbfile" accept=".json,application/json" hidden>
 </dialog>
+<dialog id="dbank" aria-labelledby="ba">
+  <div class="head"><h2 id="ba" tabindex="-1" autofocus>Bank statement</h2><button type="button" class="ghost" data-x>Cancel</button></div>
+  <p class="sub" id="basay"></p>
+  <div id="baroll"><div id="balist"></div><p class="hint" id="baout" hidden></p></div>
+  <p class="err" id="baerr" role="alert" hidden></p>
+  <div class="foot"><button type="button" class="main" id="bago"><span></span></button></div>
+  <input type="file" id="bafile" aria-label="Bank statement" multiple hidden>
+</dialog>
 <dialog id="dtour" aria-labelledby="tt">
   <div class="head"><h2 id="tt" tabindex="-1" autofocus></h2><button type="button" class="ghost" id="tskip" data-x>Skip</button></div>
   <div class="stage" id="stage" aria-hidden="true"><span class="slit"></span><span class="mini first"><b><i></i><i><u></u><u></u></i></b></span><span class="mini gold"><b><i></i></b></span><span class="mini black"><b><i></i></b></span><span class="fold"></span><span class="pane" id="tpane"></span><span class="tip"></span></div>
@@ -515,7 +525,7 @@ let all=[],choices=[],choicesReady=false,cr=null,booked=null;
 // The investing plan and the calculations in invest.js
 let invPlan={},iv=null,waits=[];
 // Payments from the iPhone that have no envelope yet, the marks of favourites, and the calculations in wallet.js
-let taps=[],marks=[],wl=null,paying=null,catChosen=false,sure='';
+let taps=[],marks=[],wl=null,bk=null,banks=[],paying=null,catChosen=false,sure='';
 const inMonth=m=>all.filter(b=>b.month===m);
 // Worked out again after every change; draw() clears it
 const bookOf=list=>cr.book({cats,costs,moves:list,buys:all,choices,now:thisMonth()}),book=()=>booked||=bookOf(moves);
@@ -1034,7 +1044,7 @@ $('fbuy').onsubmit=async e=>{
   if(!cents){fail('berr',T`Enter an amount, such as ${plain(1250)}.`);$('bamt').focus();return}
   // The phone may have brought the same purchase already
   const twice=!editBuy&&!paying&&!refund&&wl.brought(all,openTaps(),date,cents,cur);
-  if(twice&&sure!==date+cents){sure=date+cents;fail('berr',T`Apple Pay already brought ${money(cents)} from ${twice.what||T('Unknown shop')} that day. Tap again if this is another purchase.`);return}
+  if(twice&&sure!==date+cents){sure=date+cents;fail('berr',twice.id.startsWith(wl.BANK)?T`The bank statement already brought ${money(cents)} from ${twice.what||T('Unknown shop')}. Tap again if this is another purchase.`:T`Apple Pay already brought ${money(cents)} from ${twice.what||T('Unknown shop')} that day. Tap again if this is another purchase.`);return}
   const back=refund,tap=paying,shop=tap?tap.what:editBuy?.shop,d={...(shop?{shop}:{}),cat,cents:back?-cents:cents,what:$('bwhat').value.trim(),date,month:date.slice(0,7),at:editBuy?.at||tap?.at||Date.now()};
   const id=editBuy?.id||tap?.id||base.buys.doc().id,isNew=!editBuy;
   if(await save($('bgo'),'berr',async()=>{await buyDoc(id).set(d);if(tap)await base.taps.doc(id).delete()})){
@@ -1043,7 +1053,8 @@ $('fbuy').onsubmit=async e=>{
 $('bback').onclick=()=>{refund=!refund;buyWords();sum();showCash();$('bamt').focus()};
 $('bdel').onclick=async()=>{
   if(paying){const p=paying;if(await save($('bdel'),'berr',()=>base.taps.doc(p.id).delete())){$('dbuy').close();toast(T('Payment removed'),()=>base.taps.doc(p.id).set(body(p)))}return}
-  const b=editBuy;if(await save($('bdel'),'berr',()=>buyDoc(b.id).delete())){$('dbuy').close();toast(b.cents<0?T('Refund deleted'):T('Purchase deleted'),()=>buyDoc(b.id).set(body(b)))}};
+  const b=editBuy;const sheetOf=wl.fromBank(b); // what the bank brought and was deleted here stays away with the next statement
+  if(await save($('bdel'),'berr',async()=>{if(sheetOf)await base.banks.doc(b.id).set({at:Date.now()});await buyDoc(b.id).delete()})){$('dbuy').close();toast(b.cents<0?T('Refund deleted'):T('Purchase deleted'),async()=>{await buyDoc(b.id).set(body(b));if(sheetOf)await base.banks.doc(b.id).delete()})}};
 for(const i of['bamt','bcat','bdate'])$(i).addEventListener('input',()=>{fail('berr');if(i==='bamt')futOn=false;if(i==='bdate')dateTouched=true;if(i==='bcat'){catChosen=true;whats()}sum();showCash()});
 
 // ---- payments the iPhone brought, and favourites (wallet.js)
@@ -1090,6 +1101,68 @@ function drawFav(){const b=editBuy;$('bfav').hidden=!b||b.cents<0||!b.what;if($(
 $('bfav').onclick=async()=>{
   const b=editBuy,on=!isFav(b);
   if(await save($('bfav'),'berr',()=>base.favs.doc(wl.favId(b.cat,b.what)).set({cat:b.cat,what:b.what,cents:b.cents,on,at:Date.now()})))drawFav()};
+
+// ---- a bank statement (bank.js): what is new on it gets an envelope, and the rest stays out
+let sheet=null;
+const firstMonth=()=>cats.flatMap(c=>c.goal?[c.goal.since]:Object.keys(c.budgets||{})).sort()[0]||thisMonth();
+function openBank(){
+  sheet=null;fail('baerr');$('balist').replaceChildren();$('baout').hidden=true;$('bago').disabled=false;
+  $('basay').textContent=T('Brings in what Apple Pay misses, and nothing twice. ING: export the transactions as CSV in online banking. Trade Republic: in your profile under “Account statements”, “Transaction export”. Choose one file or both; they are only read on this device.');
+  $('bago').firstChild.textContent=T('Choose the file');$('dbank').showModal()}
+$('bank').onclick=openBank;
+$('bafile').onchange=async()=>{
+  const list=[...$('bafile').files];$('bafile').value='';if(!list.length)return;fail('baerr');
+  const files=[];
+  for(const f of list){
+    let got=null;if(f.size<5e6)try{got=bk.readStatement(bk.decode(await f.arrayBuffer()),cur)}catch{}
+    if(!$('dbank').open)return;
+    if(!got){fail('baerr',T`No dates and amounts were found in ${f.name}. It has to be a CSV file with your transactions, not a PDF or a ZIP.`);return}
+    files.push(got)}
+  sheet=bk.sortOut(files,{buys:all,taps:openTaps(),costs,done:banks,cur,from:firstMonth()+'-01',usable:takes});
+  // Whose accounts these are is remembered as a fingerprint, for the day only one of the files is read
+  sheet.own=[...new Set(files.flatMap(f=>f.own))].filter(id=>!banks.some(b=>b.id===id));
+  for(const r of sheet.rows){r.to=r.out?'out':r.cat;r.part=r.out?2:r.cat?1:0}
+  drawBank()};
+const bankWhy=r=>r.why==='cost'?T`recurring cost ${r.match.what}?`:r.why==='before'?T('left out last time'):r.why==='buy'?T`same as ${r.match.what||nameOf(r.match.cat)}, ${dated(r.match.date)}?`:r.tap?T('paid with Apple Pay'):r.cents<0?T('refund'):'';
+function drawBank(){
+  const{rows,count:n}=sheet,some=rows.length>0;
+  $('basay').textContent=some?'':T('Nothing new on this statement.');$('basay').hidden=some;
+  $('balist').replaceChildren(...[T('Choose an envelope'),T('Goes to its envelope'),T('Probably stays out')].flatMap((t,part)=>{
+    const list=rows.filter(r=>r.part===part).sort((a,b)=>b.date.localeCompare(a.date));if(!list.length)return[];
+    const ul=el('ul');ul.append(...list.map(r=>{
+      const li=el('li'),name=r.what||T('Unknown shop'),why=bankWhy(r),pick=el('select'),m=r.date.slice(0,7);
+      pick.setAttribute('aria-label',T`Envelope for ${name}, ${money(Math.abs(r.cents))}`);
+      pick.append(...(part===0?[new Option(T('Choose'),'')]:[]),...cats.filter(c=>takes(c.id,m)).map(c=>new Option(c.name,c.id)),...(r.tap?[]:[new Option(T('Leave out'),'out')]));
+      pick.onchange=()=>{const was=r.to;r.to=pick.value;
+        // The same shop further down follows, as long as nothing was chosen there
+        if(!was&&r.to&&r.line.shop)for(const o of rows)if(!o.to&&!(o.tap&&r.to==='out')&&wl.shopKey(o.line.shop)===wl.shopKey(r.line.shop)&&(r.to==='out'||takes(r.to,o.date.slice(0,7))))o.to=r.to;
+        fail('baerr');bankWords()};
+      r.show=()=>{pick.value=r.to;li.className=r.to==='out'?'off':''};
+      li.append(el('span','',name),el('span','amt',(r.cents<0?'+':'')+money(Math.abs(r.cents))),el('small','',dated(r.date)+(why?', '+why:'')),pick);return li}));
+    return[el('h3','',t+' ('+list.length+')'),ul]}));
+  const out=[n.own&&T`${n.own} between your accounts`,n.invest&&T`${n.invest} for securities and interest`,n.back&&T`${n.back} paid and refunded`,n.here&&T`${n.here} already in Cashwise`,n.income&&T`${n.income} with money coming in`,n.wait&&T`${n.wait} not booked yet`,n.early&&T`${n.early} from before ${monName(firstMonth())}`,n.foreign&&T`${n.foreign} in another currency`].filter(Boolean);
+  $('baout').hidden=!out.length;$('baout').textContent=out.length?T`Not listed: ${out.join(', ')}.`:'';
+  bankWords();$('baroll').scrollTop=0}
+function bankWords(){
+  const{rows}=sheet,n=rows.filter(r=>r.to&&r.to!=='out').length,rest=rows.filter(r=>!r.to).length;for(const r of rows)r.show();
+  $('bago').firstChild.textContent=n?(n===1?T('Take in 1 purchase'):T`Take in ${n} purchases`):T('Done');
+  // What has no envelope yet is not lost: the next file brings it up again
+  if(rows.length){$('basay').hidden=!rest;$('basay').textContent=rest?T`${rest} without an envelope. They come up again next time if you leave them.`:''}}
+$('bago').onclick=async()=>{
+  if(!sheet){$('bafile').click();return}
+  const{rows,known}=sheet,buy=rows.filter(r=>r.to&&r.to!=='out'),at=Date.now(),
+    notes=[...known,...rows.filter(r=>r.to==='out').map(r=>({id:r.line.id,what:r.line.shop,...(r.match?{as:r.match.id}:{})})),...buy.filter(r=>r.tap).map(r=>({id:r.line.id,what:r.line.shop,as:r.tap.id}))];
+  // A payment Apple Pay brought keeps its id, so that it cannot count a second time
+  for(const r of buy)r.id=r.tap?r.tap.id:r.line.id;
+  const gone=buy.find(r=>!takes(r.to,r.date.slice(0,7)));
+  if(gone){fail('baerr',T('Choose an envelope.'));return}
+  if(!await save($('bago'),'baerr',async()=>{
+    for(const r of buy){await buyDoc(r.id).set({cat:r.to,cents:r.cents,what:r.what,shop:r.tap?.what||r.line.shop,date:r.date,month:r.date.slice(0,7),at:r.tap?.at||asDate(r.date).getTime()+432e5});if(r.tap)await base.taps.doc(r.id).delete()}
+    for(const{id,...d}of[...notes,...sheet.own.map(id=>({id}))])await base.banks.doc(id).set({...d,at})}))return;
+  $('dbank').close();
+  if(buy.length)toast(buy.length===1?T('1 purchase taken in'):T`${buy.length} purchases taken in`,async()=>{
+    for(const r of buy){if(r.tap){const{type,date,cents,...t}=r.tap;await base.taps.doc(r.id).set(body(t))}await buyDoc(r.id).delete()}
+    for(const d of notes)await base.banks.doc(d.id).delete()})};
 
 // ---- envelopes
 function openEnv(id,goal){
@@ -1567,18 +1640,19 @@ let slow=setTimeout(()=>say(T('Your saved budget is taking a while to load. Stil
 const fresh=s=>{if(!s.metadata.fromCache){clearTimeout(slow);say('')}};
 const rows=s=>s.docs.map(d=>({...d.data(),id:d.id}));
 async function connect(){
-  [plan,mv,cr,iv,wl,cash,rev,garden]=await Promise.all([import('./plan.js'),import('./moves.js'),import('./carry.js'),import('./invest.js'),import('./wallet.js'),import('./cash.js').catch(()=>null),import('./review.js').catch(()=>null),import('./garden.js').catch(()=>null)]);
+  [plan,mv,cr,iv,wl,bk,cash,rev,garden]=await Promise.all([import('./plan.js'),import('./moves.js'),import('./carry.js'),import('./invest.js'),import('./wallet.js'),import('./bank.js'),import('./cash.js').catch(()=>null),import('./review.js').catch(()=>null),import('./garden.js').catch(()=>null)]);
   if(!window.claude?.use)return openHere();
   const user=await window.claude?.use?.('user'),db=await window.claude?.use?.('db'),id=await user?.id();
   if(!db||!id){clearTimeout(slow);$('sub').textContent='';say(T('Your budget can only be saved when you are signed in to Claude. Sign in, then reopen this page.'));return}
   const p='data/users/'+id;
-  watch({cats:db.collection(p+'/lists/envelopes'),buys:db.collection(p+'/lists/purchases'),costs:db.collection(p+'/lists/recurring'),moves:db.collection(p+'/lists/moves'),choices:db.collection(p+'/lists/carry'),waits:db.collection(p+'/lists/waits'),taps:db.collection(p+'/lists/taps'),favs:db.collection(p+'/lists/favs'),set:db.doc(p+'/settings'),income:db.doc(p+'/income'),invest:db.doc(p+'/invest')})}
+  watch({cats:db.collection(p+'/lists/envelopes'),buys:db.collection(p+'/lists/purchases'),costs:db.collection(p+'/lists/recurring'),moves:db.collection(p+'/lists/moves'),choices:db.collection(p+'/lists/carry'),waits:db.collection(p+'/lists/waits'),taps:db.collection(p+'/lists/taps'),banks:db.collection(p+'/lists/banks'),favs:db.collection(p+'/lists/favs'),set:db.doc(p+'/settings'),income:db.doc(p+'/income'),invest:db.doc(p+'/invest')})}
 function watch(b){
   base=b;
   base.set.onSnapshot(s=>{const c=s.data()?.currency;if(CURS.includes(c)&&c!==cur){cur=c;$('cur').value=c;draw()}},()=>{});
   base.income.onSnapshot(s=>{income=s.data()?.months||{};draw()},()=>{});
   base.waits.onSnapshot(s=>{waits=rows(s);draw()},()=>{});
   base.taps.onSnapshot(s=>{taps=rows(s);draw()},()=>{});
+  base.banks.onSnapshot(s=>{banks=rows(s)},()=>{});
   base.favs.onSnapshot(s=>{marks=rows(s);draw()},()=>{});
   base.invest.onSnapshot(s=>{invPlan=s.data()||{};draw()},()=>{});
   base.cats.onSnapshot(s=>{if(s.metadata.fromCache&&s.empty)return;fresh(s);cats=rows(s).sort((a,b)=>a.order-b.order);catsReady=true;draw();restore();straight()},dead);
@@ -1603,7 +1677,7 @@ async function openHere(){
     $('dgo').onclick=again?()=>sync.connect().catch(e=>toast(why(e))):()=>sync.sync()}});
   $('drop').onclick=()=>$('ddrop').showModal();$('have').onclick=()=>sync.connect().catch(e=>toast(why(e)));
   $('doff').onclick=async()=>{$('ddrop').close();await sync.disconnect();toast(T('Dropbox disconnected. Your budget stays here and in Dropbox.'))};
-  const db=sync.store;watch({cats:db.collection('envelopes'),buys:db.collection('purchases'),costs:db.collection('recurring'),moves:db.collection('moves'),choices:db.collection('carry'),waits:db.collection('waits'),taps:db.collection('taps'),favs:db.collection('favs'),set:db.collection('settings').doc('main'),income:db.collection('settings').doc('income'),invest:db.collection('settings').doc('invest')});
+  const db=sync.store;watch({cats:db.collection('envelopes'),buys:db.collection('purchases'),costs:db.collection('recurring'),moves:db.collection('moves'),choices:db.collection('carry'),waits:db.collection('waits'),taps:db.collection('taps'),banks:db.collection('banks'),favs:db.collection('favs'),set:db.collection('settings').doc('main'),income:db.collection('settings').doc('income'),invest:db.collection('settings').doc('invest')});
   // ---- backup: the whole budget as one file, and the purchases as a table for a spreadsheet
   const stamp=()=>today(),note=t=>{$('kbsay').hidden=!t;$('kbsay').textContent=t?T(t):''};
   // A phone gets its share sheet ("Save to Files"), a computer a download

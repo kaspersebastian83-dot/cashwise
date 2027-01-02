@@ -2,7 +2,7 @@
 // newest version is fetched in the background for the next time. The budget itself is not here.
 const CACHE='cashwise-app-v1',WAIT_MS=3000;
 const SHELL=self.registration.scope;
-const FILES=['','lang.js','sync.js','plan.js','moves.js','carry.js','invest.js','cash.js','review.js','garden.js','wallet.js','fonts/courier-prime.woff2','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png','icons/favicon-32.png','icons/favicon.svg'].map(f=>new URL(f,SHELL).href);
+const FILES=['','lang.js','sync.js','plan.js','moves.js','carry.js','invest.js','cash.js','review.js','garden.js','wallet.js','bank.js','fonts/courier-prime.woff2','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png','icons/favicon-32.png','icons/favicon.svg'].map(f=>new URL(f,SHELL).href);
 const get=async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);return r};
 const same=(a,b)=>{const x=new Uint8Array(a),y=new Uint8Array(b);return x.length===y.length&&x.every((v,i)=>v===y[i])};
 
