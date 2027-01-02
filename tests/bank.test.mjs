@@ -118,3 +118,15 @@ test('a statement with nothing but incoming money suggests no purchases',()=>{
   const f=readStatement(ING(...[['10,00','A'],['20,00','B'],['30,00','C']].map(([a,n])=>['05.01.2027',n,'Eingang',a,'Gutschrift'])));
   assert.deepEqual(f.lines.map(l=>l.cents),[1000,2000,3000]);
   const r=sort({files:[f]});assert.deepEqual([r.rows.length,r.count.income],[0,3])});
+test('a refund counts when its purchase is here already',()=>{
+  const ls=spkFile(['05.02.27','Schuhhaus Muster','-80,00'],['15.02.27','Schuhhaus Muster','80,00']);
+  assert.deepEqual([sort(ls).rows.length,sort(ls).count.back],[0,2]);
+  // Typed in under the shop's name: only the refund is new
+  let r=sort(ls,{buys:[buy('a',8000,'Schuhhaus','2027-02-04')]});
+  assert.deepEqual(r.rows.map(x=>[x.cents,x.cat,x.out]),[[-8000,'g',false]]);assert.deepEqual([r.known.map(k=>k.as),r.count.back],[['a'],0]);
+  // Under another name: the purchase is asked about, and the refund goes where it came from
+  r=sort(ls,{buys:[buy('a',8000,'Stiefel','2027-02-04')]});
+  assert.deepEqual(r.rows.map(x=>[x.cents,x.cat,x.out]),[[8000,'',true],[-8000,'g',false]]);
+  // Paid by phone and still without an envelope: both are listed
+  r=sort(ls,{taps:[{id:'pay-1',paid:'80,00 €',what:'Schuhhaus Muster',at:Date.parse('2027-02-04T12:00')}]});
+  assert.deepEqual(r.rows.map(x=>[x.cents,x.cat,!!x.tap]),[[8000,'',true],[-8000,'',false]])});

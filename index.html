@@ -1143,7 +1143,7 @@ function drawFavs(){
       const id=base.buys.doc().id;
       try{await buyDoc(id).set({cat:f.cat,cents:f.cents,what:f.what,date,month:date.slice(0,7),at:Date.now()});toast(T`${f.what}: ${money(f.cents)} taken out of ${nameOf(f.cat)}`,()=>buyDoc(id).delete())}catch(e){toast(why(e))}};
     return b}))}
-const isFav=b=>!!wl&&wl.favourites([b,...all],marks,today(),()=>true,1e9).some(f=>f.key===wl.favKey(b.cat,b.what));
+const isFav=b=>!!wl&&wl.favourites(all,marks,today(),()=>true,1e9).some(f=>f.key===wl.favKey(b.cat,b.what));
 function drawFav(){const b=editBuy;$('bfav').hidden=!b||b.cents<0||!b.what;if($('bfav').hidden)return;const on=isFav(b);$('bfav').textContent=on?'★':'☆';$('bfav').setAttribute('aria-pressed',on)}
 $('bfav').onclick=async()=>{
   const b=editBuy,on=!isFav(b);
@@ -1260,10 +1260,12 @@ $('edel').onclick=async()=>{
   const c=editEnv,cut=costs.filter(r=>plan.withoutEnvelope(r,c.id)!==r);
   // What this envelope left to a savings goal stays there, so its amount is written down before the envelope goes
   const gave=book().carried.filter(v=>v.choice.cat===c.id&&v.to!==c.id),into=c.goal?ruledInto(c.id):[];let gone=[];
+  // As with a single purchase: what the bank brought stays away with the next statement
+  const sheets=()=>gone.map(([id])=>base.banks.doc(id)).filter(wl.fromBank);
   if(await save($('edel'),'eerr',async()=>{
     gone=(await base.buys.where('cat','==',c.id).get()).docs.map(d=>[d.id,d.data()]);
-    await Promise.all(gone.map(([id])=>buyDoc(id).delete()));await Promise.all(cut.map(r=>putCost(r.id,plan.withoutEnvelope(r,c.id))));await Promise.all(gave.map(v=>putChoice({...v.choice,cents:v.cents})));await Promise.all(into.map(putChoice));await envDoc(c.id).delete()})){
-    $('denv').close();toast(T`${c.name} deleted`,async()=>{await envDoc(c.id).set(body(c));await Promise.all(gone.map(([id,d])=>buyDoc(id).set(d)));await Promise.all(cut.map(r=>putCost(r.id,r)));await Promise.all([...gave.map(v=>v.choice),...into].map(unchoose))})}};
+    await Promise.all(sheets().map(d=>d.set({at:Date.now()})));await Promise.all(gone.map(([id])=>buyDoc(id).delete()));await Promise.all(cut.map(r=>putCost(r.id,plan.withoutEnvelope(r,c.id))));await Promise.all(gave.map(v=>putChoice({...v.choice,cents:v.cents})));await Promise.all(into.map(putChoice));await envDoc(c.id).delete()})){
+    $('denv').close();toast(T`${c.name} deleted`,async()=>{await envDoc(c.id).set(body(c));await Promise.all(gone.map(([id,d])=>buyDoc(id).set(d)));await Promise.all(sheets().map(d=>d.delete()));await Promise.all(cut.map(r=>putCost(r.id,r)));await Promise.all([...gave.map(v=>v.choice),...into].map(unchoose))})}};
 
 // Closing keeps every month before the one on screen as it was. Its recurring costs stop with it.
 $('eshut').onclick=async()=>{
@@ -1374,7 +1376,7 @@ function moveSum(){
   if(!from||!to)return;
   // As if not moved yet, so that editing a move shows both envelopes before and after it
   const e=move.edit,was=c=>has(c)+(e?(c.id===e.from?e.cents:0)-(c.id===e.to?e.cents:0):0);
-  const row=(c,n,bad)=>{const d=el('div');v=el('dd','',money(was(c),true)+' → ');v.append(el('span','r'+(bad?' bad':''),money(n,true)));d.append(el('dt','',c.name),v);return d};
+  const row=(c,n,bad)=>{const d=el('div'),v=el('dd','',money(was(c),true)+' → ');v.append(el('span','r'+(bad?' bad':''),money(n,true)));d.append(el('dt','',c.name),v);return d};
   const left=was(from)-a;$('vsum').replaceChildren(row(from,left,a>free(from)),row(to,was(to)+a,was(to)+a<0));
   // What it costs: the daily amount of the envelope the money comes out of
   const pace=n=>month===thisMonth()&&!from.goal?plan.pace({budget:n+spent(from.id),fixed:fixed(from.id),spent:bought(from.id)},today()):null;
@@ -1584,7 +1586,7 @@ function drawWaits(){
     t.append(el('span','',w.what||name),' ',el('small','',(w.what?name+', ':'')+(iv.ready(w,Date.now())?T('ready to decide'):T('until tomorrow'))));
     btn.append(t,el('span','amt',money(w.cents)));btn.onclick=()=>openWait(w);li.append(btn);return li}))}
 function openWait(w){
-  wait=w;const c=cats.find(c=>c.id===w.cat),y=iv.yearsOf(invPlan);
+  wait=w;sure='';const c=cats.find(c=>c.id===w.cat),y=iv.yearsOf(invPlan);
   $('wt').textContent=w.what||T`Waiting in ${nameOf(w.cat)}`;$('wamt').textContent=money(w.cents,true);
   $('wsay').textContent=T`Waiting since ${asDate(new Date(w.at).toLocaleDateString('sv')).toLocaleDateString(lang,{weekday:'long',day:'numeric',month:'long'})}. Invested instead: about ${money(later(w.cents),true)} in ${y} years.`;
   pots('wgoal','wsave',w.cat);$('wsave').disabled=$('winv').disabled=$('wbuy').disabled=!c||shut(c,month);fail('werr',c&&!shut(c,month)?'':T('Its envelope is gone. Drop it, or log the purchase in another envelope.'));
@@ -1594,6 +1596,9 @@ $('winv').onclick=()=>keepWaited('winv',iv.INVEST);
 $('wsave').onclick=()=>{const w=wait,to=$('wgoal').value;if(to)return keepWaited('wsave',to);goalFirst('dwait',()=>openWait(w))};
 $('wbuy').onclick=async()=>{
   const w=wait,id=w.id,d={cat:w.cat,cents:w.cents,what:w.what||'',date:today(),month:thisMonth(),at:Date.now()};
+  // Bought in the meantime: the phone or the bank may have brought it already
+  const there=wl.since(all,openTaps(),wl.dayOf(w.at),w.cents,cur);
+  if(there&&sure!==id){sure=id;fail('werr',T`${money(w.cents)} from ${there.what||T('Unknown shop')} came in by itself on ${dated(there.date||wl.dayOf(there.at))}. If that was this purchase, drop it here. Tap again if it is another one.`);return}
   if(await save($('wbuy'),'werr',async()=>{await buyDoc(id).set(d);await base.waits.doc(w.id).delete()})){
     $('dwait').close();toast(T`${money(w.cents)} taken out of ${nameOf(w.cat)}`,async()=>{await putWait(w);await buyDoc(id).delete()})}};
 $('wdrop').onclick=async()=>{const w=wait;if(await save($('wdrop'),'werr',()=>base.waits.doc(w.id).delete())){$('dwait').close();toast(T('Not bought'),()=>putWait(w))}};
@@ -1833,7 +1838,8 @@ $('chlog').onclick=()=>openBuy();
 // A purchase opened from here takes the place of this window, which comes back after it. It steps aside before the
 // click arrives, so that the purchase window still opens within the touch and brings up the keyboard
 $('dcheck').addEventListener('click',e=>{if(!e.target.closest('#chin button,#chlist button,#chlog'))return;$('dcheck').close();asideFrom=true;setTimeout(()=>{if(!$('dbuy').open)asideFrom=false})},true);
-$('dcheck').addEventListener('close',()=>{keep('checkin-seen',today());if(!$('dcheck').open)document.body.append($('toast'))});
+// A look at it earlier in the day, or a window left open overnight, does not take the place of the evening's
+$('dcheck').addEventListener('close',()=>{if(new Date().getHours()>=evening())keep('checkin-seen',today());if(!$('dcheck').open)document.body.append($('toast'))});
 // The note about the purchase, with its Undo, has to lie in the window on top to be reachable
 $('dbuy').addEventListener('close',()=>{if(!asideFrom||$('dbuy').open)return;asideFrom=false;if(document.querySelector('dialog[open]'))return;openCheck();$('dcheck').append($('toast'))});
 
